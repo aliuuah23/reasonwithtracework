@@ -249,6 +249,7 @@ function bindGlobalEvents(){
   $('#restoreShortExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('short'));
   $('#restoreLongExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('long'));
   $('#createSiteBuildingTestButton')?.addEventListener('click',createSeparateWorkspaceTestProject);
+  $('#createSiteBuildingLongTestButton')?.addEventListener('click',createSeparateWorkspaceLongTestProject);
   document.querySelectorAll('[data-brief-mode]').forEach(b=>b.onclick=()=>setLandingBriefMode(b.dataset.briefMode,{clear:true}));
   els.briefFileInput?.addEventListener('change',handleBriefFileUpload);
   els.briefLanding.addEventListener('input',()=>{ if(landingBriefMode==='document'){ pendingBriefChunks=chunkBrief(els.briefLanding.value); pendingActiveChunkId=pendingBriefChunks[0]?.id||null; updateLandingChunkPreview(); } });
@@ -2092,6 +2093,51 @@ async function createSeparateWorkspaceTestProject(){
   }catch(error){
     console.error('Could not create test project',error);
     toast('Could not save test project. Existing projects were not changed.');
+  }finally{if(button)button.disabled=false;}
+}
+
+// E1.3: Long Brief test is a SECOND independent project. It never converts,
+// overwrites, or writes to the E1.2 quick test or any existing D3.1 trace.
+const WORKSPACE_LONG_TEST_ID='tracework-test-site-building-long-e1-3';
+async function createSeparateWorkspaceLongTestProject(){
+  const button=document.getElementById('createSiteBuildingLongTestButton');
+  if(button)button.disabled=true;
+  try{
+    if(loadProject(WORKSPACE_LONG_TEST_ID)){
+      renderProjectShelf();
+      toast('Long-brief test already exists. Open it from Your traces.');
+      return;
+    }
+    // Fictional information for testing document sections, not evidence about a real site.
+    const brief=normaliseBrief([
+      '01. SITE CONDITIONS',
+      'This fictional learning site contains a shaded pedestrian route between a public forecourt and two possible learning buildings. The route is used throughout the day, but its sheltered portions vary in width and visibility. Retain the existing mature trees as an observation to investigate rather than treating their exact positions as surveyed facts. Document how different site readings lead to different spatial consequences.',
+      '02. MOVEMENT AND ACCESS',
+      'The design should explore an unobstructed pedestrian route with clear thresholds between public circulation and building entrances. Consider how a covered walk could support movement at busy periods without assuming one single layout is correct. Identify relevant access constraints as questions for further site verification. Different designers may choose a central link, two alternative routes, or a series of smaller connections.',
+      '03. PROGRAMME AND BUILDINGS',
+      'Building A is a possible small learning hall for shared discussions, quiet work and temporary exhibits. Building B is a possible workshop building supporting individual and group activities. Explore their relationship to the site route, privacy, outdoor space, shelter and visual connections. Both buildings are fictional placeholders for separate reasoning maps; their size, massing, orientation and programme remain open design questions.',
+      '04. EVALUATION AND REVISION',
+      'Record why an initial spatial proposal may change after reviewing access, shade, noise, privacy and buildability. Compare more than one interpretation of the same observations without erasing alternatives. When two drawings differ, describe what changed and which earlier observations or evaluation influenced that manoeuvre. All conditions and sources here are illustrative only and must not be mistaken for verified planning information.'
+    ].join('\n\n'));
+    const chunks=chunkBrief(brief);
+    const hotspots=attachChunksToHotspots(await detectHotspots(brief),chunks);
+    const now=new Date().toISOString();
+    const project={
+      version:2,projectId:WORKSPACE_LONG_TEST_ID,
+      projectName:'TRACEWORK — Site + Building Long Brief Test',
+      brief,briefMode:'document',briefChunks:chunks,activeBriefChunkId:chunks[0]?.id||null,sourceFileName:'',
+      frameworkId:'freeform',frameworkLocked:false,
+      projectWorkspace:'',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
+      isSiteBuildingTestProject:true,
+      hotspots,selectedHotspotId:null,nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
+      view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now
+    };
+    if(!ensureProject(project))throw new Error('Unable to save long-brief test project in browser storage');
+    renderProjectShelf();
+    toast('Long-brief test created with separate source sections. Open it under Your traces.');
+  }catch(error){
+    console.error('Could not create long-brief test project',error);
+    toast('Could not save long-brief test. Your existing projects were not changed.');
   }finally{if(button)button.disabled=false;}
 }
 

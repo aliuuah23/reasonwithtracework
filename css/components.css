@@ -1422,3 +1422,25 @@ html.tutorial-tour-active{overflow:hidden}
   #workspaceView #projectWorkspaceSelect{width:min(100%,225px);}
   #workspaceView .tw-project-workspace-note{flex-basis:100%;}
 }
+
+
+/* E1.3 — gently compact the reasoning ribbon without hiding D3.1 actions. */
+#workspaceView .tw-project-workspace-row{gap:5px 8px;margin:5px 0 7px;}
+#workspaceView #projectWorkspaceSelect{min-height:30px;padding:4px 8px;font-size:11px;max-width:185px;}
+#workspaceView .tw-workspace-lock{min-width:29px;width:29px;height:29px;min-height:29px;flex-basis:29px;}
+#workspaceView .tw-project-workspace-note{font-size:10px;min-width:0;overflow-wrap:anywhere;}
+#workspaceView .canvas-heading-group{column-gap:6px;row-gap:5px;}
+#workspaceView .canvas-control-group{column-gap:6px;row-gap:5px;}
+#workspaceView .canvas-state-actions{gap:4px;}
+#workspaceView .canvas-toolbar .d2-prominent-tools-button,
+#workspaceView .canvas-toolbar .map-mode-button,
+#workspaceView .canvas-toolbar .trace-check-button,
+#workspaceView .canvas-toolbar .tool-button{font-size:10px;line-height:1.25;padding:6px 8px;}
+#workspaceView .canvas-toolbar .framework-lock-button{width:29px;min-width:29px;height:29px;min-height:29px;border-radius:9px;}
+#workspaceView .source-panel{min-width:0;}
+#workspaceView .source-panel .panel-header,
+#workspaceView .source-panel .section-label-row,
+#workspaceView .source-panel .hotspot-controls{min-width:0;flex-wrap:wrap;}
+#workspaceView .source-panel .brief-document,
+#workspaceView .source-panel .source-footer,
+#workspaceView .source-panel .hotspot-list{min-width:0;max-width:100%;overflow-wrap:anywhere;}

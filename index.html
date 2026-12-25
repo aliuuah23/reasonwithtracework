@@ -10,9 +10,9 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e1-2-workspace-completion">
+  <link rel="stylesheet" href="css/components.css?v=e1-3-compact-ribbon">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
-  <link rel="stylesheet" href="css/responsive.css?v=d3.1-half-width">
+  <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +21,7 @@
       <span>TRACEWORK</span>
     </button>
     <nav class="topnav" aria-label="Primary navigation">
-      <button class="nav-link active" data-view="workspace">Workspace</button>
+      <button class="nav-link active" data-view="workspace">Project</button>
       <button class="nav-link" data-view="pathways">Pathway Bank</button>
       <button class="nav-link" data-view="trace">My Trace</button>
       <button class="nav-link" data-view="discussion">Discussion</button>
@@ -67,7 +67,8 @@
           <div class="example-actions" aria-label="Optional example traces">
             <button class="secondary-button restore-examples-button" id="restoreShortExampleButton" type="button" title="Add the 13-node short-brief example to Your traces without replacing existing work">Try Short Brief · 13 nodes</button>
             <button class="secondary-button restore-examples-button" id="restoreLongExampleButton" type="button" title="Add the 42-node long-brief example to Your traces without replacing existing work">Try Long Brief · 42 nodes</button>
-            <button class="secondary-button restore-examples-button" id="createSiteBuildingTestButton" type="button" title="Create a separate test project without changing any existing trace">Try Site + Building · Test Project</button>
+            <button class="secondary-button restore-examples-button" id="createSiteBuildingTestButton" type="button" title="Create a separate quick-brief test project without changing existing traces">Try Site + Building · Quick Test</button>
+            <button class="secondary-button restore-examples-button" id="createSiteBuildingLongTestButton" type="button" title="Create a separate long-brief test project with multiple source sections; leaves existing traces untouched">Try Site + Building · Long Test</button>
           </div>
           <button class="primary-button" id="startTracingButton">Start tracing <span>→</span></button>
         </div>
@@ -396,6 +397,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e1-2-workspace-completion"></script>
+  <script type="module" src="js/app.js?v=e1-3-workspace-refinement"></script>
 </body>
 </html>

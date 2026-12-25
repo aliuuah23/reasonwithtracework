@@ -1,3 +1,19 @@
+## E1.3 — Workspace selector follow-up (25 December 2026)
+
+- **Project** is now the top navigation label (and **Open project** on the About page); the existing `workspace` route, reasoning interface and keyboard behaviour remain unchanged.
+- Added a second on-demand fictional Site + Building test project in **Long Brief or Document** format, with multiple source chunks and generated hotspots. Original E1.2 quick test and D3.1 13/42-node examples remain untouched.
+- Minor style-only adjustments to half-screen/laptop toolbar, workspace selector note and brief-panel wrapping. No D3.1 controls removed.
+- Updated README with E1, E1.2 and E1.3 release notes and step-by-step testing guidance. Site/building-specific data, separate hotspot sets and map workspaces remain future E2–E6 work.
+- Source checks run; live GitHub Pages acceptance is still required before E2.
+
+## E1.2 — Workspace selector refinements (25 December 2026)
+
+- Added workspace lock, blank-selection dimming, legacy Building Design display default without migrating existing projects, a separate quick test project, and more accurate save status reporting.
+
+## E1 — Workspace selector (25 December 2026)
+
+- Added the Site Analysis / Building Design dropdown as an additive control to the existing D3.1 reasoning interface.
+
 ## D3.1 — Consolidated final deployment (21 October 2026)
 
 - Applied the agreed D3.1 scope to the verified GitHub repository; removed the automatic browser-data reset to protect existing projects.

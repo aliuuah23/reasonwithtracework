@@ -742,3 +742,25 @@
 @media (max-height:650px) and (min-width:561px){
  .inspector-panel{max-height:calc(100dvh - var(--topbar) - 12px);overflow-y:auto}
 }
+
+
+/* E1.3 — modest laptop/half-window sizing; preserve every D3.1 control. */
+@media (max-width:1280px){
+  #workspaceView .canvas-toolbar{padding:8px 10px 6px;gap:4px;}
+  #workspaceView .canvas-title-row{gap:5px 7px;}
+  #workspaceView .canvas-control-group{justify-content:flex-start;}
+  #workspaceView .canvas-toolbar .d2-prominent-tools-button,
+  #workspaceView .canvas-toolbar .map-mode-button,
+  #workspaceView .canvas-toolbar .trace-check-button,
+  #workspaceView .canvas-toolbar .tool-button{font-size:9px;line-height:1.25;padding:5px 7px;}
+  #workspaceView .tw-project-workspace-row{gap:5px 6px;}
+  #workspaceView .tw-project-workspace-note{flex:1 1 180px;}
+  #workspaceView .source-panel .section-label-row{row-gap:6px;}
+}
+@media (max-width:900px){
+  #workspaceView .tw-project-workspace-row{align-items:center;}
+  #workspaceView .tw-project-workspace-note{flex-basis:100%;}
+  #workspaceView .source-panel .hotspot-controls{gap:4px;}
+  #workspaceView .source-panel .hotspot-view-select{max-width:100%;min-width:0;}
+  #workspaceView .source-panel .brief-document{overflow-wrap:anywhere;}
+}

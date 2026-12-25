@@ -1,3 +1,34 @@
+# TRACEWORK — E1.3 (25 December 2026)
+
+**Current website:** Continuing the existing D3.1 website presented on 19 November 2026.  
+**Current deployment step:** **E1.3** — E1 refinements only. **E2 (Site Project) is NOT yet implemented.**  
+**Important:** Existing D3.1 features, original 13-node and 42-node examples, locally saved projects, reasoning frameworks, ontology, maps, export tools and their underlying files are unchanged. No automatic project migration, deletion or data reset has been introduced.
+
+## E1–E1.3 changes
+
+- **E1:** Added Site Analysis / Building Design workspace selector, without separating the reasoning data yet.
+- **E1.2:** Added workspace lock/unlock, inactive blank-selection display, older-project Building Design display default without rewriting saved records, a separate on-demand quick-brief **Site + Building Test Project**, and honest save-failure messages.
+- **E1.3:** Renamed the **top navigation label** from **Workspace** to **Project**. The `data-view="workspace"` navigation route and all its functions remain unchanged. The selector inside the reasoning field remains labelled **Workspace**.
+- **E1.3:** Added an optional **Try Site + Building · Long Test** action beside the existing quick test. It creates a separate fictional, multi-section **Long Brief or Document** project with generated hotspots, on click only. It does not overwrite the quick test, existing projects or the canonical short/long examples.
+- **E1.3:** Made small, additive CSS adjustments to toolbar button size, spacing and wrapping, particularly in half-screen/laptop-width use; reinforced text/controls staying inside the brief panel. No existing controls were removed or moved to new menus.
+- Existing **Quick brief**, **Long Brief or Document**, local PDF/DOCX/TXT/MD upload, manual entry, source chunks and hotspot creation remain available. **Separate site vs building hotspot sets and maps are NOT implemented by E1.3**; those follow under E3–E6 as agreed.
+
+## Deploy E1.3 via GitHub Pages
+
+Update the repository root with the seven changed files in the E1.3 patch ZIP, preserving their exact paths: `index.html`, `js/app.js`, `css/components.css`, `css/responsive.css`, `about.html`, `README.md` and `CHANGELOG.md`. **Seven** files are included. Commit directly to `main` with message `E1.3 — Refine Project navigation and long-brief test` and hard-refresh the website (`Ctrl+Shift+R`). Never remove unrelated files. Keep a JSON backup of important saved traces via **My Trace → Export project**; browser local storage is not contained in the GitHub ZIP.
+
+## Manual E1.3 test (do not start E2 until accepted)
+
+1. Open the homepage: confirm both original example buttons are still present; click **Try Site + Building · Long Test**, then open **TRACEWORK — Site + Building Long Brief Test** under **Your traces**.
+2. Confirm the source panel has multiple brief sections and hotspots, and the selector offers Site Analysis / Building Design. Test selecting and locking/unlocking a workspace, then reopening this new test project.
+3. Return to the homepage: confirm **Quick brief**, **Long Brief or Document**, and PDF/DOCX/TXT/MD upload still appear/function as before (do not upload sensitive files to a test unless intended).
+4. Check the top navigation reads **Project** and still opens the original reasoning field. Check the same ribbon at full and half-screen widths; report any clipping or cramped controls.
+5. Check original short (13 nodes) and long (42 nodes) examples still open; leave pre-existing personal projects untouched. Report observations for E1.4, if needed, **before E2**.
+
+---
+
+## Historical documentation (retained unchanged below)
+
 # TRACEWORK D3 — Final Example-Ready Feature Freeze (19 October 2026)
 
 **Status:** Final D3 deployment candidate. All user-accepted D2.15 interactions are unchanged.
