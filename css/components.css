@@ -1395,3 +1395,30 @@ html.tutorial-tour-active{overflow:hidden}
   #workspaceView .tw-project-workspace-row{align-items:flex-start;}
   #workspaceView .tw-project-workspace-note{flex-basis:100%;}
 }
+
+
+/* E1.2: workspace lock + empty selection, additive and laptop responsive. */
+#workspaceView .tw-workspace-lock{flex:0 0 32px;min-width:32px;}
+#workspaceView .tw-workspace-lock:disabled{opacity:.4;cursor:not-allowed;}
+#workspaceView #projectWorkspaceSelect:disabled{opacity:.65;cursor:not-allowed;}
+/* Leave workspace choice, project navigation, and existing data accessible. */
+#workspaceView.tw-workspace-unselected #sourcePanel,
+#workspaceView.tw-workspace-unselected #inspectorPanel,
+#workspaceView.tw-workspace-unselected .canvas-title-row,
+#workspaceView.tw-workspace-unselected #aggregateControls,
+#workspaceView.tw-workspace-unselected #graphViewport,
+#workspaceView.tw-workspace-unselected #thoughtDock{
+  opacity:.38;pointer-events:none;
+}
+#workspaceView.tw-workspace-unselected #canvasEmpty{opacity:.5;}
+@media(max-width:1024px){
+  #workspaceView .tw-project-workspace-row{gap:6px 8px;}
+  #workspaceView .tw-project-workspace-row label{flex:0 0 auto;}
+  #workspaceView #projectWorkspaceSelect{width:min(180px,100%);min-width:0;}
+  #workspaceView .tw-project-workspace-note{flex:1 1 200px;min-width:0;}
+}
+@media(max-width:600px){
+  #workspaceView .tw-project-workspace-row{align-items:center;}
+  #workspaceView #projectWorkspaceSelect{width:min(100%,225px);}
+  #workspaceView .tw-project-workspace-note{flex-basis:100%;}
+}

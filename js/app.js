@@ -206,7 +206,7 @@ async function init(){
     if(!state.brief) return;
     setSaveStatus('Saving…',true);
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(()=>{ saveProject(state); setSaveStatus('Saved locally',false); renderProjectShelf(); },220);
+    saveTimer=setTimeout(()=>{ const saved=saveProject(state); setSaveStatus(saved?'Saved locally':'Save failed — export your project',false); if(!saved)toast('Could not save to this browser. Export the project as JSON.'); renderProjectShelf(); },220);
   });
   maybeOpenFirstVisitTutorial('welcome');
 }
@@ -234,7 +234,7 @@ function cacheEls(){
   Object.assign(els,{
     landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
-    projectWorkspaceSelect:$('#projectWorkspaceSelect'),
+    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
@@ -248,6 +248,7 @@ function bindGlobalEvents(){
   // the 13-node and 42-node canonical examples. Never seed them automatically.
   $('#restoreShortExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('short'));
   $('#restoreLongExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('long'));
+  $('#createSiteBuildingTestButton')?.addEventListener('click',createSeparateWorkspaceTestProject);
   document.querySelectorAll('[data-brief-mode]').forEach(b=>b.onclick=()=>setLandingBriefMode(b.dataset.briefMode,{clear:true}));
   els.briefFileInput?.addEventListener('change',handleBriefFileUpload);
   els.briefLanding.addEventListener('input',()=>{ if(landingBriefMode==='document'){ pendingBriefChunks=chunkBrief(els.briefLanding.value); pendingActiveChunkId=pendingBriefChunks[0]?.id||null; updateLandingChunkPreview(); } });
@@ -260,13 +261,24 @@ function bindGlobalEvents(){
   $('#cancelBriefEdit').onclick=()=>toggleBriefEditor(false,getState());
   $('#applyBriefEdit').onclick=()=>applyEditedBrief();
   $('#addPhraseButton').onclick=manualPhrase;
-  // E1: A saved project-level selection only. E4/E6 will introduce distinct maps.
-  // No existing node, hotspot, edge, framework, or D3.1 map is moved or removed.
+  // E1.2: Store the selected view only, never migrate or overwrite D3.1 records.
+  // Separate site/building hotspot maps are implemented later in E4/E6.
   els.projectWorkspaceSelect?.addEventListener('change', event=>{
+    if(getState().projectWorkspaceLocked)return;
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
-    patchState({projectWorkspace:selection});
+    patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true});
     renderProjectWorkspaceSelection();
+  });
+  els.projectWorkspaceLockButton?.addEventListener('click',()=>{
+    const state=getState();
+    const selected=effectiveProjectWorkspace(state);
+    if(!state.brief||!selected)return;
+    const locked=!Boolean(state.projectWorkspaceLocked);
+    // The stored D3.1 brief, hotspots and reasoning graph remain unchanged.
+    patchState({projectWorkspace:selected,projectWorkspaceChoiceMade:true,projectWorkspaceLocked:locked});
+    renderProjectWorkspaceSelection();
+    toast(locked?'Workspace locked.':'Workspace unlocked.');
   });
   els.toggleHotspotsButton.onclick=()=>{ showHotspotSuggestions=!showHotspotSuggestions; els.toggleHotspotsButton.textContent=showHotspotSuggestions?'Hide suggestions':'Show suggestions'; renderWorkspace(); };
   if(els.hotspotViewSelect) els.hotspotViewSelect.onchange=()=>{ hotspotViewMode=els.hotspotViewSelect.value||'all'; renderWorkspace(); };
@@ -577,11 +589,42 @@ function renderReferenceInspector(node){
   panel.querySelector('#addLinkedReference').onclick=()=>openImageReferenceUploader();
 }
 
+function effectiveProjectWorkspace(state){
+  // E1 selections were only visual: for older projects, leave the original
+  // D3.1 brief/hotspots/graph under Building Design by default, with NO write.
+  // An explicit E1.2 choice overrides the display default for this project.
+  if(state?.projectWorkspaceChoiceMade){
+    return ['site','building'].includes(state.projectWorkspace)?state.projectWorkspace:'';
+  }
+  if(state?.isSiteBuildingTestProject){
+    return ['site','building'].includes(state.projectWorkspace)?state.projectWorkspace:'';
+  }
+  return state?.brief?'building':'';
+}
+
 function renderProjectWorkspaceSelection(){
   if(!els.projectWorkspaceSelect)return;
-  const saved=getState().projectWorkspace;
-  // Older D3.1 projects have no site/building classification; never invent one.
-  els.projectWorkspaceSelect.value=['site','building'].includes(saved)?saved:'';
+  const state=getState();
+  const selected=effectiveProjectWorkspace(state);
+  const locked=Boolean(state.projectWorkspaceLocked)&&!!selected;
+  els.projectWorkspaceSelect.value=selected;
+  els.projectWorkspaceSelect.disabled=locked;
+  els.projectWorkspaceSelect.setAttribute('aria-disabled',String(locked));
+  const button=els.projectWorkspaceLockButton;
+  if(button){
+    button.disabled=!selected;
+    button.classList.toggle('locked',locked);
+    button.setAttribute('aria-pressed',String(locked));
+    button.setAttribute('aria-label',locked?'Unlock workspace':'Lock workspace');
+    button.title=locked?'Unlock workspace selection':'Lock workspace selection';
+  }
+  const note=document.getElementById('projectWorkspaceNote');
+  if(note)note.textContent=!selected?'Select a workspace to activate the reasoning field.'
+    :selected==='site'?'Site Analysis selected. Separate site hotspots and maps follow in E4.'
+    :'Building Design selected. Existing D3.1 reasoning is preserved.';
+  // A blank selection dims and deactivates only project editing, not the
+  // selector, navigation or saved traces. Nothing is deleted or overwritten.
+  els.workspace?.classList.toggle('tw-workspace-unselected',!selected);
 }
 
 function renderWorkspace(){
@@ -2018,6 +2061,39 @@ async function seedAggregateTestProject(){
   }catch(err){ console.warn('TRACEWORK aggregate test project could not be seeded.',err); }
 }
 
+
+// E1.2: This test project is generated only on request, as a separate record.
+// Never edit or overwrite D3.1 projects or the existing canonical examples.
+const WORKSPACE_TEST_ID='tracework-test-site-building-e1-2';
+async function createSeparateWorkspaceTestProject(){
+  const button=document.getElementById('createSiteBuildingTestButton');
+  if(button)button.disabled=true;
+  try{
+    if(loadProject(WORKSPACE_TEST_ID)){
+      renderProjectShelf();
+      toast('The Site + Building test project already exists. Open it from Your traces.');
+      return;
+    }
+    const brief='Fictional test site: explore a shaded pedestrian route and two possible learning buildings. Different interpretations can lead to different spatial consequences.';
+    const hotspots=await detectHotspots(brief);
+    const now=new Date().toISOString();
+    const project={
+      version:2,projectId:WORKSPACE_TEST_ID,projectName:'TRACEWORK — Site + Building Test Project',
+      brief,briefMode:'quick',briefChunks:[],activeBriefChunkId:null,sourceFileName:'',
+      frameworkId:'freeform',frameworkLocked:false,
+      projectWorkspace:'',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
+      isSiteBuildingTestProject:true,
+      hotspots,selectedHotspotId:null,nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
+      view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now
+    };
+    if(!ensureProject(project))throw new Error('Unable to save new test project in browser storage');
+    renderProjectShelf();
+    toast('Separate test project created. Open it under Your traces.');
+  }catch(error){
+    console.error('Could not create test project',error);
+    toast('Could not save test project. Existing projects were not changed.');
+  }finally{if(button)button.disabled=false;}
+}
 
 // D3: optional examples remain in the final clean installation solely for
 // deterministic regression tests. They never prepopulate a new browser.
