@@ -1374,3 +1374,24 @@ html.tutorial-tour-active{overflow:hidden}
 @media (max-height:650px){
  .modal:has(.prop-modal){max-height:calc(100dvh - 8px)}
 }
+
+/* E1 — Project workspace selector; additive to the D3.1 reasoning toolbar. */
+#workspaceView .tw-project-workspace-row{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;
+  margin:6px 0 9px;min-width:0;
+}
+#workspaceView .tw-project-workspace-row label{
+  font-size:11px;font-weight:700;letter-spacing:.01em;color:var(--muted);
+}
+#workspaceView #projectWorkspaceSelect{
+  font:inherit;font-size:12px;max-width:210px;min-height:32px;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--surface,#fff);color:var(--text,#202330);padding:5px 9px;
+}
+#workspaceView .tw-project-workspace-note{
+  font-size:11px;line-height:1.35;color:var(--muted);
+}
+@media (max-width:560px){
+  #workspaceView .tw-project-workspace-row{align-items:flex-start;}
+  #workspaceView .tw-project-workspace-note{flex-basis:100%;}
+}
