@@ -1,3 +1,39 @@
+# TRACEWORK — E1.4 (25 December 2026)
+
+**Current website:** D3.1 continuation (presented on 19 November 2026).  
+**Current deployment step:** **E1.4 — navigation and homepage examples only.** E1 is not yet closed until the live-site tests pass. **E2 is not implemented.**
+
+## E1.4 changes
+
+- **Project** (top navigation) opens the existing reasoning field when a project is currently open. Otherwise, it offers a choice: **open a saved project** or **create a new project**. It does not auto-load, overwrite or create a project when the page is refreshed.
+- The **TRACEWORK logo** remains the route to the homepage (with its existing save/leave confirmation for an open project). The homepage still has Quick brief, Long Brief or Document, upload and manual chunk controls.
+- The four existing **Try…** buttons are unchanged and now appear inside a **single horizontal, scrollable strip**, collapsed by default behind **Show test projects**. The two canonical D3.1 examples (13/42 nodes) and the two separate Site + Building quick/long tests are retained. Each demo still creates or restores a project **only when explicitly clicked**.
+- Existing D3.1 functions, user projects and stored project schemas are untouched. No storage reset or project migration. No site/building hotspot separation has been introduced; that is planned for E3–E6.
+
+## Deploy E1.4 via GitHub Pages
+
+Replace only `index.html`, `js/app.js`, `css/components.css`, `README.md` and `CHANGELOG.md` from the E1.4 patch ZIP, keeping these repository-relative paths. Commit to `main` with `E1.4 — Fix Project navigation and collapse tests`. Hard refresh with **Ctrl + Shift + R**. **Do not delete any unrelated repository files.**
+
+Your authored project records reside in browser local storage, not the deployment ZIP. For additional safety, export important ones using **My Trace → Export project** before changing browser settings or clearing site data.
+
+## E1.4 live testing
+
+1. Refresh homepage. Confirm **Show test projects** replaces the four visible test buttons. Click to expand: all four appear in **one horizontally scrolling strip**; collapse again.
+2. Click **Project** from the homepage. If no trace is open, confirm an **Open or create a project** dialog appears, showing saved projects and **Create new project**. Click **Cancel**. No project should change.
+3. Click **Project** again, choose the **Site + Building quick or long test project**. Confirm it opens correctly. Click **Project** while it is open and verify it stays in the reasoning field.
+4. Click the **TRACEWORK** logo. Confirm the old leave/save dialog still offers **Go home**, then take it. Verify the original site loads; saved projects remain listed under **Your traces**.
+5. Click **Project** and reopen the same test. Confirm the workspace selection and lock work as before. Check half-screen layout and the four examples, without changing important older projects.
+
+## Later items explicitly **not** in E1.4
+
+- **E2:** Site name and location.
+- **E3–E6:** Separate site/building manual entry, document/PDF cue assignment and editable classification, hotspot filing and distinct colours (dim inactive hotspots), independent site/building maps and named buildings.
+- **E7:** Save and restore all site/building information in one project.
+- **F:** Cross-map relationships and map filters.
+- **G:** Drawing/event sequence and scoped exports.
+
+---
+
 # TRACEWORK — E1.3 (25 December 2026)
 
 **Current website:** Continuing the existing D3.1 website presented on 19 November 2026.  

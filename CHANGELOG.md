@@ -1,3 +1,11 @@
+## E1.4 — Project navigation and collapsible tests (25 December 2026)
+
+- `Project` opens the current reasoning field. When no project is open, a selection dialog lets the user choose a saved project or create a new one, instead of silently treating the Project tab as a Home button.
+- Left the TRACEWORK logo as the homepage action with existing save confirmation for an open trace.
+- Moved all four optional test-project buttons into one compact horizontal strip, hidden until `Show test projects` is pressed. All original D3.1 examples and E1.2/E1.3 test project actions are retained unchanged.
+- Kept current Quick Brief, Long Brief/Document, PDF/DOCX/TXT/MD upload, reasoning tools, storage formats and data untouched. UI-only improvement. No E2/E3 functionality introduced.
+- Pending live browser acceptance before completing E1 and moving to E2.
+
 ## E1.3 — Workspace selector follow-up (25 December 2026)
 
 - **Project** is now the top navigation label (and **Open project** on the About page); the existing `workspace` route, reasoning interface and keyboard behaviour remain unchanged.

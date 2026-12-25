@@ -1444,3 +1444,28 @@ html.tutorial-tour-active{overflow:hidden}
 #workspaceView .source-panel .brief-document,
 #workspaceView .source-panel .source-footer,
 #workspaceView .source-panel .hotspot-list{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+
+
+/* E1.4 — Homepage example buttons stay available, but no longer crowd the brief form. */
+.start-card .tw-show-tests{font-size:12px;padding:9px 12px;white-space:nowrap;}
+.start-card #exampleActions{
+  display:flex;flex-wrap:nowrap;gap:8px;max-width:100%;min-width:0;
+  overflow-x:auto;overflow-y:hidden;padding:5px 4px 12px;margin-top:5px;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+}
+.start-card #exampleActions.hidden{display:none!important;}
+.start-card #exampleActions .restore-examples-button{
+  flex:0 0 auto;white-space:nowrap;max-width:none;text-align:center;
+}
+@media(max-width:640px){
+  .start-card .start-actions{flex-wrap:wrap;align-items:center;}
+  .start-card .tw-show-tests{max-width:100%;}
+}
+/* Project nav chooser: show existing traces without creating or changing one. */
+.tw-project-choice-list{
+  display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:min(45vh,360px);
+  border:1px solid var(--border);border-radius:12px;padding:8px;margin:14px 0;
+}
+.tw-choose-project-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-width:0;}
+.tw-choose-project-option span{min-width:0;overflow-wrap:anywhere;}
+.tw-choose-project-option small{flex:0 0 auto;white-space:nowrap;font-weight:650;}

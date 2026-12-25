@@ -250,6 +250,15 @@ function bindGlobalEvents(){
   $('#restoreLongExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('long'));
   $('#createSiteBuildingTestButton')?.addEventListener('click',createSeparateWorkspaceTestProject);
   $('#createSiteBuildingLongTestButton')?.addEventListener('click',createSeparateWorkspaceLongTestProject);
+  // E1.4: keep the four original on-demand examples in one collapsible strip.
+  $('#toggleExampleButtons')?.addEventListener('click',()=>{
+    const strip=$('#exampleActions'),button=$('#toggleExampleButtons');
+    if(!strip||!button)return;
+    const opening=strip.classList.contains('hidden');
+    strip.classList.toggle('hidden',!opening);
+    button.setAttribute('aria-expanded',String(opening));
+    button.textContent=opening?'Hide test projects ▴':'Show test projects ▾';
+  });
   document.querySelectorAll('[data-brief-mode]').forEach(b=>b.onclick=()=>setLandingBriefMode(b.dataset.briefMode,{clear:true}));
   els.briefFileInput?.addEventListener('change',handleBriefFileUpload);
   els.briefLanding.addEventListener('input',()=>{ if(landingBriefMode==='document'){ pendingBriefChunks=chunkBrief(els.briefLanding.value); pendingActiveChunkId=pendingBriefChunks[0]?.id||null; updateLandingChunkPreview(); } });
@@ -535,12 +544,32 @@ function showLanding(){
 }
 
 
+function chooseProjectOrCreate(){
+  const projects=listProjects();
+  const savedOptions=projects.map(p=>`<button class="secondary-button tw-choose-project-option" type="button" data-choose-project="${escapeHtml(p.projectId)}"><span>${escapeHtml(shelfName(p))}</span><small>Open →</small></button>`).join('');
+  openModal(`<div class="tw-project-choice-dialog"><h2 id="modalTitle">Open or create a project</h2><p>Choose a saved project to continue, or create a new one. Nothing will be changed until you open it.</p>${projects.length?`<div class="tw-project-choice-list" aria-label="Saved projects">${savedOptions}</div>`:'<p class="prop-disclosure">No saved projects in this browser yet.</p>'}<div class="modal-actions"><button class="secondary-button" data-close-modal type="button">Cancel</button><button class="primary-button compact" id="createProjectFromNav" type="button">Create new project</button></div></div>`,{
+    onOpen:modal=>{
+      modal.querySelectorAll('[data-choose-project]').forEach(b=>b.onclick=()=>{
+        const id=b.dataset.chooseProject;
+        closeModal();
+        openSavedProject(id);
+      });
+      modal.querySelector('#createProjectFromNav').onclick=()=>{
+        closeModal();showLanding();
+        els.projectNameLanding?.focus();
+      };
+    }
+  });
+}
+
 function showView(view){
   const allowed=new Set(['workspace','pathways','trace','discussion']);
   if(!allowed.has(view)) view='workspace';
   const hasProject=Boolean(getState().brief);
 
-  if(view==='workspace' && !hasProject){ showLanding(); return; }
+  // E1.4: Project is not a second Home button. With no currently open trace,
+  // ask explicitly which saved project to open or whether to start a new one.
+  if(view==='workspace' && !hasProject){ chooseProjectOrCreate(); return; }
 
   els.landing.classList.add('hidden');
   els.app.classList.remove('hidden');
