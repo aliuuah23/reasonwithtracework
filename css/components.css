@@ -1469,3 +1469,28 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-choose-project-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-width:0;}
 .tw-choose-project-option span{min-width:0;overflow-wrap:anywhere;}
 .tw-choose-project-option small{flex:0 0 auto;white-space:nowrap;font-weight:650;}
+
+
+/* E2 — Site Project: small site name/location fields within the existing toolbar.
+   They appear only in Site Analysis; no D3.1 input, hotspot or map styling is replaced. */
+#workspaceView .tw-site-details-row{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:10px;row-gap:6px;margin:0 0 9px;min-width:0;
+}
+#workspaceView .tw-site-details-row.hidden{display:none!important;}
+#workspaceView .tw-site-details-field{
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+  font-size:10px;font-weight:700;letter-spacing:.01em;color:var(--muted);
+}
+#workspaceView .tw-site-details-field input{
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+  padding:7px 9px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface,#fff);color:var(--text,#202330);
+  font:inherit;font-size:12px;font-weight:400;
+}
+#workspaceView .tw-site-details-field input:focus-visible{
+  outline:2px solid var(--accent,#625bdb);outline-offset:1px;
+}
+@media(max-width:640px){
+  #workspaceView .tw-site-details-row{grid-template-columns:minmax(0,1fr);}
+}

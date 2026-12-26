@@ -1,3 +1,42 @@
+# TRACEWORK — E2 (25 December 2026)
+
+**Current website:** D3.1 continuation (presented on 19 November 2026).  
+**Current deployment step:** **E2 — Site Project**. E1/E1.2/E1.3/E1.4 completed live testing and the user confirmed all clear. **E3 has not started.**
+
+## E2 changes
+
+- Selecting **Site Analysis** now reveals **Site name** and **Site location** fields immediately beneath the existing Workspace selector.
+- The two values are saved independently in the current project (`siteName`, `siteLocation`) by the existing browser-local project save process; switching to **Building Design** temporarily hides the site fields, not the saved values.
+- The blank **Select workspace** choice keeps site fields hidden. Existing D3.1 projects, example projects and previously authored reasoning data are **not migrated or changed** just by opening them.
+- Test E2 using the existing, separate **TRACEWORK — Site + Building Test Project** or **Long Brief Test**. Do not edit valuable existing projects.
+- No E3 information fields, separate site/building briefs/hotspots, cross-map relationships or drawings are introduced by E2. All existing D3.1 tools, project controls, document uploads and test projects stay available.
+
+## Deploy E2 through GitHub Pages
+
+Replace only `index.html`, `js/app.js`, `css/components.css`, `README.md` and `CHANGELOG.md` from **TRACEWORK_E2_ONLY_CHANGED_FILES.zip**, preserving those repository-relative paths. Commit directly to `main` as `E2 — Add site name and location fields`. Hard-refresh the live site using **Ctrl + Shift + R**. Do not remove or rename other repository files.
+
+**Saved projects are browser-local**, not embedded inside the ZIP; before clearing browser storage or changing devices, export important projects to JSON through My Trace.
+
+## E2 live testing (separate mock project only)
+
+1. Open **My Trace**, and choose **TRACEWORK — Site + Building Test Project** (or its long-brief equivalent). If missing, return home, expand **Show test projects**, create the separate quick/long test and open it under **Your traces**.
+2. Under **Workspace**, select **Site Analysis**. Verify the new **Site name** and **Site location** fields appear.
+3. Type a fictional site name and location. Wait until the save status reports **Saved locally**.
+4. Switch to **Building Design**: the site fields should disappear. Switch back to **Site Analysis**: both values should remain.
+5. Reopen the same test project using **My Trace** and check that both values survived. Optionally export it as JSON and verify `siteName` and `siteLocation` are present.
+6. Check the original brief, hotspots, framework selection and map controls still appear. Check existing saved project names are still listed without editing them.
+
+**Pass condition:** both fields can be edited, saved and restored inside the same test project without changing any D3.1 reasoning, maps, files or old projects. Only then move to E3.
+
+## Scheduled later work (do not silently implement in E2)
+
+- **E3–E6:** Separate manual/document/PDF input filing for Site Analysis vs Building Design, automatic cue detection with manual correction, separate hotspot sets and muted colour differences; site/building maps and building selection.
+- **E7:** Reliable workspace-specific saving and reopening, including separated information.
+- **F:** Site/building cross-map relationships and Combined Project Map filters.
+- **G:** Drawing/Event sequence and scoped map/JSON exports.
+
+---
+
 # TRACEWORK — E1.4 (25 December 2026)
 
 **Current website:** D3.1 continuation (presented on 19 November 2026).  

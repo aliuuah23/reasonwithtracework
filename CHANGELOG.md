@@ -1,3 +1,11 @@
+## E2 — Site Project (25 December 2026)
+
+- Following user-confirmed clean live tests of E1.4, closed E1 and started E2.
+- Added **Site name** and **Site location** fields shown only when Site Analysis is selected in the existing workspace dropdown. No new site observations or reasoning-map separation added.
+- Kept these two values in the project's existing saved record, without mutating legacy D3.1 projects on load and without replacing any brief, hotspot, graph, framework, export or tutorial functionality.
+- Reused the independently saved Site + Building quick/long mock projects for safe manual testing. Original 13-node/42-node demonstrations and user's existing saved projects remain unchanged.
+- Updated README with exact E2 deployment steps and manual tests. E3 and later items remain pending live verification.
+
 ## E1.4 — Project navigation and collapsible tests (25 December 2026)
 
 - `Project` opens the current reasoning field. When no project is open, a selection dialog lets the user choose a saved project or create a new one, instead of silently treating the Project tab as a Home button.

@@ -234,7 +234,7 @@ function cacheEls(){
   Object.assign(els,{
     landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
-    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),
+    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
@@ -289,6 +289,15 @@ function bindGlobalEvents(){
     patchState({projectWorkspace:selected,projectWorkspaceChoiceMade:true,projectWorkspaceLocked:locked});
     renderProjectWorkspaceSelection();
     toast(locked?'Workspace locked.':'Workspace unlocked.');
+  });
+  // E2: Site details are only written when typed. Never migrate or rewrite older projects.
+  els.siteProjectName?.addEventListener('input',event=>{
+    if(effectiveProjectWorkspace(getState())!=='site')return;
+    patchState({siteName:event.target.value});
+  });
+  els.siteProjectLocation?.addEventListener('input',event=>{
+    if(effectiveProjectWorkspace(getState())!=='site')return;
+    patchState({siteLocation:event.target.value});
   });
   els.toggleHotspotsButton.onclick=()=>{ showHotspotSuggestions=!showHotspotSuggestions; els.toggleHotspotsButton.textContent=showHotspotSuggestions?'Hide suggestions':'Show suggestions'; renderWorkspace(); };
   if(els.hotspotViewSelect) els.hotspotViewSelect.onchange=()=>{ hotspotViewMode=els.hotspotViewSelect.value||'all'; renderWorkspace(); };
@@ -652,6 +661,15 @@ function renderProjectWorkspaceSelection(){
   if(note)note.textContent=!selected?'Select a workspace to activate the reasoning field.'
     :selected==='site'?'Site Analysis selected. Separate site hotspots and maps follow in E4.'
     :'Building Design selected. Existing D3.1 reasoning is preserved.';
+  // E2: Site name and location belong to the project, not to its existing D3.1 brief.
+  // Merely displaying older projects never creates or changes their site details.
+  els.siteProjectDetails?.classList.toggle('hidden',selected!=='site');
+  if(els.siteProjectName && document.activeElement!==els.siteProjectName){
+    els.siteProjectName.value=state.siteName||'';
+  }
+  if(els.siteProjectLocation && document.activeElement!==els.siteProjectLocation){
+    els.siteProjectLocation.value=state.siteLocation||'';
+  }
   // A blank selection dims and deactivates only project editing, not the
   // selector, navigation or saved traces. Nothing is deleted or overwritten.
   els.workspace?.classList.toggle('tw-workspace-unselected',!selected);

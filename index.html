@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e1-4-home-navigation">
+  <link rel="stylesheet" href="css/components.css?v=e2-site-project">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
   <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
@@ -161,6 +161,15 @@
                 </select>
                 <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
                 <span class="tw-project-workspace-note" id="projectWorkspaceNote">Choose a workspace to continue.</span>
+              </div>
+              <!-- E2: Site name/location are project-level details; no site maps or hotspot changes. -->
+              <div class="tw-site-details-row hidden" id="siteProjectDetails" aria-label="Site project details">
+                <label class="tw-site-details-field" for="siteProjectName">Site name
+                  <input id="siteProjectName" type="text" maxlength="120" placeholder="e.g. Fictional Learning Site" autocomplete="off">
+                </label>
+                <label class="tw-site-details-field" for="siteProjectLocation">Site location
+                  <input id="siteProjectLocation" type="text" maxlength="180" placeholder="e.g. Test district, Singapore" autocomplete="off">
+                </label>
               </div>
               <div class="canvas-title-row">
                 <div class="canvas-heading-group">
@@ -398,6 +407,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e1-4-project-navigation"></script>
+  <script type="module" src="js/app.js?v=e2-site-project"></script>
 </body>
 </html>
