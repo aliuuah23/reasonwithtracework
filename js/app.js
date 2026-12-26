@@ -235,7 +235,7 @@ function cacheEls(){
     landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
-    siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteQuickBriefMode:$('#siteQuickBriefMode'),siteLongBriefMode:$('#siteLongBriefMode'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
+    siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
     projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
@@ -271,8 +271,6 @@ function bindGlobalEvents(){
   $('#aboutLink').onclick=e=>{ if(!getState().brief)return; e.preventDefault(); confirmLeaveForAbout(); };
   $('#editBriefButton').onclick=()=>toggleBriefEditor(true,workspaceBriefState(getState()));
   $('#cancelBriefEdit').onclick=()=>toggleBriefEditor(false,workspaceBriefState(getState()));
-  els.siteQuickBriefMode?.addEventListener('click',()=>chooseSiteBriefMode('quick'));
-  els.siteLongBriefMode?.addEventListener('click',()=>chooseSiteBriefMode('document'));
   els.siteBriefFileInput?.addEventListener('change',uploadSiteBrief);
   $('#applyBriefEdit').onclick=()=>applyEditedBrief();
   $('#addPhraseButton').onclick=manualPhrase;
@@ -723,9 +721,13 @@ function workspaceBriefState(state){
   if(effectiveProjectWorkspace(state)!=='site'){
     return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
   }
-  return {...state,brief:state.siteBrief||'',briefMode:state.siteBriefMode||'quick',
-    briefChunks:state.siteBriefChunks||[],activeBriefChunkId:state.siteActiveBriefChunkId||null,
-    sourceFileName:state.siteSourceFileName||'',hotspots:siteBriefHotspots(state),
+  // D3.1 invariant: the homepage establishes one Quick or Long Brief type per project.
+  // Site and Building have separate source text/hotspots, not separate brief types.
+  const documentMode=state.briefMode==='document';
+  return {...state,brief:state.siteBrief||'',briefMode:documentMode?'document':'quick',
+    briefChunks:documentMode?(state.siteBriefChunks||[]):[],
+    activeBriefChunkId:documentMode?(state.siteActiveBriefChunkId||null):null,
+    sourceFileName:documentMode?(state.siteSourceFileName||''):'',hotspots:siteBriefHotspots(state),
     selectedHotspotId:siteBriefHotspots(state).some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
 }
 function makeSiteBriefHotspots(detected,previous=[],sourceFileName=''){
@@ -743,7 +745,8 @@ async function saveSiteBrief(text,{mode=null,fileName=null}={}){
   const current=getState();
   const brief=normaliseBrief(text||'');
   if(!brief){toast('Paste or upload a site brief first.');return false;}
-  const nextMode=mode||current.siteBriefMode||'quick';
+  // Never allow a workspace to switch the brief type selected for the project.
+  const nextMode=current.briefMode==='document'?'document':'quick';
   const chunks=nextMode==='document'?chunkBrief(brief):[];
   const detected=attachChunksToHotspots(await detectHotspots(brief),chunks);
   if(getState().projectId!==current.projectId || !isSiteBriefMode())return false;
@@ -764,16 +767,13 @@ async function saveSiteBrief(text,{mode=null,fileName=null}={}){
   toast(`${nextMode==='document'?'Long site brief':'Site brief'} saved · ${fresh.length} hotspots detected.`);
   return true;
 }
-function chooseSiteBriefMode(mode){
-  const s=getState();if(!isSiteBriefMode())return;
-  if((s.siteBriefMode||'quick')===mode)return;
-  checkpoint('change site brief type');
-  const chunks=mode==='document'?chunkBrief(s.siteBrief||''):[];
-  updateState(st=>{st.siteBriefMode=mode;st.siteBriefChunks=chunks;st.siteActiveBriefChunkId=chunks[0]?.id||null;});
-  renderWorkspace();
-}
 async function uploadSiteBrief(){
   const file=els.siteBriefFileInput?.files?.[0];if(!file)return;
+  // As in original D3.1, document upload is an option for Long Brief projects.
+  if(!isSiteBriefMode()||getState().briefMode!=='document'){
+    if(els.siteBriefFileInput)els.siteBriefFileInput.value='';
+    toast('Document upload is available in Long Brief projects.');return;
+  }
   const projectId=getState().projectId;
   const old=String(getState().siteBrief||'').trim();
   if(old&&!window.confirm('Replace the current site brief with this file? Existing authored reasoning stays saved as history.')){
@@ -793,10 +793,18 @@ async function uploadSiteBrief(){
 }
 function renderWorkspaceBriefTools(state){
   const site=effectiveProjectWorkspace(state)==='site';
-  els.siteBriefTools?.classList.toggle('hidden',!site);
+  const longBrief=state.briefMode==='document';
+  // Restore D3.1's single project-level mode: show document upload only in
+  // Long Brief projects. Quick Brief remains its original simple source panel.
+  els.siteBriefTools?.classList.toggle('hidden',!site||!longBrief);
   els.siteBriefHint?.classList.toggle('hidden',!site||Boolean(state.siteBrief));
-  els.siteQuickBriefMode?.classList.toggle('active',site&&(state.siteBriefMode||'quick')==='quick');
-  els.siteLongBriefMode?.classList.toggle('active',site&&state.siteBriefMode==='document');
+  if(site&&!state.siteBrief){
+    // An empty site brief has no chunk to edit. Editing or uploading it first
+    // makes the unchanged original chunk controls available as appropriate.
+    $('#briefChunkTools')?.classList.add('hidden');
+    $('#briefChunkFiles')?.classList.add('hidden');
+    $('#briefChunkNav')?.classList.add('hidden');
+  }
 }
 
 function renderSiteSource(state){
@@ -1647,7 +1655,7 @@ async function applyEditedBrief(){
   const brief=normaliseBrief(els.briefEditor.value); if(!brief)return;
   const state=getState();
   if(isSiteBriefMode()){
-    await saveSiteBrief(brief,{mode:state.siteBriefMode||'quick'});
+    await saveSiteBrief(brief);
     return;
   }
   const useChunks=state.briefMode==='document' || brief.length>2600;

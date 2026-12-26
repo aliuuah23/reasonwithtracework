@@ -345,3 +345,11 @@ Deploy the full repository without deleting local projects. Check **Aggregate ma
 - Site source/hotspot colours are muted teal; Building Design keeps its previous styles.
 - No new project is created automatically. Test only in the separate Site + Building Test Project.
 - This is a corrective release under E4, **not E5**. Check site quick/long brief import, original hotspot selection, source-to-input reasoning, workspace switching, saving and reopening on the hosted site before advancing.
+
+
+### E4.3 — Restore original project brief type (26 Dec 2026)
+- Corrected E4.2's confusing, additional Quick Brief / Long Brief switch inside Site Analysis. The original D3.1 homepage choice determines **one brief type per project**, in both Site Analysis and Building Design.
+- Quick Brief projects keep the original compact brief-and-hotspot panel, including edit, analysis, manual hotspots and existing node creation. Long Brief projects keep the original chunk/file interface and document support; Site Analysis adds an upload control **only** for Long Brief projects.
+- Site Analysis and Building Design still keep their brief contents, hotspots and reasoning maps separate, and Site information sources remain an optional additional section. No legacy project data is migrated, deleted or rewritten, including any entries saved with E4.2.
+- A new Site Analysis brief starts empty (so Building Design data is not copied or overwritten). Use the original ✎ edit control to enter wording in either project type. On Long Brief projects, PDF/DOCX/TXT/MD upload is also available.
+- For live testing, use the separate **Site + Building Quick Test** and **Site + Building Long Test** projects. Do not edit older D3.1 projects. Confirm both formats, hotspots, chunk navigation, workspace separation and reload persistence.

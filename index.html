@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e4-2-restore-hotspots">
+  <link rel="stylesheet" href="css/components.css?v=e4-3-original-brief-modes">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
   <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
@@ -95,16 +95,14 @@
 
           <!-- E4.2: Site Analysis uses the original brief/hotspot tools AND
                offers Site information sources as an additional option. -->
-          <div class="tw-site-brief-tools hidden" id="siteBriefTools" aria-label="Site brief options">
-            <div class="tw-site-brief-modes" role="group" aria-label="Site brief type">
-              <button type="button" class="secondary-button compact" id="siteQuickBriefMode">Quick brief</button>
-              <button type="button" class="secondary-button compact" id="siteLongBriefMode">Long Brief or Document</button>
-            </div>
+          <!-- E4.3: Brief type is chosen ONCE on the homepage for the entire project,
+               exactly as in D3.1. Site Analysis adds no second Quick/Long switch. -->
+          <div class="tw-site-brief-tools hidden" id="siteBriefTools" aria-label="Site document upload">
             <label class="secondary-button compact tw-site-file-button" for="siteBriefFileInput">＋ Upload site brief</label>
             <input class="hidden" id="siteBriefFileInput" type="file" accept=".pdf,.docx,.txt,.md,application/pdf" aria-label="Upload site brief PDF or document">
             <small id="siteBriefFileStatus" class="tw-site-file-status" aria-live="polite"></small>
           </div>
-          <div class="tw-site-brief-hint hidden" id="siteBriefHint">Use ✎ to enter a site brief, or upload a document. Or open Site information sources below. The original Building Design brief is preserved.</div>
+          <div class="tw-site-brief-hint hidden" id="siteBriefHint">Enter your site brief using ✎, or open Site information sources below. The Building Design brief stays separate.</div>
           <details class="tw-site-source hidden" id="siteSourcePanel" aria-label="Site information sources">
             <summary>Site information sources</summary>
             <div class="tw-site-source-body">
@@ -447,6 +445,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e4-2-restore-hotspots"></script>
+  <script type="module" src="js/app.js?v=e4-3-original-brief-modes"></script>
 </body>
 </html>

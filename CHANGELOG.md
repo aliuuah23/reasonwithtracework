@@ -1,3 +1,10 @@
+## E4.3 — Restore the original project-level Quick / Long Brief behaviour (26 Dec 2026)
+
+- Removed the duplicate Quick Brief / Long Brief selector introduced inside Site Analysis in E4.2. Brief type is selected only when creating the project on the homepage, consistent with original D3.1.
+- Site and Building Design use the same project brief type but preserve independent content, hotspots and maps. Quick Brief stays compact; Long Brief retains document upload and existing chunk controls. Empty Site documents no longer show unusable chunk controls.
+- Retained the optional E4 Site information sources section, every existing D3.1 function, test fixtures, 102 repository files, and all saved project data without any migration or destructive edits.
+- Updated README. GitHub Pages live tests are required before closing E4. Do not advance to E5 until user confirms the original experience is restored in both Quick and Long Test projects.
+
 ## E4.2 — Restore brief and hotspot tools in both workspaces (26 Dec 2026)
 
 - Corrected E4 behaviour that mistakenly hid the original D3.1 source and hotspot panel in Site Analysis. The original quick brief, long brief/document chunk navigation, automatic and manual hotspot selection, editing and source-linked node generation are now available in **both** workspaces.
