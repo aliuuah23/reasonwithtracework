@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e4-3-original-brief-modes">
+  <link rel="stylesheet" href="css/components.css?v=e4-4-quick-hotspots">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
   <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
@@ -103,16 +103,6 @@
             <small id="siteBriefFileStatus" class="tw-site-file-status" aria-live="polite"></small>
           </div>
           <div class="tw-site-brief-hint hidden" id="siteBriefHint">Enter your site brief using ✎, or open Site information sources below. The Building Design brief stays separate.</div>
-          <details class="tw-site-source hidden" id="siteSourcePanel" aria-label="Site information sources">
-            <summary>Site information sources</summary>
-            <div class="tw-site-source-body">
-              <p class="tw-site-source-hint">Choose wording from the Site information fields to start a reasoning path. The original text and its source stay recorded.</p>
-              <div id="siteSourceEntries"></div>
-              <div class="tw-site-hotspots-heading">Site information hotspots</div>
-              <div id="siteHotspotList" class="tw-site-hotspot-list"></div>
-            </div>
-          </details>
-
           <div id="briefEditorWrap" class="brief-editor-wrap hidden">
             <textarea id="briefEditor" rows="10"></textarea>
             <div class="inline-actions">
@@ -208,6 +198,16 @@
                     <textarea id="siteInterpretations" rows="2" placeholder="Record your interpretations of the site…"></textarea>
                   </label>
                 </div>
+          <details class="tw-site-source hidden" id="siteSourcePanel" aria-label="Site information sources">
+            <summary>Site information sources</summary>
+            <div class="tw-site-source-body">
+              <p class="tw-site-source-hint">Choose wording from the Site information fields to start a reasoning path. The original text and its source stay recorded.</p>
+              <div id="siteSourceEntries"></div>
+              <div class="tw-site-hotspots-heading">Site information hotspots</div>
+              <div id="siteHotspotList" class="tw-site-hotspot-list"></div>
+            </div>
+          </details>
+
               </details>
               <div class="canvas-title-row">
                 <div class="canvas-heading-group">
@@ -445,6 +445,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e4-3-original-brief-modes"></script>
+  <script type="module" src="js/app.js?v=e4-4-quick-hotspots"></script>
 </body>
 </html>

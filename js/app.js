@@ -269,7 +269,13 @@ function bindGlobalEvents(){
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); showView(b.dataset.view); }));
   $('#newProjectButton').onclick=()=>getState().brief?confirmNewProject():els.briefLanding.focus();
   $('#aboutLink').onclick=e=>{ if(!getState().brief)return; e.preventDefault(); confirmLeaveForAbout(); };
-  $('#editBriefButton').onclick=()=>toggleBriefEditor(true,workspaceBriefState(getState()));
+  $('#editBriefButton').onclick=()=>{
+    // E4.4: preserve the original D3.1 pencil editor and make it visible
+    // even when Site Analysis starts from a separately stored brief.
+    toggleBriefEditor(true,workspaceBriefState(getState()));
+    els.briefEditor?.focus();
+    els.briefEditor?.scrollIntoView({block:'nearest',behavior:'instant'});
+  };
   $('#cancelBriefEdit').onclick=()=>toggleBriefEditor(false,workspaceBriefState(getState()));
   els.siteBriefFileInput?.addEventListener('change',uploadSiteBrief);
   $('#applyBriefEdit').onclick=()=>applyEditedBrief();
@@ -559,7 +565,16 @@ function enterApp(autoSelect=true){
   canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; mapWorkspaceViews={focus:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
   const entering=getState();
   if(entering.brief && entering.hotspots?.length){
-    const repaired=attachChunksToHotspots(repairHotspotRanges(entering.brief,entering.hotspots),entering.briefChunks||[]);
+    // E4.4: D3.1 and Site Analysis use DIFFERENT source texts. Never repair
+    // site-brief hotspot offsets against the Building Design brief, or touch
+    // independent site-information hotspots that were not selected from a brief.
+    const building=entering.hotspots.filter(h=>h.projectWorkspace!=='site');
+    const siteBrief=entering.hotspots.filter(h=>h.projectWorkspace==='site'&&h.siteBriefSource);
+    const repairedBuilding=attachChunksToHotspots(repairHotspotRanges(entering.brief,building),entering.briefChunks||[]);
+    const repairedSite=entering.siteBrief
+      ?attachChunksToHotspots(repairHotspotRanges(entering.siteBrief,siteBrief),entering.siteBriefChunks||[]):siteBrief;
+    const byId=new Map([...repairedBuilding,...repairedSite].map(h=>[h.id,h]));
+    const repaired=entering.hotspots.map(h=>byId.get(h.id)||h);
     const changed=repaired.some((h,i)=>h.start!==entering.hotspots[i]?.start || h.end!==entering.hotspots[i]?.end || h.text!==entering.hotspots[i]?.text || h.chunkId!==entering.hotspots[i]?.chunkId);
     if(changed) patchState({hotspots:repaired},{silent:true});
   }
@@ -2444,6 +2459,28 @@ async function seedAggregateTestProject(){
 // E1.2: This test project is generated only on request, as a separate record.
 // Never edit or overwrite D3.1 projects or the existing canonical examples.
 const WORKSPACE_TEST_ID='tracework-test-site-building-e1-2';
+// E4.4: Test-only sample. This is NOT a real site and is never inserted into
+// a personal project or either of the original D3.1 demo projects.
+const QUICK_SITE_SAMPLE='A pedestrian route crosses the fictional learning site. Visitors need shaded access between a public forecourt and two learning buildings. Designers could interpret the route as a clear axis, a sequence of thresholds, or a shared sheltered space.';
+function quickSiteSampleHotspots(){
+  const cues=[['pedestrian route','movement'],['shaded access','shelter'],['public forecourt','publicness'],['clear axis','axis'],['thresholds','threshold']];
+  return cues.map(([text,concept],i)=>{
+    const start=QUICK_SITE_SAMPLE.indexOf(text);
+    if(start<0)throw new Error('Invalid fictional test hotspot: '+text);
+    return {id:`site-quick-test-hotspot-${i+1}`,text,concept,start,end:start+text.length,
+      kind:/\s/.test(text)?'phrase':'word',source:'suggested',siteBriefSource:true,
+      projectWorkspace:'site',sourceSnapshot:QUICK_SITE_SAMPLE};
+  });
+}
+function prepareQuickSiteTestProject(project){
+  // User's quick test may already exist from E1.2: add missing sample only
+  // when NO site brief was authored. Preserve all existing notes, nodes, data.
+  if(project?.projectId!==WORKSPACE_TEST_ID || project.briefMode!=='quick' || String(project.siteBrief||'').trim())return project;
+  const existingIds=new Set((project.hotspots||[]).map(h=>h.id));
+  const sample=quickSiteSampleHotspots().filter(h=>!existingIds.has(h.id));
+  return {...project,siteBrief:QUICK_SITE_SAMPLE,siteBriefMode:'quick',
+    siteBriefChunks:[],hotspots:[...(project.hotspots||[]),...sample]};
+}
 async function createSeparateWorkspaceTestProject(){
   const button=document.getElementById('createSiteBuildingTestButton');
   if(button)button.disabled=true;
@@ -2462,7 +2499,8 @@ async function createSeparateWorkspaceTestProject(){
       frameworkId:'freeform',frameworkLocked:false,
       projectWorkspace:'',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
       isSiteBuildingTestProject:true,
-      hotspots,selectedHotspotId:null,nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
+      siteBrief:QUICK_SITE_SAMPLE,siteBriefMode:'quick',siteBriefChunks:[],
+      hotspots:[...hotspots,...quickSiteSampleHotspots()],selectedHotspotId:null,nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
       view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now
     };
     if(!ensureProject(project))throw new Error('Unable to save new test project in browser storage');
@@ -2687,8 +2725,15 @@ function combineProjectCopies(parts,title){
 
 function openSavedProject(id){
   if(getState().brief)persistViewport();
-  const project=loadProject(id);
+  let project=loadProject(id);
   if(!project)return;
+  // E4.4: only the dedicated fictional Quick Test gets its missing sample.
+  // Existing user projects and the 13/42-node D3.1 examples remain untouched.
+  const seeded=prepareQuickSiteTestProject(project);
+  if(seeded!==project){
+    if(saveProject(seeded))project=seeded;
+    else toast('Could not save the Quick Test sample. No other projects were changed.');
+  }
   repairSharedInputs(project);
   if(stripLegacyAggregateDemo(project)) saveProject(project);
   replaceState(project);

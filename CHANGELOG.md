@@ -1,3 +1,10 @@
+## E4.4 — Restore original Quick Test brief + hotspots (26 Dec 2026)
+
+- Corrected E4.3 test regression: the separate Site + Building **Quick Test** now has a fictional Site brief and five suggested hotspots, including existing test copies with an empty Site brief. No modifications to other projects or original D3.1 fixtures.
+- Restored familiar left-hand brief and hotspot presentation as the primary Source panel; the optional site-information source cards were moved into the collapsible Site information area instead of displacing original controls.
+- Original pencil opens/focuses the original brief editor. On reopen, site-brief hotspots and building hotspots are each repaired against their own source, rather than mixing offsets. Existing data and layout controls are preserved.
+- README updated. E4 is still in testing; do not begin E5. The Long Brief mock project remains a separate subsequent test/fix.
+
 ## E4.3 — Restore the original project-level Quick / Long Brief behaviour (26 Dec 2026)
 
 - Removed the duplicate Quick Brief / Long Brief selector introduced inside Site Analysis in E4.2. Brief type is selected only when creating the project on the homepage, consistent with original D3.1.

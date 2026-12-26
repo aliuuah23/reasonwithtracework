@@ -1595,3 +1595,9 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-site-view .hotspot-chip{border-color:#94c4bd;background:#e8f4f1;color:#206960}
 .tw-site-view .hotspot-chip.active{background:#cde9e4;border-color:#318477}
 @media(max-width:900px){.tw-site-source-entry{padding:9px}.tw-site-source-entry button{white-space:normal}}
+
+/* E4.4: Original D3.1 brief + hotspot pane remains the entire left source panel.
+   Additional site-information sources are optional INSIDE the site information accordion. */
+.tw-site-information .tw-site-source{margin:12px 0 0;padding-top:10px}
+.tw-site-information .tw-site-source-body{min-width:0}
+.tw-site-view .brief-editor-wrap:not(.hidden){display:block}
