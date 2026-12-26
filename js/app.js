@@ -672,9 +672,9 @@ function renderProjectWorkspaceSelection(){
     button.title=locked?'Unlock workspace selection':'Lock workspace selection';
   }
   const note=document.getElementById('projectWorkspaceNote');
-  if(note)note.textContent=!selected?'Select a workspace to activate the reasoning field.'
-    :selected==='site'?'Site Analysis selected. Separate site hotspots and maps follow in E4.'
-    :'Building Design selected. Existing D3.1 reasoning is preserved.';
+  // E3.2: no development-stage notes in the public workspace. Keep selection
+  // guidance only when the user has not selected a workspace yet.
+  if(note)note.textContent=!selected?'Select a workspace to continue.':'';
   // E2: Site name and location belong to the project, not to its existing D3.1 brief.
   // Merely displaying older projects never creates or changes their site details.
   els.siteProjectDetails?.classList.toggle('hidden',selected!=='site');

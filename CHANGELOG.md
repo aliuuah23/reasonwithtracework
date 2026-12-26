@@ -1,3 +1,11 @@
+## E3.2 — Compact Site Analysis panel and toolbar (26 December 2026)
+
+- Moved the existing E2 Site name/location fields into the collapsible E3 Site information panel, retaining their element IDs and saved values. The panel holds all six fields and is collapsed on fresh page load.
+- Reduced reasoning toolbar spacing without removing any tools, maps, node functionality, ontology, uploads or controls.
+- Removed temporary public development-stage wording about later deployments from the workspace selection note.
+- Preserved D3.1/E1/E2/E3 project data semantics, autosave, site fields, notes, mock and original test projects, Quick/Long briefs, PDF/chunks/hotspots, reasoning frameworks, maps and exports. No migrations or data resets.
+- README updated with exact GitHub upload and manual acceptance test. No E4 node-linking changes were included in this release.
+
 ## E3 — Site Information (26 December 2026)
 
 - After user-confirmed clean E2 testing, added four optional, multi-line Site Analysis fields: Site observations, Planning constraints, Source references, Interpretations.

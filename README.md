@@ -1,3 +1,31 @@
+# TRACEWORK — E3.2 (26 December 2026)
+
+**Current deployment:** E3.2 — Compact Site Analysis panel and reasoning ribbon. Built on the user-deployed E3 code. **E4 has not started.**
+
+## E3.2 changes
+
+- In **Project → Workspace → Site Analysis**, **Site name** and **Site location** now sit *inside* the existing collapsible **Site information** panel, above its four existing fields (Site observations, Planning constraints, Source references, Interpretations). Click **Site information** to expand and edit all six; on a fresh page load, the panel is collapsed by default.
+- Removed temporary E1-stage public workspace messages (such as “follow in E4”); the workspace dropdown and lock are unchanged. If no workspace is selected, a short neutral prompt remains.
+- Slightly reduced padding and gaps in the existing reasoning toolbar and map controls for laptop and half-screen usability. **No buttons, frameworks, node functions, exports, map controls or project functionality were removed.**
+- The original E2/E3 element IDs and autosave logic (`siteName`, `siteLocation`, `siteInformation`) remain unchanged. Existing saved values and browser-local projects are not migrated, reset, overwritten or altered by this deployment. Quick Brief, Long Brief or Document, manual chunks, PDF uploads, original test examples and the new independent site/building test projects remain available.
+- E4 still handles linking site information to TRACEWORK's existing reasoning nodes; E3 fields are not a second reasoning system. Workspace-specific map/hotspot filing and automatic document cue classification are **not** implemented by E3.2.
+
+## GitHub deployment
+
+From `TRACEWORK_E3.2_ONLY_CHANGED_FILES.zip`, upload only these five repo-relative files to `main`: `index.html`, `js/app.js`, `css/components.css`, `README.md`, `CHANGELOG.md`. Suggested commit: `E3.2 — Compact Site Analysis panel and toolbar`. Hard-refresh with **Ctrl + Shift + R**. Use the separate **TRACEWORK — Site + Building Test Project**, not your personal projects, for validation. Keep JSON backups of important personal projects (stored in the browser, not in either ZIP).
+
+## Test E3.2
+
+1. Open **My Trace → TRACEWORK — Site + Building Test Project**, select **Site Analysis**, and check that the toolbar shows a collapsed **Site information** section but **not** two separate Site name/Location rows.
+2. Click **Site information**; verify all six existing fields appear, including the Site name/location and four notes from E3. Previously entered values should be preserved.
+3. Edit one site field, click outside it, confirm **Saved locally**, switch to **Building Design**, then back to **Site Analysis**. Reopen the disclosure and confirm the value remains.
+4. Click **My Trace** and reopen the test project. Verify entered values persist. Ensure no D3.1 tools disappeared, and check the toolbar at normal and half-screen widths.
+5. Confirm the public workspace no longer says “Separate site hotspots and maps follow in E4”. Existing projects remain listed but need not be opened/edited.
+
+**Acceptance:** E3.2 is complete only after the user approves the live deployment. If defective, fix under E3.3; announce E4 only after E3 is clean.
+
+---
+
 # TRACEWORK — E3 (26 December 2026)
 
 **Deployment step:** **E3 — Site Information**, continuing the user-tested E2 deployment and the existing D3.1 website. E4 has **not** started.
