@@ -1,3 +1,34 @@
+# TRACEWORK — E3 (26 December 2026)
+
+**Deployment step:** **E3 — Site Information**, continuing the user-tested E2 deployment and the existing D3.1 website. E4 has **not** started.
+
+## E3 changes
+
+- Under **Workspace → Site Analysis**, expand **Site information** to enter four independent, optional categories: **Site observations**, **Planning constraints**, **Source references**, and **Interpretations**.
+- Each category accepts multiple lines and is saved in the **current project** as `siteInformation` using the existing autosave mechanism. Switching to Building Design hides the panel without clearing the entries. Reopening the same project restores them.
+- The fields do **not** replace, parse or alter Quick Brief, Long Brief/Document, uploaded PDFs, manual chunks, hotspots, node ontology, Focus/Aggregate maps, Frameworks, Architectural Propositions or exports. Legacy projects do not receive new fields unless a user actually enters information.
+- The Site information section is collapsed by default to keep laptop-size screens usable. It is available only under Site Analysis.
+- E4–E6 will cover workspace-specific site/building hotspots, reasoning maps, manual and PDF cue classification and muted hotspot colours. E7 will verify saving of both workspaces. No automatic PDF classification is claimed in E3.
+
+## GitHub deployment
+
+Replace only `index.html`, `js/app.js`, `css/components.css`, `README.md`, and `CHANGELOG.md` from `TRACEWORK_E3_ONLY_CHANGED_FILES.zip`, preserving their relative paths. Commit directly to `main` as `E3 — Add site information fields`. Then hard-refresh (**Ctrl + Shift + R**) on GitHub Pages.
+
+**Do not upload the complete repository ZIP as a patch.** Existing saved projects are browser-local; keep independent JSON backups through My Trace. No automatic data deletion or migration is included.
+
+## Test E3 (new test project only)
+
+1. Go to **My Trace** and open **TRACEWORK — Site + Building Test Project**; do not edit established work.
+2. Select **Site Analysis** under **Workspace**, then expand **Site information** below Site name and Site location.
+3. Enter short sample text into each of the four boxes; check **Saved locally** after typing.
+4. Switch to **Building Design**. **Site information** should disappear, but the original brief/hotspots should continue to work as in E2.
+5. Switch back to **Site Analysis**, expand the section if necessary, and confirm all entries remain.
+6. Go to **My Trace**, reopen the same test project, and verify the entries are restored. Confirm all other saved projects remain listed without opening or changing them.
+
+**E3 pass condition:** all four site information categories persist through workspace changes and reopening, with no regression of D3.1 and E1/E2 features. Only then consider E4.
+
+---
+
 # TRACEWORK — E2 (25 December 2026)
 
 **Current website:** D3.1 continuation (presented on 19 November 2026).  

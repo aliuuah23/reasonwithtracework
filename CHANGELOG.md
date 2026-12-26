@@ -1,3 +1,11 @@
+## E3 — Site Information (26 December 2026)
+
+- After user-confirmed clean E2 testing, added four optional, multi-line Site Analysis fields: Site observations, Planning constraints, Source references, Interpretations.
+- The new **Site information** section is collapsed by default and appears only in Site Analysis, keeping the laptop ribbon compact.
+- Values save in the existing project record as `siteInformation`; switching workspaces and reopening restores them. Older D3.1 projects are not migrated or written on load.
+- All existing D3.1/E1/E2 input modes, document/PDF upload, brief chunks, hotspots, node frameworks, maps, architectural propositions, exports, original examples, saved user projects and HTML/CSS/JS files are retained. E4 site reasoning maps, E5/E6 buildings and separate hotspots, PDF cue classification and hotspot colours are **not** part of E3.
+- README includes instructions and E3 live test; deployment is not considered accepted until the user checks GitHub Pages.
+
 ## E2 — Site Project (25 December 2026)
 
 - Following user-confirmed clean live tests of E1.4, closed E1 and started E2.
