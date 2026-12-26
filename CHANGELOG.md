@@ -1,3 +1,10 @@
+## E4.5 — Shared fictional Quick Brief: identify site and building hotspots (26 Dec 2026)
+
+- Added a separately generated **Shared Quick Brief Test** with one source brief, ten source-anchored hotspots and transparent site/building cue classification. Site and Building views show the same brief with different hotspot sets; the existing Site teal and Building visual styles remain.
+- Original D3.1 source panel, editing, manual hotspot selection, node/reasoning functions and existing examples remain unchanged for their existing projects. Shared test users can correct a suggestion with **Move to Site Analysis / Building Design** in the hotspot editor before linking reasoning.
+- Shared-test edits keep one source document and preserve hotspot/node IDs where wording remains. Legacy data remains unmigrated. Original Quick Test and Long Test remain available, with no automatic changes to browser-saved projects.
+- README updated. E4 still requires live acceptance tests before E5.
+
 ## E4.4 — Restore original Quick Test brief + hotspots (26 Dec 2026)
 
 - Corrected E4.3 test regression: the separate Site + Building **Quick Test** now has a fictional Site brief and five suggested hotspots, including existing test copies with an empty Site brief. No modifications to other projects or original D3.1 fixtures.

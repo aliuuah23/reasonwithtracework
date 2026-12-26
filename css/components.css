@@ -1601,3 +1601,8 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-site-information .tw-site-source{margin:12px 0 0;padding-top:10px}
 .tw-site-information .tw-site-source-body{min-width:0}
 .tw-site-view .brief-editor-wrap:not(.hidden){display:block}
+
+/* E4.5: shared Quick Brief is one source, highlighted by the selected workspace.
+   Reuse all D3.1 hotspot controls and the original muted Site teal. */
+.tw-site-view .hotspot-list-entry{border-color:#b8d9d3}
+.tw-site-view .hotspot-edit:hover{background:#e5f4f0;color:#1d685d}
