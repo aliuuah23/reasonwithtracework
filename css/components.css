@@ -1566,3 +1566,22 @@ html.tutorial-tour-active{overflow:hidden}
   #workspaceView .tw-site-information summary span{font-size:9px;}
   #workspaceView .tw-site-information .tw-site-details-row{padding:0 8px 8px;}
 }
+
+
+/* E4: site source and its hotspot selection; the original Building Design source
+   renderer remains present and fully functional. */
+.tw-site-source{display:grid;gap:12px;margin-top:12px}
+.tw-site-source-hint,.tw-site-source-empty{color:var(--muted);font-size:11px;line-height:1.6;margin:0}
+.tw-site-source-entry{padding:11px;background:var(--surface-soft);border:1px solid var(--border);border-radius:11px;display:grid;gap:8px}
+.tw-site-source-entry p{font-size:12px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.tw-site-source-entry button{justify-self:start;padding:6px 9px;font-size:10px}
+.tw-site-source-label,.tw-site-hotspots-heading{font-size:11px;font-weight:750;color:var(--text)}
+.tw-site-hotspots-heading{border-top:1px solid var(--border);padding-top:10px}
+.tw-site-hotspot-list{display:flex;flex-wrap:wrap;gap:7px}
+.tw-site-hotspot{font-size:11px;line-height:1.4;text-align:left;border:1px solid #94c4bd;border-radius:9px;padding:8px 10px;background:#e8f4f1;color:#206960;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.tw-site-hotspot.active{border-color:#318477;background:#cde9e4;box-shadow:0 0 0 2px rgba(49,132,119,.12)}
+.tw-site-hotspot:hover{border-color:#318477}
+.tw-site-view #briefEditorWrap,.tw-site-view #briefChunkNav,.tw-site-view #briefChunkFiles,
+.tw-site-view #briefChunkTools,.tw-site-view #briefDocument,.tw-site-view .brief-render-revision,
+.tw-site-view .source-footer,.tw-site-view #editBriefButton{display:none!important}
+@media(max-width:900px){.tw-site-source-entry{padding:9px}.tw-site-source-entry button{white-space:normal}}

@@ -1,3 +1,11 @@
+## E4 — Site Reasoning Map (2026-12-26)
+
+- Connected manually entered E3 Site information to the existing TRACEWORK graph using source-linked site hotspots and original node/framework interactions.
+- Introduced a separate Site Analysis source view and filtered reasoning map. Legacy unmarked D3.1 nodes are still Building Design, without migration or destructive overwriting.
+- Recorded source wording snapshots and references on site input nodes; preserved site hotspots when editing Building Design brief text/chunks.
+- Added muted teal site hotspot styling without altering D3.1 node colours, and retained all previously deployed controls.
+- Updated README with E4 behaviour and tests. Automatic PDF cue classification remains scheduled for later E work.
+
 ## E3.2 — Compact Site Analysis panel and toolbar (26 December 2026)
 
 - Moved the existing E2 Site name/location fields into the collapsible E3 Site information panel, retaining their element IDs and saved values. The panel holds all six fields and is collapsed on fresh page load.

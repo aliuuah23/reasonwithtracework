@@ -88,9 +88,18 @@
           <div class="panel-header">
             <div>
               <span class="panel-kicker">01 · Source</span>
-              <h2>Your brief</h2>
+              <h2 id="sourcePanelTitle">Your brief</h2>
             </div>
             <div class="source-panel-actions"><button class="icon-button small" id="editBriefButton" title="Edit brief" aria-label="Edit brief">✎</button><button type="button" class="panel-inline-collapse" id="collapseSourcePanel" aria-controls="sourcePanel" aria-expanded="true" title="Collapse Brief panel" aria-label="Collapse Brief panel"><span aria-hidden="true">◧</span></button></div>
+          </div>
+
+          <!-- E4: Site Analysis reads the already saved site information as source text.
+               Existing D3.1 brief and hotspot controls remain untouched under Building Design. -->
+          <div class="tw-site-source hidden" id="siteSourcePanel" aria-label="Site source information">
+            <p class="tw-site-source-hint">Choose wording from the Site information fields to start a reasoning path. The original text and its source stay recorded.</p>
+            <div id="siteSourceEntries"></div>
+            <div class="tw-site-hotspots-heading">Site hotspots</div>
+            <div id="siteHotspotList" class="tw-site-hotspot-list"></div>
           </div>
 
           <div id="briefEditorWrap" class="brief-editor-wrap hidden">

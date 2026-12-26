@@ -5,11 +5,11 @@ import { auditProject } from './core/project-audit.js';
 import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=d2.11-final-d2-visual-parity';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
 import { createMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF } from './graph/map-export.js?v=d2.13-image-export';
-import { getState, resetState, replaceState, patchState, updateState, subscribe, logEvent } from './core/state.js';
+import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
 import { saveProject, loadProject, listProjects, ensureProject, deleteProject, clearAllProjects, exportProject } from './core/storage.js';
 import { loadOntology, typeLabels } from './core/ontology.js';
 import { getFramework, provenanceOptions, inferLegacyProvenance, frameworkLegend, frameworkCategories, getFrameworkCategory, classifyFrameworkThought, canonicalTypeForFrameworkRole, frameworkRoleForNode } from './core/frameworks.js?v=d2.2';
-import { createNode, createEdge } from './core/trace-model.js';
+import { createNode as createRawNode, createEdge } from './core/trace-model.js';
 import { nodeGuidance } from './core/node-guidance.js';
 import { evidenceKinds, generationActivities, inferredEvidenceKind, bridgePrompt, provenanceConnectionCheck } from './core/reasoning-transparency.js?v=d1-6-labels';
 import { normaliseBrief } from './input/brief-parser.js';
@@ -234,6 +234,7 @@ function cacheEls(){
   Object.assign(els,{
     landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
+    siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
@@ -277,8 +278,17 @@ function bindGlobalEvents(){
     if(getState().projectWorkspaceLocked)return;
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
-    patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true});
-    renderProjectWorkspaceSelection();
+    const previous=getState();
+    const from=effectiveProjectWorkspace(previous);
+    const remembered={...(previous.workspaceSelectedHotspots||{})};
+    if(from)remembered[from]=previous.selectedHotspotId||null;
+    const candidate=remembered[selection]||null;
+    const visibleCandidate=candidate && (previous.hotspots||[]).some(h=>h.id===candidate && (selection==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site'));
+    patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true,
+      workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
+    selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;
+    resetAggregateFilters({render:false});
+    renderWorkspace();
   });
   els.projectWorkspaceLockButton?.addEventListener('click',()=>{
     const state=getState();
@@ -311,6 +321,7 @@ function bindGlobalEvents(){
       if(effectiveProjectWorkspace(getState())!=='site')return;
       const old=getState().siteInformation||{};
       patchState({siteInformation:{...old,[key]:event.target.value}});
+      renderSiteSource(getState());
     });
   }
   els.toggleHotspotsButton.onclick=()=>{ showHotspotSuggestions=!showHotspotSuggestions; els.toggleHotspotsButton.textContent=showHotspotSuggestions?'Hide suggestions':'Show suggestions'; renderWorkspace(); };
@@ -655,6 +666,114 @@ function effectiveProjectWorkspace(state){
   return state?.brief?'building':'';
 }
 
+// E4: Site Analysis adds source-linked reasoning without migrating any D3.1
+// brief, hotspot or node. All existing nodes without a site marker are Building Design.
+const SITE_FIELD_LABELS={observations:'Site observations',planningConstraints:'Planning constraints',sourceReferences:'Source references',interpretations:'Interpretations'};
+const siteHotspots=state=>(state.hotspots||[]).filter(h=>h.projectWorkspace==='site');
+function isSiteNode(state,node){
+  if(!node)return false;
+  if(node.meta?.projectWorkspace==='site')return true;
+  const hotId=node.meta?.hotspotId;
+  if(hotId && siteHotspots(state).some(h=>h.id===hotId))return true;
+  if(String(node.branchId||'').startsWith('trace-site-hotspot-'))return true;
+  return false;
+}
+function isNodeInSelectedWorkspace(state,node){
+  const choice=effectiveProjectWorkspace(state);
+  return choice==='site'?isSiteNode(state,node):!isSiteNode(state,node);
+}
+function selectedWorkspaceHotspots(state){
+  const choice=effectiveProjectWorkspace(state);
+  return (state.hotspots||[]).filter(h=>choice==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site');
+}
+// Existing reasoning actions (including grounding/consequence modules) can add
+// nodes with no hotspot metadata. Tag only NEW nodes created while Site is active.
+// Never relabel or migrate pre-existing nodes.
+function updateState(mutator){
+  const before=getState();
+  const siteActive=effectiveProjectWorkspace(before)==='site';
+  const projectId=before.projectId;
+  return updateBaseState(next=>{
+    const existing=siteActive?new Set((next.nodes||[]).map(n=>n.id)):null;
+    mutator(next);
+    if(siteActive && next.projectId===projectId){
+      for(const n of next.nodes||[]){
+        if(!existing.has(n.id))n.meta={...(n.meta||{}),projectWorkspace:'site'};
+      }
+    }
+  });
+}
+function createNode(options){
+  const node=createRawNode(options);
+  if(effectiveProjectWorkspace(getState())==='site')node.meta={...(node.meta||{}),projectWorkspace:'site'};
+  return node;
+}
+function renderSiteSource(state){
+  if(!els.siteSourcePanel)return;
+  const site=effectiveProjectWorkspace(state)==='site';
+  els.workspace?.classList.toggle('tw-site-view',site);
+  els.siteSourcePanel.classList.toggle('hidden',!site);
+  if(els.sourcePanelTitle)els.sourcePanelTitle.textContent=site?'Site sources':'Your brief';
+  if(!site)return;
+  const info=state.siteInformation||{};
+  const sources=Object.entries(SITE_FIELD_LABELS).filter(([key])=>String(info[key]||'').trim());
+  els.siteSourceEntries.innerHTML=sources.length?sources.map(([key,title])=>
+    `<div class="tw-site-source-entry"><span class="tw-site-source-label">${title}</span>`+
+    `<p>${escapeHtml(info[key])}</p><button type="button" class="secondary-button compact" data-trace-site-field="${key}">Select wording to trace</button></div>`).join(''):
+    '<p class="tw-site-source-empty">Open <strong>Site information</strong> above and enter an observation, constraint, source or interpretation to begin.</p>';
+  els.siteSourceEntries.querySelectorAll('[data-trace-site-field]').forEach(btn=>btn.onclick=()=>openSitePhraseSelection(btn.dataset.traceSiteField));
+  const recorded=siteHotspots(state);
+  els.siteHotspotList.innerHTML=recorded.length?recorded.map(h=>
+    `<button class="tw-site-hotspot ${h.id===state.selectedHotspotId?'active':''}" type="button" data-site-hotspot="${escapeHtml(h.id)}" title="${escapeHtml(SITE_FIELD_LABELS[h.siteField]||'Site information')}">${escapeHtml(h.text)}</button>`).join(''):
+    '<span class="tw-site-source-empty">No site hotspots yet. Select wording above to start a trace.</span>';
+  els.siteHotspotList.querySelectorAll('[data-site-hotspot]').forEach(btn=>btn.onclick=()=>selectHotspot(btn.dataset.siteHotspot));
+}
+function openSitePhraseSelection(key){
+  const info=getState().siteInformation||{};
+  const source=String(info[key]||'').trim();
+  if(!SITE_FIELD_LABELS[key]||!source){toast('Enter site information first.');return;}
+  openModal(`<h2 id="modalTitle">Select site wording</h2><p>${escapeHtml(SITE_FIELD_LABELS[key])}. Choose the entire entry, or drag across a precise phrase to trace.</p>
+    <div class="selection-brief" id="sitePhraseSource">${escapeHtml(source)}</div>
+    <div class="selection-readout"><span>Selected</span><strong id="sitePhrasePreview">Entire entry</strong></div>
+    <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="secondary-button" id="sitePhraseWhole">Use full entry</button><button class="primary-button compact" id="sitePhrasePicked" disabled>Trace selected words</button></div>`,{
+    onOpen:m=>{
+      const box=m.querySelector('#sitePhraseSource'),preview=m.querySelector('#sitePhrasePreview'),pickBtn=m.querySelector('#sitePhrasePicked');
+      let picked=null;
+      const read=()=>{
+        const sel=window.getSelection();
+        if(!sel||sel.isCollapsed||!sel.rangeCount||!box.contains(sel.getRangeAt(0).commonAncestorContainer)){
+          picked=null;pickBtn.disabled=true;preview.textContent='Entire entry';return;
+        }
+        const r=sel.getRangeAt(0);
+        const start=textOffsetWithin(box,r.startContainer,r.startOffset),end=textOffsetWithin(box,r.endContainer,r.endOffset);
+        const result=normaliseHotspotSelection(source,Math.min(start,end),Math.max(start,end));
+        picked=result.text?result:null;
+        pickBtn.disabled=!picked;
+        preview.textContent=picked?`“${picked.text}”`:'Entire entry';
+      };
+      box.addEventListener('mouseup',()=>setTimeout(read,0));
+      box.addEventListener('keyup',()=>setTimeout(read,0));
+      m.querySelector('#sitePhraseWhole').onclick=()=>addSitePhrase(key,source,{text:source,start:0,end:source.length});
+      pickBtn.onclick=()=>{if(picked)addSitePhrase(key,source,picked);};
+    }
+  });
+}
+function addSitePhrase(key,original,selected){
+  const state=getState();
+  const exact=String(selected.text||'').trim();
+  if(effectiveProjectWorkspace(state)!=='site'||!exact)return;
+  const found=siteHotspots(state).find(h=>h.siteField===key&&h.text===exact&&h.sourceSnapshot===original);
+  if(found){closeModal();selectHotspot(found.id);toast('Opening the existing site hotspot.');return;}
+  const hotspot={id:`site-hotspot-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+    text:exact,start:selected.start,end:selected.end,siteField:key,sourceSnapshot:original,
+    sourceReference:String(state.siteInformation?.sourceReferences||''),
+    projectWorkspace:'site',kind:/\s/.test(exact)?'phrase':'word',concept:'custom',source:'designer',
+    reason:`Selected from ${SITE_FIELD_LABELS[key]}`};
+  checkpoint('add site hotspot');
+  updateState(s=>{s.hotspots=[...(s.hotspots||[]),hotspot];});
+  closeModal();selectHotspot(hotspot.id);
+}
+
 function renderProjectWorkspaceSelection(){
   if(!els.projectWorkspaceSelect)return;
   const state=getState();
@@ -705,10 +824,16 @@ function renderProjectWorkspaceSelection(){
 function renderWorkspace(){
   const state=getState();
   renderProjectWorkspaceSelection();
-  renderBrief(state,{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode});
+  // The inherited D3.1 document and its hotspots remain Building Design.
+  // Site hotspots are rendered only in the separate Site sources panel.
+  const buildingBriefState={...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site'),
+    selectedHotspotId:effectiveProjectWorkspace(state)==='site'?null:state.selectedHotspotId};
+  renderBrief(buildingBriefState,{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode});
+  renderSiteSource(state);
   updateMapModeControls(state);
   updateFrameworkControls(state);
-  if(workspaceMapMode==='aggregate') updateAggregateControls(state);
+  if(workspaceMapMode==='aggregate') updateAggregateControls({...state,
+    nodes:(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)),hotspots:selectedWorkspaceHotspots(state)});
 
   const visibleTrace=workspaceTrace(state);
   const hasNodes=visibleTrace.nodes.length>0;
@@ -717,12 +842,12 @@ function renderWorkspace(){
 
   const scopedBranches=currentBranches(state);
   if(workspaceMapMode==='aggregate'){
-    const mapCount=new Set(state.nodes.map(n=>n.meta?.hotspotId).filter(Boolean)).size;
+    const mapCount=new Set(visibleTrace.nodes.map(n=>n.meta?.hotspotId).filter(Boolean)).size;
     $('#branchCount').textContent=`${visibleTrace.nodes.length} nodes · ${mapCount} ${mapCount===1?'map':'maps'}`;
-    $('#canvasTitle').textContent='Project reasoning — Aggregate map';
+    $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'?'Site reasoning — Aggregate map':'Project reasoning — Aggregate map';
   }else{
     $('#branchCount').textContent=`${scopedBranches.length || 1} ${(scopedBranches.length || 1)===1?'path':'paths'}`;
-    $('#canvasTitle').textContent=state.selectedHotspotId ? `Tracing “${state.hotspots.find(h=>h.id===state.selectedHotspotId)?.text || 'language'}”` : 'Your trace';
+    $('#canvasTitle').textContent=state.selectedHotspotId ? `Tracing “${state.hotspots.find(h=>h.id===state.selectedHotspotId)?.text || 'language'}”` : (effectiveProjectWorkspace(state)==='site'?'Site reasoning map':'Your trace');
   }
 
   updateTraceCheck();
@@ -935,7 +1060,7 @@ async function editBriefChunk({id,title,text}={}){
     s.brief=composed.brief;
     s.briefChunks=composed.chunks;
     s.activeBriefChunkId=id;
-    s.hotspots=detected;
+    s.hotspots=[...detected,...siteHotspots(s)];
     s.selectedHotspotId=null;
   });
   selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null;
@@ -948,12 +1073,21 @@ async function selectHotspot(id){
   workspaceMapMode='focus';
   focusPathRootId=null;
   const state=getState(), hotspot=state.hotspots.find(h=>h.id===id); if(!hotspot)return;
+  if((hotspot.projectWorkspace==='site')!==(effectiveProjectWorkspace(state)==='site'))return;
   let input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id);
   updateState(s=>{
     s.selectedHotspotId=id;
+    const scope=hotspot.projectWorkspace==='site'?'site':'building';
+    s.workspaceSelectedHotspots={...(s.workspaceSelectedHotspots||{}),[scope]:id};
     if(hotspot.chunkId) s.activeBriefChunkId=hotspot.chunkId;
     if(!input){
-      input=createNode({type:'input',label:hotspot.text,branchId:`trace-${id}`,meta:{hotspotId:id,source:'brief',provenance:'brief'}});
+      input=createNode({type:'input',label:hotspot.text,branchId:`trace-${id}`,
+        meta:hotspot.projectWorkspace==='site'
+          ?{hotspotId:id,source:'site information',projectWorkspace:'site',siteField:hotspot.siteField,
+             sourceSnapshot:hotspot.sourceSnapshot,sourceReference:hotspot.sourceReference||'',
+             provenance:'designer',evidenceKind:hotspot.siteField==='observations'?'observation':hotspot.siteField==='interpretations'?'inference':'designer',
+             generationActivity:'authored'}
+          :{hotspotId:id,source:'brief',provenance:'brief'}});
       s.nodes.push(input); s.activeBranchId=input.branchId;
     }
     s.activeNodeId=input.id;
@@ -972,6 +1106,10 @@ async function selectHotspot(id){
 function editHotspot(id){
   const state=getState(),hotspot=state.hotspots.find(h=>h.id===id);
   if(!hotspot)return;
+  if(hotspot.projectWorkspace==='site'){
+    toast('To change this source, edit Site information and select wording again. Existing reasoning remains recorded.');
+    return;
+  }
   const chunk=state.briefChunks?.find(c=>c.id===hotspot.chunkId) ||
     state.briefChunks?.find(c=>Number(hotspot.start)>=Number(c.start)&&Number(hotspot.start)<Number(c.end)) || null;
   const source=chunk?.text||state.brief||'';
@@ -1370,7 +1508,15 @@ async function applyEditedBrief(){
   const useChunks=state.briefMode==='document' || brief.length>2600;
   const chunks=useChunks?chunkBrief(brief):[];
   const hotspots=attachChunksToHotspots(await detectHotspots(brief),chunks);
-  updateState(s=>{s.brief=brief;s.briefChunks=chunks;s.activeBriefChunkId=chunks[0]?.id||null;s.hotspots=hotspots;s.selectedHotspotId=null;s.nodes=[];s.edges=[];s.activeNodeId=null;s.activeBranchId='branch-1';});
+  updateState(s=>{
+    const keepSiteIds=new Set((s.nodes||[]).filter(n=>isSiteNode(s,n)).map(n=>n.id));
+    const keepSiteNodes=(s.nodes||[]).filter(n=>keepSiteIds.has(n.id));
+    const keepSiteEdges=(s.edges||[]).filter(e=>keepSiteIds.has(e.source)&&keepSiteIds.has(e.target));
+    const keepSiteHotspots=siteHotspots(s);
+    s.brief=brief;s.briefChunks=chunks;s.activeBriefChunkId=chunks[0]?.id||null;
+    s.hotspots=[...hotspots,...keepSiteHotspots];s.selectedHotspotId=null;
+    s.nodes=keepSiteNodes;s.edges=keepSiteEdges;s.activeNodeId=null;s.activeBranchId='branch-1';
+  });
   logEvent('Brief revised',`Existing reasoning reset to avoid false links${chunks.length>1?` · ${chunks.length} sections`:''}`); toggleBriefEditor(false,getState()); renderWorkspace(); toast('Brief re-analysed.');
 }
 
@@ -3438,9 +3584,13 @@ function setWorkspaceMapMode(mode='focus'){
   if(next==='focus'){
     const state=getState();
     let hotspotId=saved?.hotspotId;
-    if(!hotspotId||!state.hotspots.some(h=>h.id===hotspotId)){
+    if(!hotspotId||!selectedWorkspaceHotspots(state).some(h=>h.id===hotspotId)){
       const active=state.nodes.find(n=>n.id===state.activeNodeId);
-      hotspotId=active?.meta?.hotspotId||state.selectedHotspotId||state.nodes.find(n=>n.meta?.hotspotId)?.meta?.hotspotId||state.hotspots?.[0]?.id||null;
+      const scopedHotspots=selectedWorkspaceHotspots(state);
+      hotspotId=(active&&isNodeInSelectedWorkspace(state,active)?active.meta?.hotspotId:null)
+        ||(scopedHotspots.some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null)
+        ||state.nodes.find(n=>isNodeInSelectedWorkspace(state,n)&&n.meta?.hotspotId)?.meta?.hotspotId
+        ||scopedHotspots[0]?.id||null;
     }
     if(!hotspotId){toast('Choose a hotspot first to open a focus map.');return;}
     patchState({selectedHotspotId:hotspotId},{silent:true});
@@ -3475,7 +3625,7 @@ function updateMapModeControls(state){
   if(els.focusMapModeButton) els.focusMapModeButton.classList.toggle('active',workspaceMapMode==='focus');
   if(els.aggregateMapModeButton){
     els.aggregateMapModeButton.classList.toggle('active',workspaceMapMode==='aggregate');
-    els.aggregateMapModeButton.disabled=!state.nodes.length;
+    els.aggregateMapModeButton.disabled=!(state.nodes||[]).some(n=>isNodeInSelectedWorkspace(state,n));
   }
   if(els.aggregateControls) els.aggregateControls.classList.toggle('hidden',workspaceMapMode!=='aggregate');
 }
@@ -3771,7 +3921,7 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
 function aggregateTrace(state,{ignoreFilters=false}={}){
   const positions=currentAggregateArrangement(state);
   const hotspotById=new Map((state.hotspots||[]).map(h=>[h.id,h]));
-  let nodes=(state.nodes||[]).map(n=>{ const pos=positions.get(n.id)||{x:n.x||0,y:n.y||0}; return {...n,x:pos.x,y:pos.y}; });
+  let nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)).map(n=>{ const pos=positions.get(n.id)||{x:n.x||0,y:n.y||0}; return {...n,x:pos.x,y:pos.y}; });
   if(!ignoreFilters){
     nodes=nodes.filter(n=>{
       const hotspot=hotspotById.get(n.meta?.hotspotId);
@@ -3868,16 +4018,17 @@ function setAggregateLayout(mode='original'){
 }
 
 function scopedTrace(state){
-  const input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===state.selectedHotspotId);
+  const input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===state.selectedHotspotId && isNodeInSelectedWorkspace(state,n));
   if(!input)return {nodes:[],edges:[]};
-  const loose=state.nodes.filter(n=>n.id!==input.id && n.meta?.hotspotId===state.selectedHotspotId);
+  const loose=state.nodes.filter(n=>n.id!==input.id && n.meta?.hotspotId===state.selectedHotspotId && isNodeInSelectedWorkspace(state,n));
   const ids=new Set([input.id,...loose.map(n=>n.id)]);
   const queue=[...ids];
   while(queue.length){
     const id=queue.shift();
     state.edges.filter(e=>e.source===id).forEach(e=>{ if(!ids.has(e.target)){ids.add(e.target);queue.push(e.target);} });
   }
-  return {nodes:state.nodes.filter(n=>ids.has(n.id)),edges:state.edges.filter(e=>ids.has(e.source)&&ids.has(e.target))};
+  const visibleIds=new Set(state.nodes.filter(n=>ids.has(n.id)&&isNodeInSelectedWorkspace(state,n)).map(n=>n.id));
+  return {nodes:state.nodes.filter(n=>visibleIds.has(n.id)),edges:state.edges.filter(e=>visibleIds.has(e.source)&&visibleIds.has(e.target))};
 }
 function currentBranches(state){
   const scoped=scopedTrace(state);

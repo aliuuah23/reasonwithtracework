@@ -1,3 +1,12 @@
+## E4 — Site Reasoning Map (26 December 2026)
+
+- In **Site Analysis**, the left Source panel now displays text from the existing **Site information** fields rather than duplicating the original Building Design brief.
+- Choose **Select wording to trace**, then use the full entry or select an exact phrase. This creates a site hotspot and an **Input** node in TRACEWORK's existing reasoning map. Continue using the original reasoning framework, node types, and connection tools.
+- Site hotspots are marked separately and use muted teal. Site and Building Design maps are independently displayed through the workspace selector; legacy D3.1 traces remain in Building Design without a data migration.
+- Site hotspot records retain the selected text, site field, source snapshot and source-reference text. Changing a site field later does **not** erase past reasoning.
+- All existing D3.1 brief, long-document, PDF, hotspot editing, frameworks, node tools, map modes, exports and projects are retained. PDF auto-classification and building-specific maps are scheduled for later E updates.
+- **Test:** Open the separate Site + Building test project; add or confirm an observation, choose Site Analysis, trace a phrase, make a second interpretation with existing reasoning tools, switch to Building Design and back, save and reopen. Verify that original projects still exist.
+
 # TRACEWORK — E3.2 (26 December 2026)
 
 **Current deployment:** E3.2 — Compact Site Analysis panel and reasoning ribbon. Built on the user-deployed E3 code. **E4 has not started.**
