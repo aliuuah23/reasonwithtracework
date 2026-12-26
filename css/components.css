@@ -1606,3 +1606,19 @@ html.tutorial-tour-active{overflow:hidden}
    Reuse all D3.1 hotspot controls and the original muted Site teal. */
 .tw-site-view .hotspot-list-entry{border-color:#b8d9d3}
 .tw-site-view .hotspot-edit:hover{background:#e5f4f0;color:#1d685d}
+
+/* E4.6: one shared Quick Brief, with the two workspace hotspot colours
+   visible on the SAME words. The inactive workspace is quietly muted.
+   These native CSS Highlights keep the original editable text DOM intact. */
+#briefDocument::highlight(tracework-brief-site){background-color:rgba(49,132,119,.31);color:inherit}
+#briefDocument::highlight(tracework-brief-building){background-color:rgba(111,98,216,.28);color:inherit}
+.tw-site-view #briefDocument::highlight(tracework-brief-site){background-color:rgba(49,132,119,.36)}
+.tw-site-view #briefDocument::highlight(tracework-brief-building){background-color:rgba(111,98,216,.12)}
+#workspaceView:not(.tw-site-view):not(.tw-workspace-unselected) #briefDocument::highlight(tracework-brief-site){background-color:rgba(49,132,119,.13)}
+#workspaceView:not(.tw-site-view):not(.tw-workspace-unselected) #briefDocument::highlight(tracework-brief-building){background-color:rgba(111,98,216,.36)}
+#workspaceView.tw-workspace-unselected #briefDocument::highlight(tracework-brief-site){background-color:rgba(49,132,119,.20)}
+#workspaceView.tw-workspace-unselected #briefDocument::highlight(tracework-brief-building){background-color:rgba(111,98,216,.20)}
+
+/* E4.6: no workspace chosen: leave the shared brief visible, but disabled,
+   like the rest of the workspace. The selector and navigation stay usable. */
+#workspaceView.tw-workspace-unselected #sourcePanel{filter:blur(.65px)}

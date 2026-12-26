@@ -31,7 +31,7 @@ import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/p
 import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
-import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=c1.0';
+import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e4.6-shared-brief';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
 import { renderTraceDashboard } from './ui/trace-panel.js';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
@@ -737,11 +737,23 @@ function siteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBri
 function archivedSiteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBriefSource && h.archived);}
 function workspaceBriefState(state){
   if(state.sharedQuickBrief && state.briefMode==='quick'){
-    // E4.5: one source document, two sets of identified hotspots.
-    // Existing personal projects without this opt-in flag behave as before.
+    // E4.6: the WHOLE original brief must be identical in Site Analysis,
+    // Building Design, and the greyed-out Select workspace view. The hotspot
+    // list remains scoped, but BOTH colour-coded sets stay highlighted in text.
+    // This opt-in applies to the separate Shared Quick Brief test only; D3.1
+    // projects and the earlier independent Quick Test remain untouched.
+    const scope=effectiveProjectWorkspace(state);
+    const all=(state.hotspots||[]).filter(h=>h.sharedBriefSource&&!h.archived);
+    const scoped=scope?all.filter(h=>scope==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site'):[];
     return {...state,brief:state.brief,briefMode:'quick',briefChunks:[],
-      hotspots:selectedWorkspaceHotspots(state).filter(h=>!h.archived && h.sharedBriefSource),
-      selectedHotspotId:selectedWorkspaceHotspots(state).some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
+      sharedBriefHotspots:all,sharedBriefWorkspace:scope,
+      hotspots:scoped,
+      selectedHotspotId:scoped.some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
+  }
+  if(effectiveProjectWorkspace(state)===''){
+    // E4.6: do not show an empty side panel while the workspace choice is
+    // blank. Keep the original source brief visible but greyed out/disabled.
+    return {...state,hotspots:[],selectedHotspotId:null};
   }
   if(effectiveProjectWorkspace(state)!=='site'){
     return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
@@ -1281,7 +1293,7 @@ function editHotspot(id){
     toast('To change this source, edit Site information and select wording again. Existing reasoning remains recorded.');
     return;
   }
-  const briefState=hotspot.siteBriefSource?workspaceBriefState({...state,projectWorkspace:'site'}):state;
+  const briefState=state.sharedQuickBrief?workspaceBriefState(state):hotspot.siteBriefSource?workspaceBriefState({...state,projectWorkspace:'site'}):state;
   const chunk=briefState.briefChunks?.find(c=>c.id===hotspot.chunkId) ||
     briefState.briefChunks?.find(c=>Number(hotspot.start)>=Number(c.start)&&Number(hotspot.start)<Number(c.end)) || null;
   const source=chunk?.text||briefState.brief||'';
@@ -2567,7 +2579,7 @@ async function createSeparateWorkspaceTestProject(){
   }finally{if(button)button.disabled=false;}
 }
 
-// E4.5: A new, separately named shared-brief quick test. Original Quick Test,
+// E4.6: A new, separately named shared-brief quick test. Original Quick Test,
 // Long Test, all real saved projects and their hotspots are left untouched.
 const SHARED_QUICK_TEST_ID='tracework-shared-quick-brief-e4-5';
 async function createSharedQuickBriefTestProject(){

@@ -172,9 +172,18 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
     };
   }
 
-  // B1.7: keep ONE plain text node for the entire brief. Native CSS Highlights
-  // paint each full, possibly wrapped phrase without fragmenting text or shifting it.
-  paintBriefHighlights(doc,displayedText,relative,selectedId,handlers);
+  // E4.6 shared Quick Brief: one original document, both site (teal) and
+  // building (purple) highlights. Only the hotspot *list* is scoped by the
+  // chosen workspace. Other projects retain D3.1's original renderer.
+  let colourHighlights=null;
+  if(Array.isArray(state.sharedBriefHotspots)){
+    const all=chunkScopedHotspots({...state,hotspots:state.sharedBriefHotspots},chunk);
+    const filteredAll=filterHotspots(all,hotspotFilter);
+    const shownAll=showSuggestions?filteredAll:filteredAll.filter(isDesignerSelected);
+    colourHighlights=relativeHotspots(shownAll,chunk,state.brief);
+  }
+  paintBriefHighlights(doc,displayedText,relative,selectedId,handlers,
+    colourHighlights===null?null:{all:colourHighlights});
   if(visible.length){
     list.innerHTML=visible.map(h=>`<span class="hotspot-list-entry"><button type="button" class="hotspot-chip ${h.id===selectedId?'active':''}" data-hotspot="${escapeHtml(h.id)}">${escapeHtml(h.text)}<span class="hotspot-kind">${isDesignerSelected(h)?'selected':escapeHtml(h.kind||(/\s/.test(h.text)?'phrase':'word'))}</span></button><button type="button" class="hotspot-edit" data-edit-hotspot="${escapeHtml(h.id)}" title="Edit selected words" aria-label="Edit hotspot ${escapeHtml(h.text)}">✎</button><button type="button" class="hotspot-remove" data-delete-hotspot="${escapeHtml(h.id)}" title="Delete hotspot" aria-label="Delete hotspot ${escapeHtml(h.text)}">×</button></span>`).join('');
     list.querySelectorAll('[data-hotspot]').forEach(el=>el.onclick=()=>handlers.onHotspot(el.dataset.hotspot));
@@ -196,15 +205,18 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
 // B1.8: one text node, one set of native browser ranges. No DOM splitting.
 // Selecting a shorter hotspot activates the WHOLE containing phrase, preventing
 // the previous apparent break in a highlight after changing selections.
-export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={}){
+export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={},sharedOptions=null){
   const source=String(text||'');
   const resolved=(hotspots||[])
+    .map(h=>resolveHotspotForText(source,h,Number(h.start)||0))
+    .filter(h=>h && h.end>h.start);
+  const painted=sharedOptions===null?resolved:(sharedOptions.all||[])
     .map(h=>resolveHotspotForText(source,h,Number(h.start)||0))
     .filter(h=>h && h.end>h.start);
   // Bold the UNION of hotspot text, not the individual overlapping ranges.
   // This prevents adjacent/overlapping selections from nesting or breaking words.
   const cuts=new Set([0,source.length]);
-  for(const h of resolved){cuts.add(h.start);cuts.add(h.end);}
+  for(const h of painted){cuts.add(h.start);cuts.add(h.end);}
   const marks=[...cuts].sort((a,b)=>a-b);
   const signature=JSON.stringify([source,marks]);
   if(doc._traceworkSignature!==signature){
@@ -213,7 +225,7 @@ export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={}){
       const a=marks[i], b=marks[i+1];
       if(b<=a) continue;
       const content=source.slice(a,b);
-      const emphasized=resolved.some(h=>h.start<b && h.end>a);
+      const emphasized=painted.some(h=>h.start<b && h.end>a);
       if(emphasized){
         const span=document.createElement('strong');
         span.className='brief-emphasis';
@@ -240,6 +252,8 @@ export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={}){
   const registry=globalThis.CSS?.highlights;
   if(registry){
     registry.delete('tracework-brief-suggested');
+    registry.delete('tracework-brief-site');
+    registry.delete('tracework-brief-building');
     registry.delete('tracework-brief-active');
     registry.delete('tracework-brief-hover');
   }
@@ -251,8 +265,16 @@ export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={}){
     return range;
   };
   if(registry && typeof Highlight==='function'){
-    const all=resolved.map(h=>rangeFor(h.start,h.end)).filter(Boolean);
-    if(all.length)registry.set('tracework-brief-suggested',new Highlight(...all));
+    if(sharedOptions!==null){
+      for(const [scope,name] of [['site','tracework-brief-site'],['building','tracework-brief-building']]){
+        const all=painted.filter(h=>(h.projectWorkspace==='site'?'site':'building')===scope)
+          .map(h=>rangeFor(h.start,h.end)).filter(Boolean);
+        if(all.length){const layer=new Highlight(...all);layer.priority=2;registry.set(name,layer);}
+      }
+    }else{
+      const all=resolved.map(h=>rangeFor(h.start,h.end)).filter(Boolean);
+      if(all.length)registry.set('tracework-brief-suggested',new Highlight(...all));
+    }
     const selected=resolved.find(h=>h.id===selectedId);
     if(selected){
       let left=selected.start,right=selected.end,expanded=true;

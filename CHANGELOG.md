@@ -1,3 +1,9 @@
+## E4.6 — Shared Quick Brief display and dual hotspot colours (26 Dec 2026)
+- One identical source in both workspaces and the greyed-out no-workspace state for the separate Shared Quick Brief Test.
+- Both site (teal) and building (purple) hotspot highlights are visible in the brief, with the inactive set muted; editing and scoped hotspot/node behaviour are preserved.
+- Corrected the hotspot editor to always use the shared source text for shared Quick Brief projects.
+- No migration or rewriting of older D3.1 or earlier mock projects; existing website features remain.
+
 ## E4.5 — Shared fictional Quick Brief: identify site and building hotspots (26 Dec 2026)
 
 - Added a separately generated **Shared Quick Brief Test** with one source brief, ten source-anchored hotspots and transparent site/building cue classification. Site and Building views show the same brief with different hotspot sets; the existing Site teal and Building visual styles remain.
