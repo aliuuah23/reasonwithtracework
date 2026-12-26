@@ -72,7 +72,7 @@
           <button class="secondary-button restore-examples-button" id="restoreLongExampleButton" type="button" title="Add the 42-node long-brief example to Your traces without replacing existing work">Try Long Brief · 42 nodes</button>
           <button class="secondary-button restore-examples-button" id="createSiteBuildingTestButton" type="button" title="Create a separate quick-brief test project without changing existing traces">Try Site + Building · Quick Test</button>
           <button class="secondary-button restore-examples-button" id="createSiteBuildingLongTestButton" type="button" title="Create a separate long-brief test project with multiple source sections; leaves existing traces untouched">Try Site + Building · Long Test</button>
-          <button class="secondary-button restore-examples-button" id="createSharedQuickBriefTestButton" type="button" title="Create an independent test with one shared fictional brief and site/building hotspots">Try Shared Quick Brief · Site + Building</button>
+          <button class="secondary-button restore-examples-button" id="createSharedQuickBriefTestButton" type="button" title="Open a separate test with one identical brief in both workspaces and colour-coded hotspots">Try Shared Quick Brief · Site + Building</button>
         </div>
       </div>
 
@@ -103,7 +103,7 @@
             <input class="hidden" id="siteBriefFileInput" type="file" accept=".pdf,.docx,.txt,.md,application/pdf" aria-label="Upload site brief PDF or document">
             <small id="siteBriefFileStatus" class="tw-site-file-status" aria-live="polite"></small>
           </div>
-          <div class="tw-site-brief-hint hidden" id="siteBriefHint">Enter your site brief using ✎, or open Site information sources below. The Building Design brief stays separate.</div>
+          <div class="tw-site-brief-hint hidden" id="siteBriefHint">Upload a site document or use ✎ to edit the source. Existing project records are preserved.</div>
           <div id="briefEditorWrap" class="brief-editor-wrap hidden">
             <textarea id="briefEditor" rows="10"></textarea>
             <div class="inline-actions">
@@ -446,6 +446,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e4-6-dual-highlights"></script>
+  <script type="module" src="js/app.js?v=e4-7-one-brief-two-workspaces"></script>
 </body>
 </html>

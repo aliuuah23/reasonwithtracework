@@ -1,3 +1,11 @@
+## E4.7 — One Quick Brief across both workspaces (26 December 2026)
+
+- Fixed the root mismatch shown in the E4.6 live screenshots: the earlier Quick Test used separate Site and Building source text because shared-brief rendering had been restricted to the newer demo. All Quick projects now display a single common project source in both workspaces, without rewriting their historical stored records.
+- Both hotspot sets can be highlighted on the same words; the active set is stronger and the inactive set muted. No-workspace view retains a disabled, greyed-out copy of that same source.
+- Site/Building hotspot lists, source-linked Input nodes, original Quick/Long project selection, pencil editing, framework controls, maps, saved projects and exports remain in place. Site-side Quick editing now updates the shared source non-destructively.
+- The **Try Shared Quick Brief · Site + Building** homepage button opens the correct test project immediately (including an already-created copy), preventing accidental tests on the older mock; the older mock is not deleted or overwritten.
+- Long Brief / PDF behaviour unchanged in this release. Full browser acceptance required before moving to E5.
+
 ## E4.6 — Shared Quick Brief display and dual hotspot colours (26 Dec 2026)
 - One identical source in both workspaces and the greyed-out no-workspace state for the separate Shared Quick Brief Test.
 - Both site (teal) and building (purple) hotspot highlights are visible in the brief, with the inactive set muted; editing and scoped hotspot/node behaviour are preserved.

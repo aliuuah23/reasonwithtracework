@@ -17,6 +17,7 @@ import { chunkBrief, attachChunksToHotspots } from './input/brief-chunker.js';
 import { readBriefFile } from './input/document-loader.js';
 import { detectHotspots, normaliseHotspotSelection, repairHotspotRanges } from './input/hotspot-detector.js?v=c1.0';
 import { SHARED_QUICK_TEST_BRIEF, sharedQuickTestHotspots, classifyQuickBriefWording } from './input/workspace-cues.js';
+import { sharedQuickSource, quickWorkspaceView } from './input/quick-shared-view.js';
 import { classifyThought, setPilotRoleExamples } from './input/thought-classifier.js';
 import { addInterpretation } from './reasoning/interpretation.js';
 import { addGrounding } from './reasoning/grounding.js';
@@ -31,7 +32,7 @@ import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/p
 import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
-import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e4.6-shared-brief';
+import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e4.7-quick-shared';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
 import { renderTraceDashboard } from './ui/trace-panel.js';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
@@ -736,35 +737,18 @@ function isSiteBriefMode(){return effectiveProjectWorkspace(getState())==='site'
 function siteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBriefSource && !h.archived);}
 function archivedSiteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBriefSource && h.archived);}
 function workspaceBriefState(state){
-  if(state.sharedQuickBrief && state.briefMode==='quick'){
-    // E4.6: the WHOLE original brief must be identical in Site Analysis,
-    // Building Design, and the greyed-out Select workspace view. The hotspot
-    // list remains scoped, but BOTH colour-coded sets stay highlighted in text.
-    // This opt-in applies to the separate Shared Quick Brief test only; D3.1
-    // projects and the earlier independent Quick Test remain untouched.
-    const scope=effectiveProjectWorkspace(state);
-    const all=(state.hotspots||[]).filter(h=>h.sharedBriefSource&&!h.archived);
-    const scoped=scope?all.filter(h=>scope==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site'):[];
-    return {...state,brief:state.brief,briefMode:'quick',briefChunks:[],
-      sharedBriefHotspots:all,sharedBriefWorkspace:scope,
-      hotspots:scoped,
-      selectedHotspotId:scoped.some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
-  }
-  if(effectiveProjectWorkspace(state)===''){
-    // E4.6: do not show an empty side panel while the workspace choice is
-    // blank. Keep the original source brief visible but greyed out/disabled.
-    return {...state,hotspots:[],selectedHotspotId:null};
-  }
-  if(effectiveProjectWorkspace(state)!=='site'){
-    return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
-  }
-  // D3.1 invariant: the homepage establishes one Quick or Long Brief type per project.
-  // Site and Building have separate source text/hotspots, not separate brief types.
-  const documentMode=state.briefMode==='document';
-  return {...state,brief:state.siteBrief||'',briefMode:documentMode?'document':'quick',
-    briefChunks:documentMode?(state.siteBriefChunks||[]):[],
-    activeBriefChunkId:documentMode?(state.siteActiveBriefChunkId||null):null,
-    sourceFileName:documentMode?(state.siteSourceFileName||''):'',hotspots:siteBriefHotspots(state),
+  const scope=effectiveProjectWorkspace(state);
+  // E4.7: ALL Quick Brief projects now display a SINGLE shared source.
+  // View-only anchoring leaves original D3.1 records, prior Site-brief text,
+  // hotspots, node IDs and relationships untouched in browser storage.
+  if(state.briefMode==='quick')return quickWorkspaceView(state,scope);
+  if(scope==='')return {...state,hotspots:[],selectedHotspotId:null};
+  if(scope!=='site')return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
+  // Long Brief stays on the previous E4.6 code path until its own test.
+  return {...state,brief:state.siteBrief||'',briefMode:'document',
+    briefChunks:state.siteBriefChunks||[],
+    activeBriefChunkId:state.siteActiveBriefChunkId||null,
+    sourceFileName:state.siteSourceFileName||'',hotspots:siteBriefHotspots(state),
     selectedHotspotId:siteBriefHotspots(state).some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
 }
 function makeSiteBriefHotspots(detected,previous=[],sourceFileName=''){
@@ -834,7 +818,7 @@ function renderWorkspaceBriefTools(state){
   // Restore D3.1's single project-level mode: show document upload only in
   // Long Brief projects. Quick Brief remains its original simple source panel.
   els.siteBriefTools?.classList.toggle('hidden',!site||!longBrief);
-  els.siteBriefHint?.classList.toggle('hidden',!site||Boolean(state.siteBrief)||Boolean(state.sharedQuickBrief));
+  els.siteBriefHint?.classList.toggle('hidden',!site||!longBrief||Boolean(state.siteBrief));
   if(site&&!state.siteBrief){
     // An empty site brief has no chunk to edit. Editing or uploading it first
     // makes the unchanged original chunk controls available as appropriate.
@@ -849,7 +833,7 @@ function renderSiteSource(state){
   const site=effectiveProjectWorkspace(state)==='site';
   els.workspace?.classList.toggle('tw-site-view',site);
   els.siteSourcePanel.classList.toggle('hidden',!site);
-  if(els.sourcePanelTitle)els.sourcePanelTitle.textContent=state.sharedQuickBrief?'Your brief':site?'Site brief':'Your brief';
+  if(els.sourcePanelTitle)els.sourcePanelTitle.textContent=state.briefMode==='quick'?'Your brief':site?'Site brief':'Your brief';
   if(!site)return;
   const info=state.siteInformation||{};
   const sources=Object.entries(SITE_FIELD_LABELS).filter(([key])=>String(info[key]||'').trim());
@@ -1270,7 +1254,7 @@ async function selectHotspot(id){
              provenance:hotspot.siteBriefSource?'brief':'designer',
              evidenceKind:hotspot.siteField==='observations'?'observation':hotspot.siteField==='interpretations'?'inference':'designer',
              generationActivity:'authored'}
-          :{hotspotId:id,source:'brief',provenance:'brief'}});
+          :{hotspotId:id,source:'brief',provenance:'brief',...(state.briefMode==='quick'?{sourceSnapshot:sharedQuickSource(state)}:{})}});
       s.nodes.push(input); s.activeBranchId=input.branchId;
     }
     s.activeNodeId=input.id;
@@ -1293,7 +1277,7 @@ function editHotspot(id){
     toast('To change this source, edit Site information and select wording again. Existing reasoning remains recorded.');
     return;
   }
-  const briefState=state.sharedQuickBrief?workspaceBriefState(state):hotspot.siteBriefSource?workspaceBriefState({...state,projectWorkspace:'site'}):state;
+  const briefState=state.briefMode==='quick'?workspaceBriefState(state):hotspot.siteBriefSource?workspaceBriefState({...state,projectWorkspace:'site'}):state;
   const chunk=briefState.briefChunks?.find(c=>c.id===hotspot.chunkId) ||
     briefState.briefChunks?.find(c=>Number(hotspot.start)>=Number(c.start)&&Number(hotspot.start)<Number(c.end)) || null;
   const source=chunk?.text||briefState.brief||'';
@@ -1311,7 +1295,7 @@ function editHotspot(id){
     <div class="hotspot-edit-feedback" id="hotspotEditFeedback" role="status">The phrase must appear in the current brief section.</div>
     <div class="hotspot-edit-source-caption">Or drag over the exact words below, then press Save:</div>
     <div class="selection-brief hotspot-edit-source" id="hotspotEditSource" tabindex="0" aria-label="Drag to select alternative words in the brief">${escapeHtml(source)}</div>
-    <div class="modal-actions"><button type="button" class="secondary-button" id="cancelHotspotEdit" data-close-modal>Cancel</button>${state.sharedQuickBrief&&hotspot.sharedBriefSource?`<button type="button" class="secondary-button" id="reassignQuickHotspot">Move to ${hotspot.projectWorkspace==='site'?'Building Design':'Site Analysis'}</button>`:''}<button type="button" class="primary-button compact" id="saveHotspotEdit">Save selection</button></div>`,{
+    <div class="modal-actions"><button type="button" class="secondary-button" id="cancelHotspotEdit" data-close-modal>Cancel</button>${state.briefMode==='quick'?`<button type="button" class="secondary-button" id="reassignQuickHotspot">Move to ${hotspot.projectWorkspace==='site'?'Building Design':'Site Analysis'}</button>`:''}<button type="button" class="primary-button compact" id="saveHotspotEdit">Save selection</button></div>`,{
       onOpen:m=>{
         const move=m.querySelector('#reassignQuickHotspot');
         if(move)move.onclick=()=>{
@@ -1322,6 +1306,7 @@ function editHotspot(id){
           checkpoint('assign shared brief hotspot to workspace');
           updateState(s=>{const item=s.hotspots.find(h=>h.id===id);if(item){
             item.projectWorkspace=destination;item.siteBriefSource=destination==='site';
+            if(s.briefMode==='quick')item.sharedBriefSource=true;
             item.identificationReason='Assigned by designer';item.identificationAmbiguous=false;
           }s.selectedHotspotId=null;});
           closeModal();renderWorkspace();toast(`Hotspot moved to ${destination==='site'?'Site Analysis':'Building Design'}.`);
@@ -1702,36 +1687,36 @@ function editNode(node){
 
 
 async function saveSharedQuickBrief(text){
-  const current=getState(), brief=normaliseBrief(text||'');
+  const current=getState(),brief=normaliseBrief(text||'');
   if(!brief){toast('Enter a brief first.');return;}
-  // Only explicit shared Quick projects use this path. Preserve hotspot IDs
-  // and linked reasoning; do not reset the project or silently migrate anything.
-  const previous=(current.hotspots||[]).filter(h=>h.sharedBriefSource);
-  const retained=previous.map(h=>{
-    const start=brief.toLocaleLowerCase().indexOf(String(h.text||'').toLocaleLowerCase());
-    if(start<0)return {...h,archived:true};
-    return {...h,start,end:start+h.text.length,archived:false,sourceSnapshot:h.sourceSnapshot||current.brief};
+  const originalSource=sharedQuickSource(current);
+  // Keep IDs and authored nodes; unmatched selections are archived, not deleted.
+  const prior=(current.hotspots||[]).filter(h=>!h.siteField);
+  const next=prior.map(h=>{
+    if(h.archived)return h;
+    const index=brief.toLocaleLowerCase().indexOf(String(h.text||'').toLocaleLowerCase());
+    if(index<0)return {...h,archived:true};
+    return {...h,start:index,end:index+String(h.text||'').length,archived:false,
+      sourceSnapshot:h.sourceSnapshot||originalSource};
   });
   const suggestions=await detectHotspots(brief);
-  if(getState().projectId!==current.projectId || !getState().sharedQuickBrief)return;
-  const additions=suggestions.filter(h=>!retained.some(old=>!old.archived && old.text.toLowerCase()===h.text.toLowerCase() && old.start===h.start))
-    .map((h,i)=>{
-      const detected=classifyQuickBriefWording(h.text,brief,h.start);
+  if(getState().projectId!==current.projectId)return;
+  const additions=suggestions.filter(h=>!next.some(old=>!old.archived && old.text.toLowerCase()===h.text.toLowerCase() && old.start===h.start))
+    .map((h,i)=>{const detected=classifyQuickBriefWording(h.text,brief,h.start);
       return {...h,id:`shared-brief-hotspot-${Date.now()}-${i}`,sharedBriefSource:true,
         siteBriefSource:detected.workspace==='site',projectWorkspace:detected.workspace,
-        sourceSnapshot:brief,identificationReason:detected.reason,identificationAmbiguous:detected.ambiguous};
-    });
+        sourceSnapshot:brief,identificationReason:detected.reason,identificationAmbiguous:detected.ambiguous};});
   checkpoint('edit shared quick brief');
-  updateState(s=>{s.brief=brief;s.hotspots=[...(s.hotspots||[]).filter(h=>!h.sharedBriefSource),...retained,...additions];
+  updateState(s=>{s.brief=brief;s.sharedQuickBrief=true;
+    s.hotspots=[...(s.hotspots||[]).filter(h=>h.siteField),...next,...additions];
     s.selectedHotspotId=null;s.activeNodeId=null;});
   toggleBriefEditor(false,workspaceBriefState(getState()));
-  renderWorkspace();toast('Shared Quick Brief saved. Site and Building hotspots remain separate.');
+  renderWorkspace();toast('Brief saved for both workspaces. Site and Building hotspots remain separate.');
 }
-
 async function applyEditedBrief(){
   const brief=normaliseBrief(els.briefEditor.value); if(!brief)return;
   const state=getState();
-  if(state.sharedQuickBrief && state.briefMode==='quick'){
+  if(state.briefMode==='quick' && (state.sharedQuickBrief || isSiteBriefMode() || sharedQuickSource(state)!==state.brief)){
     await saveSharedQuickBrief(brief);
     return;
   }
@@ -1793,7 +1778,7 @@ function manualPhrase(){
         if(duplicate){toast('That exact word or phrase is already a hotspot.');return;}
         const h={id:`hotspot-manual-${Date.now()}`,text:picked.text,concept:'custom',source:'designer',start:picked.start,end:picked.end,reason:'Selected by designer for interpretation',kind:/\s/.test(picked.text)?'phrase':'word',chunkId:chunk?.id||null,
           ...(site?{projectWorkspace:'site',siteBriefSource:true,sourceSnapshot:visible.brief}: {}),
-          ...(state.sharedQuickBrief?{sharedBriefSource:true,sourceSnapshot:visible.brief}: {})};
+          ...(state.briefMode==='quick'?{sharedBriefSource:true,sourceSnapshot:visible.brief}: {})};
         checkpoint('add hotspot');
         updateState(s=>{s.hotspots.push(h);s.hotspots.sort((a,b)=>a.start-b.start);});
         closeModal(); showHotspotSuggestions=true; els.toggleHotspotsButton.textContent='Hide suggestions'; renderWorkspace(); selectHotspot(h.id);
@@ -2587,7 +2572,7 @@ async function createSharedQuickBriefTestProject(){
   if(button)button.disabled=true;
   try{
     if(loadProject(SHARED_QUICK_TEST_ID)){
-      renderProjectShelf();toast('Shared Quick Brief test already exists. Open it under Your traces.');return;
+      openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test opened.');return;
     }
     const now=new Date().toISOString();
     const project={version:2,projectId:SHARED_QUICK_TEST_ID,
@@ -2600,7 +2585,7 @@ async function createSharedQuickBriefTestProject(){
       nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
       view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now};
     if(!ensureProject(project))throw new Error('Browser storage did not save shared test');
-    renderProjectShelf();toast('Separate Shared Quick Brief test created. Open it under Your traces.');
+    openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test created and opened.');
   }catch(err){console.error('Shared Quick Brief test creation failed',err);
     toast('Could not save the new test project. Existing projects were not changed.');
   }finally{if(button)button.disabled=false;}

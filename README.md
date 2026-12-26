@@ -1,3 +1,30 @@
+# TRACEWORK — E4.7 (26 December 2026)
+
+**E4.7 correction: one shared Quick Brief across Site Analysis and Building Design.** E4 remains under testing; E5 has not started.
+
+- E4.6 only shared the source in the NEW sample project, while the earlier Quick Test still had two different recorded briefs. That difference caused the live mismatch.
+- E4.7 uses one identical displayed source for both workspaces in **all Quick Brief projects**. In ordinary projects this is the original project brief. The earlier fictional Site + Building Quick Test uses its existing fictional site text in both views (without deleting its older stored building brief).
+- Site and Building hotspots remain separate. Where both sets exist, teal and purple highlights appear on the same document, with inactive highlights muted. Select workspace leaves the same brief visible and greyed out. Original D3.1 hotspot controls, nodes, frameworks, maps, exports, and brief type are preserved.
+- The **Try Shared Quick Brief · Site + Building** button now immediately OPENS the correct named test project, whether it was already saved or newly created. This avoids accidentally testing the older separate-brie​f mock. (Its old project data remains intact.)
+- The shared test has five Site and five Building hotspots; the older Quick Test keeps its original five Site and one Building hotspots rather than having fabricated extra architectural interpretations added.
+- A Quick Brief edited from Site Analysis updates one project source for both workspaces; its prior hotspot/node IDs remain and unmatched selections are archived rather than deleted. Existing D3.1 Building Design editing is otherwise preserved. No mass project migration, browser-storage clearing or changes to `js/core/storage.js`.
+- Long Brief / Document is **not changed** in E4.7; it will be addressed separately only after the shared Quick Brief passes.
+
+## GitHub deployment
+
+Upload the six changed/added files from `TRACEWORK_E4.7_ONLY_CHANGED_FILES.zip` using their original paths; commit to `main` as `E4.7 — Unify Quick Brief across workspaces`. Hard refresh with Ctrl + Shift + R.
+
+## Test (do not edit your original personal projects)
+
+1. Homepage → **Show test projects** → **Try Shared Quick Brief · Site + Building**. The button opens the correct **TRACEWORK — Shared Quick Brief Test** immediately.
+2. In Site Analysis verify the full brief, five teal site hotspots and five purple building highlights (muted). Switch Building Design: the **words remain identical**, purple highlights become stronger, Site highlights muted, and the list contains five building hotspots.
+3. Select **Select workspace**: the same text remains visible but disabled/greyed. Re-select Site Analysis. Check original pencil editor, a hotspot Input node, saving and reopening through My Trace.
+4. Separately, open the older **TRACEWORK — Site + Building Test Project** (if present): its single displayed Quick Brief now remains identical in both workspaces. Its previous hotspot counts may differ because recorded data is preserved.
+
+All other historical D3.1 capabilities and previous E release notes remain in `CHANGELOG.md` and the existing source files.
+
+---
+
 ## E4 — Site Reasoning Map (26 December 2026)
 
 - In **Site Analysis**, the left Source panel now displays text from the existing **Site information** fields rather than duplicating the original Building Design brief.
