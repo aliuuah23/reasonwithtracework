@@ -1,3 +1,11 @@
+## E4.2 — Restore brief and hotspot tools in both workspaces (26 Dec 2026)
+
+- Corrected E4 behaviour that mistakenly hid the original D3.1 source and hotspot panel in Site Analysis. The original quick brief, long brief/document chunk navigation, automatic and manual hotspot selection, editing and source-linked node generation are now available in **both** workspaces.
+- Site Analysis saves a separate site brief and document/chunks; it does not reuse, rewrite or delete the existing Building Design brief, hotspots or project records.
+- Kept E4 Site information sources and site hotspots as an additional collapsible panel. Added site-document upload through the existing local document reader.
+- Kept all 102 original repository files, frameworks, layouts, exports, examples and D3.1 functions intact; no migration or replacement of saved projects.
+- README updated. Live GitHub Pages testing is required before closing E4 or moving to E5.
+
 ## E4 — Site Reasoning Map (2026-12-26)
 
 - Connected manually entered E3 Site information to the existing TRACEWORK graph using source-linked site hotspots and original node/framework interactions.

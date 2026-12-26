@@ -336,3 +336,12 @@ Each map remembers its own Original/Arrange mode and canvas position when switch
 ## Current deployment (D3.1)
 
 Deploy the full repository without deleting local projects. Check **Aggregate map → Architectural Propositions → Design Studies** for 3–5 system-proposed studies. Focus Map can switch directly to Aggregate comparison. The entire drawing fits inside the scrollable popup. Historic release files remain in `docs/archive/`; the only current root documentation is this README and `CHANGELOG.md`. Export saved projects as JSON before deployment as a backup. Secure AI image generation remains optional and is not active until a backend is configured.
+
+
+### E4.2 — Restored original brief and hotspots to both workspaces (26 Dec 2026)
+- Site Analysis now retains the full original D3.1 source panel: quick brief, long brief/document, file upload (PDF/DOCX/TXT/MD), document chunks, automatic hotspots and manual selection/edit/delete. The existing renderer and reasoning tools are reused rather than replaced.
+- Site brief text, type, chunks, selected section and uploaded file name are kept in separate project fields; site hotspots remain explicitly tagged. Building Design brief, existing hotspots, nodes, examples and data are never migrated, overwritten or deleted.
+- The E4 Site information sources remain available in a collapsible secondary section. Site information can still generate source-linked input nodes independently.
+- Site source/hotspot colours are muted teal; Building Design keeps its previous styles.
+- No new project is created automatically. Test only in the separate Site + Building Test Project.
+- This is a corrective release under E4, **not E5**. Check site quick/long brief import, original hotspot selection, source-to-input reasoning, workspace switching, saving and reopening on the hosted site before advancing.

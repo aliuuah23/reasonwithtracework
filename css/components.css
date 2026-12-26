@@ -1581,7 +1581,19 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-site-hotspot{font-size:11px;line-height:1.4;text-align:left;border:1px solid #94c4bd;border-radius:9px;padding:8px 10px;background:#e8f4f1;color:#206960;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
 .tw-site-hotspot.active{border-color:#318477;background:#cde9e4;box-shadow:0 0 0 2px rgba(49,132,119,.12)}
 .tw-site-hotspot:hover{border-color:#318477}
-.tw-site-view #briefEditorWrap,.tw-site-view #briefChunkNav,.tw-site-view #briefChunkFiles,
-.tw-site-view #briefChunkTools,.tw-site-view #briefDocument,.tw-site-view .brief-render-revision,
-.tw-site-view .source-footer,.tw-site-view #editBriefButton{display:none!important}
+/* E4.2: DO NOT hide D3.1 brief, chunking or hotspot controls in Site Analysis. */
+.tw-site-brief-tools{display:grid;gap:7px;margin:9px 0}
+.tw-site-brief-modes{display:flex;flex-wrap:wrap;gap:6px}
+.tw-site-brief-modes button,.tw-site-file-button{font-size:10px;padding:6px 8px;line-height:1.4}
+.tw-site-brief-modes .active{background:#e2f2ef;border-color:#76afa7;color:#256c63}
+.tw-site-file-button{cursor:pointer;justify-self:start}
+.tw-site-file-status,.tw-site-brief-hint{color:var(--muted);font-size:11px;line-height:1.4}
+.tw-site-brief-hint{margin:4px 0 8px}
+.tw-site-source{display:block;margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.tw-site-source>summary{cursor:pointer;font-size:11px;font-weight:750;color:var(--text)}
+.tw-site-source-body{display:grid;gap:10px;padding-top:10px}
+.tw-site-view #briefDocument::highlight(tracework-brief-suggested){background-color:rgba(73,153,140,.21);color:inherit}
+.tw-site-view #briefDocument::highlight(tracework-brief-active){background-color:rgba(73,153,140,.4);color:#1c6357}
+.tw-site-view .hotspot-chip{border-color:#94c4bd;background:#e8f4f1;color:#206960}
+.tw-site-view .hotspot-chip.active{background:#cde9e4;border-color:#318477}
 @media(max-width:900px){.tw-site-source-entry{padding:9px}.tw-site-source-entry button{white-space:normal}}

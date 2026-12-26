@@ -235,6 +235,7 @@ function cacheEls(){
     landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
+    siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteQuickBriefMode:$('#siteQuickBriefMode'),siteLongBriefMode:$('#siteLongBriefMode'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
     projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
@@ -268,8 +269,11 @@ function bindGlobalEvents(){
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); showView(b.dataset.view); }));
   $('#newProjectButton').onclick=()=>getState().brief?confirmNewProject():els.briefLanding.focus();
   $('#aboutLink').onclick=e=>{ if(!getState().brief)return; e.preventDefault(); confirmLeaveForAbout(); };
-  $('#editBriefButton').onclick=()=>toggleBriefEditor(true,getState());
-  $('#cancelBriefEdit').onclick=()=>toggleBriefEditor(false,getState());
+  $('#editBriefButton').onclick=()=>toggleBriefEditor(true,workspaceBriefState(getState()));
+  $('#cancelBriefEdit').onclick=()=>toggleBriefEditor(false,workspaceBriefState(getState()));
+  els.siteQuickBriefMode?.addEventListener('click',()=>chooseSiteBriefMode('quick'));
+  els.siteLongBriefMode?.addEventListener('click',()=>chooseSiteBriefMode('document'));
+  els.siteBriefFileInput?.addEventListener('change',uploadSiteBrief);
   $('#applyBriefEdit').onclick=()=>applyEditedBrief();
   $('#addPhraseButton').onclick=manualPhrase;
   // E1.2: Store the selected view only, never migrate or overwrite D3.1 records.
@@ -287,6 +291,7 @@ function bindGlobalEvents(){
     patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true,
       workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
     selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;
+    toggleBriefEditor(false,workspaceBriefState(getState()));
     resetAggregateFilters({render:false});
     renderWorkspace();
   });
@@ -708,12 +713,98 @@ function createNode(options){
   if(effectiveProjectWorkspace(getState())==='site')node.meta={...(node.meta||{}),projectWorkspace:'site'};
   return node;
 }
+// E4.2: D3.1's brief, chunk, automatic/manual hotspot and reasoning tools work
+// in BOTH workspaces. Site owns independent brief fields. We never migrate,
+// rewrite or replace any old Building Design document or hotspot.
+function isSiteBriefMode(){return effectiveProjectWorkspace(getState())==='site';}
+function siteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBriefSource && !h.archived);}
+function archivedSiteBriefHotspots(state){return siteHotspots(state).filter(h=>h.siteBriefSource && h.archived);}
+function workspaceBriefState(state){
+  if(effectiveProjectWorkspace(state)!=='site'){
+    return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
+  }
+  return {...state,brief:state.siteBrief||'',briefMode:state.siteBriefMode||'quick',
+    briefChunks:state.siteBriefChunks||[],activeBriefChunkId:state.siteActiveBriefChunkId||null,
+    sourceFileName:state.siteSourceFileName||'',hotspots:siteBriefHotspots(state),
+    selectedHotspotId:siteBriefHotspots(state).some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
+}
+function makeSiteBriefHotspots(detected,previous=[],sourceFileName=''){
+  const available=[...previous];
+  return detected.map(h=>{
+    const matchIndex=available.findIndex(old=>old.text===h.text&&old.start===h.start&&old.end===h.end&&!old.archived);
+    const prior=matchIndex>=0?available.splice(matchIndex,1)[0]:null;
+    return {...h,id:prior?.id||`site-brief-hotspot-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+      projectWorkspace:'site',siteBriefSource:true,source:prior?.source||'site brief',
+      sourceFileName:sourceFileName||'',sourceSnapshot:prior?.sourceSnapshot||'',
+      selectedByDesigner:prior?.selectedByDesigner||false};
+  });
+}
+async function saveSiteBrief(text,{mode=null,fileName=null}={}){
+  const current=getState();
+  const brief=normaliseBrief(text||'');
+  if(!brief){toast('Paste or upload a site brief first.');return false;}
+  const nextMode=mode||current.siteBriefMode||'quick';
+  const chunks=nextMode==='document'?chunkBrief(brief):[];
+  const detected=attachChunksToHotspots(await detectHotspots(brief),chunks);
+  if(getState().projectId!==current.projectId || !isSiteBriefMode())return false;
+  const old=siteBriefHotspots(current);
+  const fresh=makeSiteBriefHotspots(detected,old,fileName||current.siteSourceFileName||'');
+  const kept=new Set(fresh.map(h=>h.id));
+  checkpoint('edit site brief');
+  updateState(s=>{
+    const archived=siteHotspots(s).filter(h=>h.siteBriefSource && !kept.has(h.id)).map(h=>({...h,archived:true}));
+    s.siteBrief=brief;s.siteBriefMode=nextMode;s.siteBriefChunks=chunks;
+    s.siteActiveBriefChunkId=chunks[0]?.id||null;s.siteSourceFileName=fileName??(s.siteSourceFileName||'');
+    s.hotspots=[...(s.hotspots||[]).filter(h=>!h.siteBriefSource),...archivedSiteBriefHotspots(s),...archived,...fresh];
+    s.selectedHotspotId=null;s.activeNodeId=null;
+  });
+  selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;
+  toggleBriefEditor(false,workspaceBriefState(getState()));
+  renderWorkspace();
+  toast(`${nextMode==='document'?'Long site brief':'Site brief'} saved · ${fresh.length} hotspots detected.`);
+  return true;
+}
+function chooseSiteBriefMode(mode){
+  const s=getState();if(!isSiteBriefMode())return;
+  if((s.siteBriefMode||'quick')===mode)return;
+  checkpoint('change site brief type');
+  const chunks=mode==='document'?chunkBrief(s.siteBrief||''):[];
+  updateState(st=>{st.siteBriefMode=mode;st.siteBriefChunks=chunks;st.siteActiveBriefChunkId=chunks[0]?.id||null;});
+  renderWorkspace();
+}
+async function uploadSiteBrief(){
+  const file=els.siteBriefFileInput?.files?.[0];if(!file)return;
+  const projectId=getState().projectId;
+  const old=String(getState().siteBrief||'').trim();
+  if(old&&!window.confirm('Replace the current site brief with this file? Existing authored reasoning stays saved as history.')){
+    els.siteBriefFileInput.value='';return;
+  }
+  if(els.siteBriefFileStatus)els.siteBriefFileStatus.textContent=`Reading ${file.name}…`;
+  try{
+    const text=normaliseBrief(await readBriefFile(file));
+    if(!text)throw new Error('No readable text found');
+    if(getState().projectId!==projectId||!isSiteBriefMode())return;
+    const saved=await saveSiteBrief(text,{mode:'document',fileName:file.name});
+    if(saved&&els.siteBriefFileStatus)els.siteBriefFileStatus.textContent=`${file.name} · imported locally`;
+  }catch(err){
+    if(els.siteBriefFileStatus)els.siteBriefFileStatus.textContent=`Could not read ${file.name}. Paste its text using ✎ instead.`;
+    toast('Could not read that file. Existing data was kept.');
+  }finally{els.siteBriefFileInput.value='';}
+}
+function renderWorkspaceBriefTools(state){
+  const site=effectiveProjectWorkspace(state)==='site';
+  els.siteBriefTools?.classList.toggle('hidden',!site);
+  els.siteBriefHint?.classList.toggle('hidden',!site||Boolean(state.siteBrief));
+  els.siteQuickBriefMode?.classList.toggle('active',site&&(state.siteBriefMode||'quick')==='quick');
+  els.siteLongBriefMode?.classList.toggle('active',site&&state.siteBriefMode==='document');
+}
+
 function renderSiteSource(state){
   if(!els.siteSourcePanel)return;
   const site=effectiveProjectWorkspace(state)==='site';
   els.workspace?.classList.toggle('tw-site-view',site);
   els.siteSourcePanel.classList.toggle('hidden',!site);
-  if(els.sourcePanelTitle)els.sourcePanelTitle.textContent=site?'Site sources':'Your brief';
+  if(els.sourcePanelTitle)els.sourcePanelTitle.textContent=site?'Site brief':'Your brief';
   if(!site)return;
   const info=state.siteInformation||{};
   const sources=Object.entries(SITE_FIELD_LABELS).filter(([key])=>String(info[key]||'').trim());
@@ -722,7 +813,7 @@ function renderSiteSource(state){
     `<p>${escapeHtml(info[key])}</p><button type="button" class="secondary-button compact" data-trace-site-field="${key}">Select wording to trace</button></div>`).join(''):
     '<p class="tw-site-source-empty">Open <strong>Site information</strong> above and enter an observation, constraint, source or interpretation to begin.</p>';
   els.siteSourceEntries.querySelectorAll('[data-trace-site-field]').forEach(btn=>btn.onclick=()=>openSitePhraseSelection(btn.dataset.traceSiteField));
-  const recorded=siteHotspots(state);
+  const recorded=siteHotspots(state).filter(h=>Boolean(h.siteField) && !h.siteBriefSource);
   els.siteHotspotList.innerHTML=recorded.length?recorded.map(h=>
     `<button class="tw-site-hotspot ${h.id===state.selectedHotspotId?'active':''}" type="button" data-site-hotspot="${escapeHtml(h.id)}" title="${escapeHtml(SITE_FIELD_LABELS[h.siteField]||'Site information')}">${escapeHtml(h.text)}</button>`).join(''):
     '<span class="tw-site-source-empty">No site hotspots yet. Select wording above to start a trace.</span>';
@@ -824,12 +915,11 @@ function renderProjectWorkspaceSelection(){
 function renderWorkspace(){
   const state=getState();
   renderProjectWorkspaceSelection();
-  // The inherited D3.1 document and its hotspots remain Building Design.
-  // Site hotspots are rendered only in the separate Site sources panel.
-  const buildingBriefState={...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site'),
-    selectedHotspotId:effectiveProjectWorkspace(state)==='site'?null:state.selectedHotspotId};
-  renderBrief(buildingBriefState,{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode});
+  // Both workspaces use the FULL D3.1 document/hotspot renderer, with their
+  // respective stored brief/chunks and manual/automatic hotspots.
+  renderBrief(workspaceBriefState(state),{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode});
   renderSiteSource(state);
+  renderWorkspaceBriefTools(state);
   updateMapModeControls(state);
   updateFrameworkControls(state);
   if(workspaceMapMode==='aggregate') updateAggregateControls({...state,
@@ -1014,8 +1104,13 @@ function renderGraphState(){
 
 function selectBriefChunk(id){
   const state=getState();
-  if(!state.briefChunks?.some(c=>c.id===id))return;
-  patchState({activeBriefChunkId:id,selectedHotspotId:null,activeNodeId:null},{silent:true});
+  if(isSiteBriefMode()){
+    if(!(state.siteBriefChunks||[]).some(c=>c.id===id))return;
+    patchState({siteActiveBriefChunkId:id,selectedHotspotId:null,activeNodeId:null},{silent:true});
+  } else {
+    if(!state.briefChunks?.some(c=>c.id===id))return;
+    patchState({activeBriefChunkId:id,selectedHotspotId:null,activeNodeId:null},{silent:true});
+  }
   selectedNodeIds.clear(); selectedEdgeId=null; traceIssueNodeIds.clear(); focusPathRootId=null;
   renderWorkspace();
 }
@@ -1024,6 +1119,26 @@ async function addBriefChunk({title,text}={}){
   const value=normaliseBrief(text||'');
   if(!value){ toast('Write or paste something into the new chunk first.'); return; }
   const state=getState();
+  if(isSiteBriefMode()){
+    const old=state.siteBriefChunks||[];
+    const titleText=String(title||'').trim()||`Chunk ${old.length+1}`;
+    const sections=old.length?old:[...(state.siteBrief?chunkBrief(state.siteBrief):[])];
+    const next=[...sections,{id:`site-brief-chunk-${Date.now()}`,title:titleText,text:value}];
+    const composed=composeBriefChunks(next);
+    const detected=attachChunksToHotspots(await detectHotspots(composed.brief),composed.chunks);
+    const fresh=makeSiteBriefHotspots(detected,siteBriefHotspots(state),state.siteSourceFileName||'');
+    if(getState().projectId!==state.projectId)return;
+    checkpoint('add site brief chunk');
+    updateState(s=>{
+      const keep=new Set(fresh.map(h=>h.id));
+      const archive=siteBriefHotspots(s).filter(h=>!keep.has(h.id)).map(h=>({...h,archived:true}));
+      s.siteBrief=composed.brief;s.siteBriefMode='document';s.siteBriefChunks=composed.chunks;
+      s.siteActiveBriefChunkId=composed.chunks.at(-1)?.id||null;
+      s.hotspots=[...(s.hotspots||[]).filter(h=>!h.siteBriefSource),...archivedSiteBriefHotspots(s),...archive,...fresh];
+      s.selectedHotspotId=null;s.activeNodeId=null;
+    });
+    renderWorkspace();toast('Site brief chunk added.');return;
+  }
   const chunkTitle=String(title||'').trim()||`Chunk ${(state.briefChunks?.length||0)+1}`;
   const separator=state.brief?'\n\n':'';
   const start=(state.brief||'').length+separator.length;
@@ -1049,6 +1164,24 @@ async function addBriefChunk({title,text}={}){
 
 async function editBriefChunk({id,title,text}={}){
   const state=getState();
+  if(isSiteBriefMode()){
+    const target=(state.siteBriefChunks||[]).find(c=>c.id===id);if(!target)return;
+    const value=normaliseBrief(text||'');if(!value){toast('A source chunk cannot be empty.');return;}
+    const revised=state.siteBriefChunks.map(c=>c.id===id?{...c,title:String(title||c.title||'Section').trim(),text:value,manual:true}:c);
+    const composed=composeBriefChunks(revised);
+    const detected=attachChunksToHotspots(await detectHotspots(composed.brief),composed.chunks);
+    const fresh=makeSiteBriefHotspots(detected,siteBriefHotspots(state),state.siteSourceFileName||'');
+    if(getState().projectId!==state.projectId)return;
+    checkpoint('edit site brief chunk');
+    updateState(s=>{
+      const keep=new Set(fresh.map(h=>h.id));
+      const archive=siteBriefHotspots(s).filter(h=>!keep.has(h.id)).map(h=>({...h,archived:true}));
+      s.siteBrief=composed.brief;s.siteBriefChunks=composed.chunks;s.siteActiveBriefChunkId=id;
+      s.hotspots=[...(s.hotspots||[]).filter(h=>!h.siteBriefSource),...archivedSiteBriefHotspots(s),...archive,...fresh];
+      s.selectedHotspotId=null;s.activeNodeId=null;
+    });
+    renderWorkspace();toast('Site brief chunk updated.');return;
+  }
   const target=state.briefChunks?.find(c=>c.id===id); if(!target)return;
   const value=normaliseBrief(text||'');
   if(!value){ toast('A source chunk cannot be empty.'); return; }
@@ -1079,13 +1212,18 @@ async function selectHotspot(id){
     s.selectedHotspotId=id;
     const scope=hotspot.projectWorkspace==='site'?'site':'building';
     s.workspaceSelectedHotspots={...(s.workspaceSelectedHotspots||{}),[scope]:id};
-    if(hotspot.chunkId) s.activeBriefChunkId=hotspot.chunkId;
+    if(hotspot.chunkId){
+      if(hotspot.projectWorkspace==='site')s.siteActiveBriefChunkId=hotspot.chunkId;
+      else s.activeBriefChunkId=hotspot.chunkId;
+    }
     if(!input){
       input=createNode({type:'input',label:hotspot.text,branchId:`trace-${id}`,
         meta:hotspot.projectWorkspace==='site'
-          ?{hotspotId:id,source:'site information',projectWorkspace:'site',siteField:hotspot.siteField,
-             sourceSnapshot:hotspot.sourceSnapshot,sourceReference:hotspot.sourceReference||'',
-             provenance:'designer',evidenceKind:hotspot.siteField==='observations'?'observation':hotspot.siteField==='interpretations'?'inference':'designer',
+          ?{hotspotId:id,source:hotspot.siteBriefSource?'site brief':'site information',projectWorkspace:'site',
+             siteBriefSource:Boolean(hotspot.siteBriefSource),siteField:hotspot.siteField||null,
+             sourceSnapshot:hotspot.sourceSnapshot||'',sourceReference:hotspot.sourceReference||'',
+             provenance:hotspot.siteBriefSource?'brief':'designer',
+             evidenceKind:hotspot.siteField==='observations'?'observation':hotspot.siteField==='interpretations'?'inference':'designer',
              generationActivity:'authored'}
           :{hotspotId:id,source:'brief',provenance:'brief'}});
       s.nodes.push(input); s.activeBranchId=input.branchId;
@@ -1106,16 +1244,17 @@ async function selectHotspot(id){
 function editHotspot(id){
   const state=getState(),hotspot=state.hotspots.find(h=>h.id===id);
   if(!hotspot)return;
-  if(hotspot.projectWorkspace==='site'){
+  if(hotspot.projectWorkspace==='site'&&!hotspot.siteBriefSource){
     toast('To change this source, edit Site information and select wording again. Existing reasoning remains recorded.');
     return;
   }
-  const chunk=state.briefChunks?.find(c=>c.id===hotspot.chunkId) ||
-    state.briefChunks?.find(c=>Number(hotspot.start)>=Number(c.start)&&Number(hotspot.start)<Number(c.end)) || null;
-  const source=chunk?.text||state.brief||'';
+  const briefState=hotspot.siteBriefSource?workspaceBriefState({...state,projectWorkspace:'site'}):state;
+  const chunk=briefState.briefChunks?.find(c=>c.id===hotspot.chunkId) ||
+    briefState.briefChunks?.find(c=>Number(hotspot.start)>=Number(c.start)&&Number(hotspot.start)<Number(c.end)) || null;
+  const source=chunk?.text||briefState.brief||'';
   const baseOffset=chunk ? (()=>{
     const hint=Number(chunk.start)||0;
-    const match=state.brief.indexOf(chunk.text,Math.max(0,hint-16));
+    const match=briefState.brief.indexOf(chunk.text,Math.max(0,hint-16));
     return match>=0 ? match : hint;
   })() : 0;
   const original=String(hotspot.text||'');
@@ -1150,6 +1289,8 @@ function editHotspot(id){
         const check=()=>{
           const found=locate();
           const duplicate=found && getState().hotspots.some(h=>h.id!==id &&
+            Boolean(h.projectWorkspace==='site')===Boolean(hotspot.projectWorkspace==='site') &&
+            Boolean(h.siteBriefSource)===Boolean(hotspot.siteBriefSource) && !h.archived &&
             (Number(h.start)||0)===baseOffset+found.start && (Number(h.end)||0)===baseOffset+found.end);
           save.disabled=!found||Boolean(duplicate);
           feedback.textContent=duplicate?'Already selected elsewhere. Choose different words or edit that hotspot.':
@@ -1505,6 +1646,10 @@ function editNode(node){
 async function applyEditedBrief(){
   const brief=normaliseBrief(els.briefEditor.value); if(!brief)return;
   const state=getState();
+  if(isSiteBriefMode()){
+    await saveSiteBrief(brief,{mode:state.siteBriefMode||'quick'});
+    return;
+  }
   const useChunks=state.briefMode==='document' || brief.length>2600;
   const chunks=useChunks?chunkBrief(brief):[];
   const hotspots=attachChunksToHotspots(await detectHotspots(brief),chunks);
@@ -1522,8 +1667,11 @@ async function applyEditedBrief(){
 
 function manualPhrase(){
   const state=getState();
-  const chunk=state.briefChunks?.find(c=>c.id===state.activeBriefChunkId)||null;
-  const brief=chunk?.text||state.brief;
+  const site=isSiteBriefMode();
+  const visible=workspaceBriefState(state);
+  const chunk=visible.briefChunks?.find(c=>c.id===visible.activeBriefChunkId)||null;
+  const brief=chunk?.text||visible.brief;
+  if(!brief){toast('Use ✎ to enter a brief or upload a document first.');return;}
   const baseOffset=chunk?.start||0;
   openModal(`<h2 id="modalTitle">Select text from the brief.</h2><p>Drag across any word or phrase below. TRACEWORK will preserve the exact wording as an Input hotspot${chunk?' inside this brief section':''}.</p>
     <div class="selection-brief" id="phraseSelectionText">${escapeHtml(brief)}</div>
@@ -1551,9 +1699,11 @@ function manualPhrase(){
       box.addEventListener('keyup',()=>setTimeout(readSelection,0));
       confirm.onclick=()=>{
         if(!picked)return;
-        const duplicate=getState().hotspots.some(h=>h.start===picked.start&&h.end===picked.end);
+        const duplicate=getState().hotspots.some(h=>Boolean(h.projectWorkspace==='site')===site &&
+          Boolean(h.siteBriefSource)===site && !h.archived && h.start===picked.start&&h.end===picked.end);
         if(duplicate){toast('That exact word or phrase is already a hotspot.');return;}
-        const h={id:`hotspot-manual-${Date.now()}`,text:picked.text,concept:'custom',source:'designer',start:picked.start,end:picked.end,reason:'Selected by designer for interpretation',kind:/\s/.test(picked.text)?'phrase':'word',chunkId:chunk?.id||null};
+        const h={id:`hotspot-manual-${Date.now()}`,text:picked.text,concept:'custom',source:'designer',start:picked.start,end:picked.end,reason:'Selected by designer for interpretation',kind:/\s/.test(picked.text)?'phrase':'word',chunkId:chunk?.id||null,
+          ...(site?{projectWorkspace:'site',siteBriefSource:true,sourceSnapshot:visible.brief}: {})};
         checkpoint('add hotspot');
         updateState(s=>{s.hotspots.push(h);s.hotspots.sort((a,b)=>a.start-b.start);});
         closeModal(); showHotspotSuggestions=true; els.toggleHotspotsButton.textContent='Hide suggestions'; renderWorkspace(); selectHotspot(h.id);
