@@ -1,3 +1,27 @@
+# TRACEWORK — E4.8 (27 December 2026)
+
+**E4.8 polish: lighter Site teal contrast and slimmer Workspace ribbon.** Built directly on the user-verified E4.7 baseline. **E5 has not started.**
+
+- **Lighter Site teal & clearer overlap contrast:** Updated the CSS Highlight colours in the Quick Brief so Site Analysis uses a lighter aqua-teal (`rgba(72,198,182,...)`) paired with crisp violet-purple (`rgba(118,92,232,...)`) for Building Design, plus a subtle purple underline on Building highlights inside Site Analysis. Overlapping words (such as Building `route` inside Site `pedestrian route`) remain distinct in both views.
+- **Slimmer Workspace button & compact ribbon:** Combined `02 · Reasoning field`, `? Tutorial`, and the `Workspace` selector + lock onto a single compact top row (`.tw-canvas-top-row`), slimmed `#projectWorkspaceSelect` and `#projectWorkspaceLockButton` down to `24px` height, and tightened vertical padding on `.tw-site-information summary` and `.canvas-toolbar`.
+- **Zero JS or data changes:** Only 4 files changed (`index.html`, `css/components.css`, `README.md`, `CHANGELOG.md`). No JavaScript, ontology, storage, saved projects, or D3.1 controls were modified.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_E4.8_ONLY_CHANGED_FILES.zip` using their original paths: `index.html`, `css/components.css`, `README.md`, `CHANGELOG.md`. Commit to `main` as `E4.8 — Lighter Site teal contrast and slimmer Workspace ribbon`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages.
+2. Open **My Trace** → open **TRACEWORK — Site + Building Test Project** (or **Homepage → Show test projects ▾ → Try Shared Quick Brief · Site + Building**).
+3. In **Site Analysis**, check that the lighter aqua-teal highlights read cleanly alongside the purple **Building Design** highlights (including the subtle purple underline where they overlap, e.g. `route` inside `pedestrian route`).
+4. Switch **Workspace** to **Building Design** and back to **Site Analysis**: confirm overlapping words remain easy to distinguish in both views.
+5. Check the top of **02 · Reasoning field**: confirm `02 · Reasoning field`, `? Tutorial`, **Workspace** dropdown, and lock button sit cleanly on one compact row with noticeably slimmer height and more vertical room for the canvas.
+6. Confirm **Site information** expands and collapses cleanly, and check **Select workspace** keeps the same brief visible and greyed out.
+7. Shrink the browser window to half-screen width and confirm the top row wraps cleanly without clipping behind **Guidance** or hiding any D3.1 controls.
+
+---
+
 # TRACEWORK — E4.7 (26 December 2026)
 
 **E4.7 correction: one shared Quick Brief across Site Analysis and Building Design.** E4 remains under testing; E5 has not started.

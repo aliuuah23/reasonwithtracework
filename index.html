@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e4-6-dual-highlights">
+  <link rel="stylesheet" href="css/components.css?v=e4-8-contrast-slim-ribbon">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
   <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
@@ -161,17 +161,19 @@
         <section class="canvas-panel panel">
           <div class="canvas-toolbar">
             <div>
-              <div class="tutorial-kicker-row"><span class="panel-kicker">02 · Reasoning field</span><button type="button" class="tutorial-link" id="workspaceTutorialButton" data-tutorial="workspace">? Tutorial</button></div>
-              <!-- E1: Additional workspace selection. All D3.1 reasoning and map controls remain unchanged. -->
-              <div class="tw-project-workspace-row">
-                <label for="projectWorkspaceSelect">Workspace</label>
-                <select id="projectWorkspaceSelect" aria-label="Select project workspace">
-                  <option value="">Select workspace</option>
-                  <option value="site">Site Analysis</option>
-                  <option value="building">Building Design</option>
-                </select>
-                <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
-                <span class="tw-project-workspace-note" id="projectWorkspaceNote">Choose a workspace to continue.</span>
+              <div class="tw-canvas-top-row">
+                <div class="tutorial-kicker-row"><span class="panel-kicker">02 · Reasoning field</span><button type="button" class="tutorial-link" id="workspaceTutorialButton" data-tutorial="workspace">? Tutorial</button></div>
+                <!-- E1: Additional workspace selection. All D3.1 reasoning and map controls remain unchanged. -->
+                <div class="tw-project-workspace-row">
+                  <label for="projectWorkspaceSelect">Workspace</label>
+                  <select id="projectWorkspaceSelect" aria-label="Select project workspace">
+                    <option value="">Select workspace</option>
+                    <option value="site">Site Analysis</option>
+                    <option value="building">Building Design</option>
+                  </select>
+                  <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
+                  <span class="tw-project-workspace-note" id="projectWorkspaceNote">Choose a workspace to continue.</span>
+                </div>
               </div>
               <!-- E3.2: Site details and the four site notes share one optional panel;
                    the original E2/E3 field IDs and project-save handlers are unchanged. -->

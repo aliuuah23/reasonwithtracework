@@ -1,3 +1,11 @@
+## E4.8 — Lighter Site teal contrast & slimmer Workspace ribbon (27 December 2026)
+
+- Replaced the darker Site teal highlight with a lighter aqua-teal (`rgba(72,198,182,...)`) paired with crisp violet-purple (`rgba(118,92,232,...)`) and a subtle purple underline on Building highlights inside Site Analysis so overlapping Site and Building selections stay clearly readable in both workspaces.
+- Also lightened the Site suggested/active highlight tints (`tracework-brief-suggested` and `tracework-brief-active`) to match the updated aqua-teal palette.
+- Placed `02 · Reasoning field`, `? Tutorial`, and the `Workspace` selector + lock inside one compact top row (`tw-canvas-top-row`) with desktop right-padding to stay clear of the **Guidance** edge button, and wrapped cleanly below 700px.
+- Slimmed `#projectWorkspaceSelect` and `#projectWorkspaceLockButton` to `24px` height, tightened `.tutorial-link`, `.tw-site-information summary`, and `.canvas-toolbar` vertical padding so the ribbon takes less canvas height.
+- Updated `css/components.css` cache-buster in `index.html` to `v=e4-8-contrast-slim-ribbon`. Exact 4 files changed: `index.html`, `css/components.css`, `README.md`, `CHANGELOG.md`. No JavaScript, storage, data, or D3.1 functionality changed. E5 has not started.
+
 ## E4.7 — One Quick Brief across both workspaces (26 December 2026)
 
 - Fixed the root mismatch shown in the E4.6 live screenshots: the earlier Quick Test used separate Site and Building source text because shared-brief rendering had been restricted to the newer demo. All Quick projects now display a single common project source in both workspaces, without rewriting their historical stored records.

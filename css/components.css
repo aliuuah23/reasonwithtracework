@@ -1622,3 +1622,27 @@ html.tutorial-tour-active{overflow:hidden}
 /* E4.6: no workspace chosen: leave the shared brief visible, but disabled,
    like the rest of the workspace. The selector and navigation stay usable. */
 #workspaceView.tw-workspace-unselected #sourcePanel{filter:blur(.65px)}
+
+/* E4.8: Lighter Site teal contrast for clearer teal/purple overlap,
+   plus a slimmer Workspace dropdown and single compact top ribbon row. */
+#briefDocument::highlight(tracework-brief-site){background-color:rgba(72,198,182,.24);color:inherit}
+#briefDocument::highlight(tracework-brief-building){background-color:rgba(118,92,232,.28);color:inherit}
+.tw-site-view #briefDocument::highlight(tracework-brief-site){background-color:rgba(72,198,182,.26)}
+.tw-site-view #briefDocument::highlight(tracework-brief-building){background-color:rgba(118,92,232,.22);text-decoration:underline;text-decoration-color:rgba(118,92,232,.55);text-decoration-thickness:1.5px}
+#workspaceView:not(.tw-site-view):not(.tw-workspace-unselected) #briefDocument::highlight(tracework-brief-site){background-color:rgba(72,198,182,.16)}
+#workspaceView:not(.tw-site-view):not(.tw-workspace-unselected) #briefDocument::highlight(tracework-brief-building){background-color:rgba(118,92,232,.34)}
+#workspaceView.tw-workspace-unselected #briefDocument::highlight(tracework-brief-site){background-color:rgba(72,198,182,.18)}
+#workspaceView.tw-workspace-unselected #briefDocument::highlight(tracework-brief-building){background-color:rgba(118,92,232,.20)}
+.tw-site-view #briefDocument::highlight(tracework-brief-suggested){background-color:rgba(72,198,182,.22);color:inherit}
+.tw-site-view #briefDocument::highlight(tracework-brief-active){background-color:rgba(72,198,182,.38);color:#145c52}
+
+#workspaceView .tw-canvas-top-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 3px;padding-right:88px;min-width:0}
+#workspaceView .tw-canvas-top-row .tutorial-kicker-row{gap:6px;margin:0}
+#workspaceView .canvas-toolbar .tutorial-link{padding:2px 8px;font-size:10px;line-height:1.25}
+#workspaceView .tw-project-workspace-row{margin:0;gap:4px 6px;align-items:center}
+#workspaceView #projectWorkspaceSelect{height:24px;min-height:24px;padding:1px 7px;font-size:11px;line-height:1.2;border-radius:7px;max-width:168px}
+#workspaceView .tw-workspace-lock{width:24px;min-width:24px;height:24px;min-height:24px;flex-basis:24px;border-radius:7px;padding:0}
+#workspaceView .tw-site-information{margin-bottom:3px}
+#workspaceView .tw-site-information summary{padding:4px 8px;font-size:11px;line-height:1.25}
+#workspaceView .canvas-toolbar{padding:6px 10px 5px;gap:3px}
+@media(max-width:700px){#workspaceView .tw-canvas-top-row{padding-right:0;gap:4px 8px}}
