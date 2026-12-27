@@ -1,3 +1,11 @@
+## E4.9 — Shared Long Brief filing system across workspaces (27 December 2026)
+
+- Added `js/input/long-shared-view.js` to provide presentation-only shared Long Brief scoping, conservative Site/Building hotspot classification, and per-section `chunkMeta` (teal/purple scope, counts, and muted state) without migrating or overwriting saved D3.1 records.
+- Unified **Site Analysis**, **Building Design**, and **Select workspace** to render the exact same D3.1 Long Brief filing system (`briefChunkNav`, `briefChunkFiles`, `briefChunkTools`) and kept the left panel titled **Your brief** instead of switching to an empty **Site brief** screen.
+- Updated `js/ui/workspace.js` and `css/components.css` so filing cards show E4.8 aqua-teal (`#48c6b6`) and violet-purple (`#765ce8`) left-border accents and dots, while other-workspace/unselected sections appear softly muted yet remain clickable to read.
+- Updated `js/app.js` so `selectBriefChunk`, `addBriefChunk`, `editBriefChunk`, and `applyEditedBrief` operate on the shared Long Brief across both workspaces (preserving existing hotspot IDs/workspaces and archiving unmatched wording), enabled **Move to Site Analysis / Building Design** in the Long Brief hotspot editor, and updated the Long Brief test button to open **TRACEWORK — Site + Building Long Brief Test** immediately with classified Site/Building hotspots.
+- Bumped cache-busters in `index.html` and `js/app.js` to `e4-9-long-brief-filing`. Exact 7 files changed/added: `js/input/long-shared-view.js` *(new)*, `js/app.js`, `js/ui/workspace.js`, `css/components.css`, `index.html`, `README.md`, `CHANGELOG.md`. E5 has not started.
+
 ## E4.8 — Lighter Site teal contrast & slimmer Workspace ribbon (27 December 2026)
 
 - Replaced the darker Site teal highlight with a lighter aqua-teal (`rgba(72,198,182,...)`) paired with crisp violet-purple (`rgba(118,92,232,...)`) and a subtle purple underline on Building highlights inside Site Analysis so overlapping Site and Building selections stay clearly readable in both workspaces.

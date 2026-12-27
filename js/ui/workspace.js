@@ -124,6 +124,32 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
     nav.classList.toggle('hidden',!navEnabled);
     files?.classList.toggle('hidden',!filingEnabled);
     tools?.classList.toggle('hidden',state.briefMode!=='document');
+    const renderFileCards=()=>{
+      if(!files||!filingEnabled)return;
+      files.innerHTML=state.briefChunks.map((c,idx)=>{
+        const meta=state.chunkMeta?.[c.id]||null;
+        const n=chunkScopedHotspots(state,c).length;
+        const classes=['brief-file-card'];
+        if(c.id===chunk?.id)classes.push('active');
+        if(meta){classes.push(`tw-chunk-${meta.scope}`);if(meta.muted)classes.push('tw-chunk-muted');}
+        let metaHtml;
+        if(!meta){
+          metaHtml=`<small>${n} hotspot${n===1?'':'s'}</small>`;
+        }else{
+          const dots=meta.scope==='both'
+            ?'<i class="tw-chunk-dot site" aria-hidden="true"></i><i class="tw-chunk-dot building" aria-hidden="true"></i>'
+            :`<i class="tw-chunk-dot ${meta.scope}" aria-hidden="true"></i>`;
+          const label=meta.muted
+            ?(meta.scope==='both'
+              ?`${meta.siteCount+meta.buildingCount}`
+              :`${meta.scope==='site'?'Site':'Building'} · ${meta.scope==='site'?meta.siteCount:meta.buildingCount}`)
+            :`${meta.activeCount} hotspot${meta.activeCount===1?'':'s'}`;
+          metaHtml=`<small class="tw-chunk-meta">${dots}${label}</small>`;
+        }
+        return `<button type="button" class="${classes.join(' ')}" data-brief-chunk="${escapeHtml(c.id)}"><span>${String(idx+1).padStart(2,'0')}</span><strong>${escapeHtml(c.title)}</strong>${metaHtml}</button>`;
+      }).join('');
+      files.querySelectorAll('[data-brief-chunk]').forEach(b=>b.onclick=()=>handlers.onChunk?.(b.dataset.briefChunk));
+    };
     if(navEnabled && select){
       select.innerHTML=state.briefChunks.map((c,i)=>`<option value="${escapeHtml(c.id)}">${i+1}. ${escapeHtml(c.title)}</option>`).join('');
       select.value=chunk?.id||state.briefChunks[0].id;
@@ -134,20 +160,10 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
       const prev=document.getElementById('prevBriefChunk'),next=document.getElementById('nextBriefChunk');
       if(prev){prev.disabled=i<=0;prev.onclick=()=>handlers.onChunk?.(state.briefChunks[Math.max(0,i-1)].id);}
       if(next){next.disabled=i>=state.briefChunks.length-1;next.onclick=()=>handlers.onChunk?.(state.briefChunks[Math.min(state.briefChunks.length-1,i+1)].id);}
-      if(files){
-        files.innerHTML=state.briefChunks.map((c,idx)=>{
-          const n=chunkScopedHotspots(state,c).length;
-          return `<button type="button" class="brief-file-card ${c.id===chunk?.id?'active':''}" data-brief-chunk="${escapeHtml(c.id)}"><span>${String(idx+1).padStart(2,'0')}</span><strong>${escapeHtml(c.title)}</strong><small>${n} hotspot${n===1?'':'s'}</small></button>`;
-        }).join('');
-        files.querySelectorAll('[data-brief-chunk]').forEach(b=>b.onclick=()=>handlers.onChunk?.(b.dataset.briefChunk));
-      }
+      renderFileCards();
     } else {
       if(files && filingEnabled){
-        files.innerHTML=state.briefChunks.map((c,idx)=>{
-          const n=chunkScopedHotspots(state,c).length;
-          return `<button type="button" class="brief-file-card ${c.id===chunk?.id?'active':''}" data-brief-chunk="${escapeHtml(c.id)}"><span>${String(idx+1).padStart(2,'0')}</span><strong>${escapeHtml(c.title)}</strong><small>${n} hotspot${n===1?'':'s'}</small></button>`;
-        }).join('');
-        files.querySelectorAll('[data-brief-chunk]').forEach(b=>b.onclick=()=>handlers.onChunk?.(b.dataset.briefChunk));
+        renderFileCards();
       } else if(files){
         files.innerHTML='';
       }

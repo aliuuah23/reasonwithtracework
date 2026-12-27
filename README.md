@@ -1,3 +1,30 @@
+# TRACEWORK — E4.9 (27 December 2026)
+
+**E4.9: Shared Long Brief filing system across Site Analysis, Building Design, and Select workspace.** Built directly on the user-verified E4.8 baseline. **E5 has not started.**
+
+- **Restored D3.1 filing system for Long Brief projects:** Both **Site Analysis** and **Building Design** (and **Select workspace**) now show the exact same shared Long Brief filing cards (`briefChunkNav`, `briefChunkFiles`, `briefChunkTools`) instead of replacing the left panel with an empty **Site brief** screen.
+- **Teal & purple filing accents with muted read-only cards:** Each filing card carries subtle E4.8 aqua-teal (`#48c6b6`) and/or violet-purple (`#765ce8`) accents and dots showing whether that section holds Site, Building, or both hotspot sets. Sections belonging only to the other workspace appear softly muted/greyed out — still clickable to expand and read — while only active-workspace hotspots can be selected as Input nodes.
+- **Non-destructive classification & editing:** Added `js/input/long-shared-view.js` to classify Long Brief hotspots and section metadata presentation-only, without migrating or overwriting saved D3.1 records. Editing a Long Brief or chunk now updates the shared document across both workspaces while preserving existing hotspot IDs/workspaces and archiving unmatched wording. **Edit hotspot** now offers **Move to Site Analysis / Building Design** in Long Brief mode too.
+- **Long Brief Test button opens immediately:** Clicking the existing Long Brief test button under **Show test projects ▾** now opens **TRACEWORK — Site + Building Long Brief Test** immediately (or creates it with classified Site/Building hotspots and opens it in **Site Analysis**).
+- **Exact files changed/added (7):** `js/input/long-shared-view.js` *(new)*, `js/app.js`, `js/ui/workspace.js`, `css/components.css`, `index.html`, `README.md`, `CHANGELOG.md`. No storage format changes; all D3.1 controls and Quick Brief E4.8 behaviour preserved.
+
+## GitHub deployment
+
+Upload the **7 files** from `TRACEWORK_E4.9_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`js/input/long-shared-view.js`, `js/app.js`, `js/ui/workspace.js`, `css/components.css`, `index.html`, `README.md`, `CHANGELOG.md`). Commit to `main` as `E4.9 — Shared Long Brief filing system across workspaces`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages.
+2. Homepage → **Show test projects ▾** → **Try Site + Building · Long Test** (or open **TRACEWORK — Site + Building Long Brief Test** from **My Trace**).
+3. In **Site Analysis**, verify the left panel title reads **Your brief** and all 4 filing cards (`01. SITE CONDITIONS`, `02. MOVEMENT AND ACCESS`, `03. PROGRAMME AND BUILDINGS`, `04. EVALUATION AND REVISION`) appear with teal/purple borders and dots.
+4. Click a **muted** filing card (if one has only Building hotspots): confirm it **expands/opens to read** while its purple highlights stay visible and muted, and its hotspot chips do **not** appear in Site Analysis's active list.
+5. Switch **Workspace** to **Building Design**: confirm the exact same 4 filing cards stay visible, teal/purple accents swap focus, active Building hotspots become clickable, and Site hotspots stay softly muted in the text.
+6. Switch **Workspace** to **Select workspace**: confirm all 4 filing cards remain visible and muted/greyed out, with no editable workspace selection active.
+7. Click a hotspot's pencil icon in Site Analysis or Building Design (before adding reasoning) and verify **Move to Building Design / Site Analysis** works.
+8. Add or edit a tiny test chunk/wording and reopen the project from **My Trace**: confirm the shared sections, hotspots, and your other saved projects remain intact.
+
+---
+
 # TRACEWORK — E4.8 (27 December 2026)
 
 **E4.8 polish: lighter Site teal contrast and slimmer Workspace ribbon.** Built directly on the user-verified E4.7 baseline. **E5 has not started.**
