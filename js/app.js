@@ -291,16 +291,22 @@ function bindGlobalEvents(){
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
     const previous=getState();
-    const from=effectiveProjectWorkspace(previous);
+    const fromKey=workspaceSelectionKey(previous);
     const remembered={...(previous.workspaceSelectedHotspots||{})};
-    if(from)remembered[from]=previous.selectedHotspotId||null;
-    const candidate=remembered[selection]||null;
+    if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
+    const activeBldg=activeBuilding(previous);
+    const nextKey=selection==='site'?'site':selection==='building'?(activeBldg?`building:${activeBldg.id}`:'building'):'';
+    const candidate=(nextKey?remembered[nextKey]:null)||null;
     const visibleCandidate=candidate && (previous.hotspots||[]).some(h=>h.id===candidate && (selection==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site'));
     patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true,
       workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
-    selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;
+    selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;traceIssueNodeIds.clear();
+    aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
     toggleBriefEditor(false,workspaceBriefState(getState()));
     resetAggregateFilters({render:false});
+    if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).some(n=>isNodeInSelectedWorkspace(getState(),n))){
+      workspaceMapMode='focus';
+    }
     renderWorkspace();
   });
   els.projectWorkspaceLockButton?.addEventListener('click',()=>{
@@ -313,10 +319,10 @@ function bindGlobalEvents(){
     renderProjectWorkspaceSelection();
     toast(locked?'Workspace locked.':'Workspace unlocked.');
   });
-  // E5: Building selection within a project. Separate per-building reasoning maps stay E6.
+  // E6: Per-building reasoning map switching within Building Design.
   els.projectBuildingSelect?.addEventListener('change',event=>{
     if(effectiveProjectWorkspace(getState())!=='building')return;
-    patchState({activeBuildingId:event.target.value||null});
+    applyBuildingSwitch(event.target.value||null);
     renderWorkspace();
   });
   els.addBuildingButton?.addEventListener('click',openAddBuildingModal);
@@ -709,34 +715,60 @@ function isSiteNode(state,node){
   if(String(node.branchId||'').startsWith('trace-site-hotspot-'))return true;
   return false;
 }
+function activeBuildingIdForWorkspace(state){
+  if(effectiveProjectWorkspace(state)!=='building')return null;
+  return activeBuilding(state)?.id||null;
+}
+function workspaceSelectionKey(state){
+  const choice=effectiveProjectWorkspace(state);
+  if(choice==='site')return 'site';
+  if(choice==='building'){
+    const bid=activeBuilding(state)?.id||null;
+    return bid?`building:${bid}`:'building';
+  }
+  return '';
+}
 function isNodeInSelectedWorkspace(state,node){
   const choice=effectiveProjectWorkspace(state);
-  return choice==='site'?isSiteNode(state,node):!isSiteNode(state,node);
+  if(choice==='site')return isSiteNode(state,node);
+  if(isSiteNode(state,node))return false;
+  const buildingId=activeBuildingIdForWorkspace(state);
+  const nodeBuildingId=node?.meta?.buildingId||null;
+  return buildingId ? nodeBuildingId===buildingId : !nodeBuildingId;
 }
 function selectedWorkspaceHotspots(state){
   const choice=effectiveProjectWorkspace(state);
   return (state.hotspots||[]).filter(h=>choice==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site');
 }
 // Existing reasoning actions (including grounding/consequence modules) can add
-// nodes with no hotspot metadata. Tag only NEW nodes created while Site is active.
-// Never relabel or migrate pre-existing nodes.
+// nodes with no hotspot metadata. Tag only NEW nodes created while Site or an
+// active Building is selected. Never relabel or migrate pre-existing nodes.
 function updateState(mutator){
   const before=getState();
   const siteActive=effectiveProjectWorkspace(before)==='site';
+  const buildingId=activeBuildingIdForWorkspace(before);
   const projectId=before.projectId;
   return updateBaseState(next=>{
-    const existing=siteActive?new Set((next.nodes||[]).map(n=>n.id)):null;
+    const existing=(siteActive||buildingId)?new Set((next.nodes||[]).map(n=>n.id)):null;
     mutator(next);
-    if(siteActive && next.projectId===projectId){
+    if(existing && next.projectId===projectId){
       for(const n of next.nodes||[]){
-        if(!existing.has(n.id))n.meta={...(n.meta||{}),projectWorkspace:'site'};
+        if(!existing.has(n.id)){
+          if(siteActive)n.meta={...(n.meta||{}),projectWorkspace:'site'};
+          else if(buildingId && n.meta?.projectWorkspace!=='site')n.meta={...(n.meta||{}),buildingId};
+        }
       }
     }
   });
 }
 function createNode(options){
   const node=createRawNode(options);
-  if(effectiveProjectWorkspace(getState())==='site')node.meta={...(node.meta||{}),projectWorkspace:'site'};
+  const state=getState();
+  if(effectiveProjectWorkspace(state)==='site')node.meta={...(node.meta||{}),projectWorkspace:'site'};
+  else{
+    const buildingId=activeBuildingIdForWorkspace(state);
+    if(buildingId && node.meta?.projectWorkspace!=='site')node.meta={...(node.meta||{}),buildingId};
+  }
   return node;
 }
 // E4.2: D3.1's brief, chunk, automatic/manual hotspot and reasoning tools work
@@ -959,6 +991,23 @@ function projectBuildings(state){
 function activeBuilding(state){
   return projectBuildings(state).find(b=>b.id===state?.activeBuildingId)||null;
 }
+function applyBuildingSwitch(nextBuildingId,extraPatch={}){
+  const previous=getState();
+  const fromKey=workspaceSelectionKey(previous);
+  const remembered={...(previous.workspaceSelectedHotspots||{})};
+  if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
+  const nextKey=nextBuildingId?`building:${nextBuildingId}`:'building';
+  const candidate=remembered[nextKey]||null;
+  const visibleCandidate=candidate && (previous.hotspots||[]).some(h=>h.id===candidate && h.projectWorkspace!=='site');
+  patchState({...extraPatch,activeBuildingId:nextBuildingId||null,
+    workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
+  selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;traceIssueNodeIds.clear();
+  aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
+  resetAggregateFilters({render:false});
+  if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).some(n=>isNodeInSelectedWorkspace(getState(),n))){
+    workspaceMapMode='focus';
+  }
+}
 function renderProjectBuildingSelection(state){
   const inBuilding=effectiveProjectWorkspace(state)==='building';
   els.buildingSelectorGroup?.classList.toggle('hidden',!inBuilding);
@@ -989,7 +1038,7 @@ function openAddBuildingModal(){
           err.textContent='A building with that name already exists in this project.';err.classList.remove('hidden');input.focus();return;
         }
         const created={id:`bldg-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,name,createdAt:new Date().toISOString()};
-        patchState({buildings:[...existing,created],activeBuildingId:created.id});
+        applyBuildingSwitch(created.id,{buildings:[...existing,created]});
         closeModal();
         renderWorkspace();
         toast(`Building “${name}” added and selected.`);
@@ -1027,7 +1076,7 @@ function openEditBuildingModal(){
       m.querySelector('#removeBuildingButton').onclick=()=>{
         if(!window.confirm(`Remove “${current.name}” from this project's building list? Existing hotspots and reasoning nodes will be preserved.`))return;
         const remaining=projectBuildings(getState()).filter(b=>b.id!==current.id);
-        patchState({buildings:remaining,activeBuildingId:null});
+        applyBuildingSwitch(null,{buildings:remaining});
         closeModal();
         renderWorkspace();
         toast('Building removed.');
@@ -1321,18 +1370,21 @@ async function selectHotspot(id){
   const state=getState(), hotspot=state.hotspots.find(h=>h.id===id); if(!hotspot)return;
   const scope=hotspotWorkspaceScope(state,hotspot);
   if((scope==='site')!==(effectiveProjectWorkspace(state)==='site'))return;
-  let input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id);
+  const buildingId=scope==='site'?null:activeBuildingIdForWorkspace(state);
+  let input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id&&isNodeInSelectedWorkspace(state,n));
   updateState(s=>{
     const item=s.hotspots.find(h=>h.id===id);
     if(item && item.projectWorkspace!==scope){
       item.projectWorkspace=scope;
       item.siteBriefSource=scope==='site';
     }
+    const key=workspaceSelectionKey(s)||scope;
     s.selectedHotspotId=id;
-    s.workspaceSelectedHotspots={...(s.workspaceSelectedHotspots||{}),[scope]:id};
+    s.workspaceSelectedHotspots={...(s.workspaceSelectedHotspots||{}),[key]:id};
     if(hotspot.chunkId) s.activeBriefChunkId=hotspot.chunkId;
     if(!input){
-      input=createNode({type:'input',label:hotspot.text,branchId:`trace-${id}`,
+      const branchId=scope==='site'?`trace-${id}`:(buildingId?`trace-${buildingId}-${id}`:`trace-${id}`);
+      input=createNode({type:'input',label:hotspot.text,branchId,
         meta:scope==='site'
           ?{hotspotId:id,source:hotspot.siteBriefSource||state.briefMode==='document'?'site brief':'site information',projectWorkspace:'site',
              siteBriefSource:Boolean(hotspot.siteBriefSource||state.briefMode==='document'),siteField:hotspot.siteField||null,
@@ -1340,14 +1392,14 @@ async function selectHotspot(id){
              provenance:hotspot.siteBriefSource||state.briefMode==='document'?'brief':'designer',
              evidenceKind:hotspot.siteField==='observations'?'observation':hotspot.siteField==='interpretations'?'inference':'designer',
              generationActivity:'authored'}
-          :{hotspotId:id,source:'brief',provenance:'brief',...(state.briefMode==='quick'?{sourceSnapshot:sharedQuickSource(state)}:{})}});
+          :{hotspotId:id,source:'brief',provenance:'brief',...(buildingId?{buildingId}:{}),...(state.briefMode==='quick'?{sourceSnapshot:sharedQuickSource(state)}:{})}});
       s.nodes.push(input); s.activeBranchId=input.branchId;
     }
     s.activeNodeId=input.id;
   });
   logEvent('Language selected',hotspot.text);
   renderWorkspace();
-  const latest=getState().nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id);
+  const latest=getState().nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id&&isNodeInSelectedWorkspace(getState(),n));
   await renderHotspotInspector(hotspot,getState(),hotspotHandlers(latest?.id));
   setTimeout(()=>focusNode(els.graphViewport,document.querySelector(`[data-id="${latest?.id}"]`),canvasZoom),80);
 }
@@ -1485,7 +1537,7 @@ function deleteHotspot(id){
 }
 
 function hotspotHandlers(inputNodeId=null){
-  const resolveInput=()=>inputNodeId || getState().activeNodeId || getState().nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===getState().selectedHotspotId)?.id || null;
+  const resolveInput=()=>inputNodeId || getState().activeNodeId || getState().nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===getState().selectedHotspotId&&isNodeInSelectedWorkspace(getState(),n))?.id || null;
   return {
     onEditHotspot:id=>editHotspot(id),
     onInterpretation:(text,prompt)=>addHotspotInterpretation(text,prompt,resolveInput()),
@@ -2001,7 +2053,7 @@ function inspectPathway(p){ if(!p)return; openModal(`<h2 id="modalTitle">${escap
 function usePathway(p){
   const state=getState(), hotspot=state.hotspots.find(h=>h.id===state.selectedHotspotId);
   if(!hotspot){toast('Choose a phrase in your brief first.');showView('workspace');return;}
-  const input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===hotspot.id);
+  const input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===hotspot.id&&isNodeInSelectedWorkspace(state,n));
   if(!input){toast('Open the selected phrase in the workspace first.');return;}
   const scoped=scopedTrace(state);
   const occupied=scoped.nodes.filter(n=>n.type!=='input').map(n=>Number(n.y)||120);
@@ -4078,7 +4130,7 @@ function aggregateOriginalPositions(state){
   // Never fabricate TRACEWORK-grammar columns here; framework sorting is Arrange's job.
   // Honour manually saved original placements, while spreading overlapping focus-local
   // node coordinates just enough to make a legible, naturally tangled overview.
-  const nodes=state.nodes||[],hotspots=state.hotspots||[];
+  const nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)),hotspots=state.hotspots||[];
   const hotspotOrder=new Map(hotspots.map((h,i)=>[h.id,i]));
   const hotspotCount=Math.max(1,new Set(nodes.map(n=>n.meta?.hotspotId||'__loose__')).size);
   const out=new Map();
@@ -4211,8 +4263,10 @@ function deoverlapAggregateLayout(nodes,positions,frameworkId='tracework'){
 }
 
 function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracework'){
-  const nodes=state.nodes||[];
-  const {groupRank,depth}=reasoningComponentOrder(state);
+  const nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n));
+  const nodeIds=new Set(nodes.map(n=>n.id));
+  const scopedState={...state,nodes,edges:(state.edges||[]).filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target))};
+  const {groupRank,depth}=reasoningComponentOrder(scopedState);
   const graphRank=n=>groupRank.get(n.id)??99999;
   // Generate a fresh framework layout only when Arrange Map is explicitly requested.
   const savedPosition=n=>{
@@ -4237,7 +4291,7 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
       const jitterX=(hash(n.id)%31)-15,jitterY=(hash(`${n.id}-free-y`)%29)-14;
       positions.set(n.id,{x:90+serpentine*420+jitterX,y:80+row*270+jitterY});
     });
-    return refineFrameworkPositions(state,frameworkId,positions);
+    return refineFrameworkPositions(scopedState,frameworkId,positions);
   }
 
   const framework=getFramework(frameworkId);
@@ -4266,7 +4320,7 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
       const jitterX=(hash(n.id)%25)-12,jitterY=(hash(`${n.id}-network-y`)%23)-11;
       positions.set(n.id,{x:center.x+(localCol-1)*420+jitterX,y:center.y+localRow*265+jitterY});
     });
-    return refineFrameworkPositions(state,frameworkId,positions);
+    return refineFrameworkPositions(scopedState,frameworkId,positions);
   }
 
   if(framework.arrangement==='cycle') {
@@ -4291,7 +4345,7 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
       const ring=Math.floor(nth/4),slot=nth%4;
       positions.set(n.id,{x:center.x+(slot%2)*420-210,y:center.y+Math.floor(slot/2)*225+ring*380-110});
     });
-    return refineFrameworkPositions(state,frameworkId,positions);
+    return refineFrameworkPositions(scopedState,frameworkId,positions);
   }
 
   // Ordered/framework layouts: each role gets a readable column, while hotspot
@@ -4322,7 +4376,7 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
       cursorY+=height+72;
     });
   });
-  return refineFrameworkPositions(state,frameworkId,positions);
+  return refineFrameworkPositions(scopedState,frameworkId,positions);
 }
 
 function aggregateTrace(state,{ignoreFilters=false}={}){

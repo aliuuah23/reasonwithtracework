@@ -1,3 +1,35 @@
+# TRACEWORK — E6 (27 December 2026)
+
+**E6: Building Reasoning Map.** Built directly on the user-accepted E5 baseline. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
+
+- **Separate reasoning maps per building:** In **Building Design**, each selected building now has its own isolated reasoning map scoped via `meta.buildingId` across **Focus map**, **Aggregate map**, **Original / Arrange**, and **Trace check**. Selecting **Select building** (no building active) shows only legacy/unassigned Building Design nodes without migrating or overwriting saved D3.1 or E1–E5 records.
+- **Independent hotspot `Input` nodes per building:** Clicking the same Building Design hotspot in `Building A` and `Building B` creates separate `Input` nodes (with building-scoped `branchId` and `meta.buildingId`) so each building develops its own design intentions, interpretations, spatial operations, alternatives, and evaluations without colliding or sharing edits.
+- **Clean switching between buildings and workspaces:** Switching the **Building** dropdown, adding/removing a building, or switching **Workspace** remembers the last selected hotspot per building/workspace (`building:<id>`, `building`, `site`), clears transient selection/arrange state, and returns cleanly from **Aggregate map** to **Focus map** if the destination building/workspace has zero reasoning nodes yet.
+- **Scoped Aggregate layouts:** `aggregateOriginalPositions` and `frameworkAggregateLayout` (including `reasoningComponentOrder` and `refineFrameworkPositions` across Freeform, network, cycle, and ordered layouts) now operate strictly on the active workspace/building's nodes and edges.
+- **Exact files changed (4):** `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, ontology, frameworks, Quick/Long/PDF workflows, E4.8/E4.9 shared brief views, E5 building controls, and exports remain untouched.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_E6_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as `E6 — Building Reasoning Map`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+*Note: **Aggregate map** stays disabled in any workspace/building until at least one reasoning node exists in it. The steps below explicitly tell you when to click a hotspot and add nodes so both **Focus map** and **Aggregate map** are tested.*
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages.
+2. Open **My Trace** (or **Homepage → Show test projects ▾**) and open **TRACEWORK — Shared Quick Brief Test** (or **TRACEWORK — Site + Building Long Brief Test**).
+3. Switch **Workspace** to **Building Design**. Add two buildings with **＋ Building**: `Building A` and `Building B` (if not already present). Confirm **Aggregate map** is disabled on an empty building.
+4. Select `Building A` in the **Building** dropdown. **Click a Building hotspot** in the brief to create its `Input` node, then add **1–2 reasoning nodes** (for example an Interpretation or Spatial Consequence via the command bar or right panel).
+5. Confirm **Aggregate map** is now **enabled** in `Building A`. Click **Aggregate map**: verify the title reads `Building A — Aggregate map` and only `Building A`'s nodes appear. Switch back to **Focus map** and confirm **Original / Arrange** still work.
+6. Switch the **Building** dropdown to `Building B`. Confirm the map switches cleanly (empty if `Building B` has no nodes yet), **Aggregate map** disables again (or resets to **Focus map** if you switched while on Aggregate), and none of `Building A`'s nodes leak into `Building B`.
+7. In `Building B`, **click the same Building hotspot** you used in `Building A`, and add **1 different reasoning node** clearly labelled for `Building B` (e.g. `Building B courtyard move`). Confirm **Aggregate map** enables and reads `Building B — Aggregate map`, showing **only** `Building B`'s nodes.
+8. Switch back to `Building A` and check both **Focus map** and **Aggregate map**: verify `Building A`'s original nodes remain intact with no `Building B` nodes mixed in.
+9. Switch the **Building** dropdown to **Select building** (unassigned): verify neither `Building A`'s nor `Building B`'s nodes appear there (only pre-existing legacy/unassigned Building Design nodes, if any).
+10. Switch **Workspace** to **Site Analysis**. **Click 1 Site hotspot** (creating its `Input` node) and add **1 Site note/interpretation** if none exist yet. Confirm **Aggregate map** enables and reads `Site reasoning — Aggregate map` with only Site nodes.
+11. Reload the page and reopen the project from **My Trace**: verify `Building A`, `Building B`, and **Site Analysis** all keep their separate nodes intact when you switch between them.
+
+---
+
 # TRACEWORK — E5 (27 December 2026)
 
 **E5: Building Selection.** Built directly on the user-accepted E4.9 baseline. **E6 (separate per-building reasoning maps) has not started.**

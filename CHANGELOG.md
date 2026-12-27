@@ -1,3 +1,12 @@
+## E6 — Building Reasoning Map (27 December 2026)
+
+- Scoped **Building Design** reasoning maps per active building via `meta.buildingId` using `activeBuildingIdForWorkspace`, `workspaceSelectionKey`, and updated `isNodeInSelectedWorkspace` in `js/app.js`; legacy/unassigned Building Design nodes (without `meta.buildingId`) stay visible under **Select building** without migration or overwriting.
+- Tagged only newly created Building Design nodes with the active `buildingId` inside `updateState` and `createNode` (never tagging Site nodes or mutating existing records).
+- Updated `selectHotspot`, `hotspotHandlers` (`resolveInput`), and `usePathway` to match `input` nodes within the active workspace/building and create building-scoped `branchId` values (`trace-<buildingId>-<hotspotId>`) so clicking the same hotspot in different buildings yields independent `Input` nodes.
+- Added `applyBuildingSwitch` and updated the **Workspace** and **Building** switch handlers (plus add/remove building flows) to remember selected hotspots per key (`site`, `building`, `building:<id>`), clear transient selection/arrange/trace-check state, and fall back to **Focus map** when switching to an empty building or workspace.
+- Scoped `aggregateOriginalPositions` and `frameworkAggregateLayout` (including `reasoningComponentOrder` and all four `refineFrameworkPositions` calls) strictly to the active workspace/building's nodes and edges.
+- Bumped `js/app.js` cache-buster in `index.html` to `e6-building-maps`. Exact 4 files changed: `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js` and all D3.1/E1–E5 data formats remain untouched. E7 (Workspace Saving) and F1–F6 have not started.
+
 ## E5 — Building Selection (27 December 2026)
 
 - Added `#buildingSelectorGroup` (**Building** dropdown, **＋ Building**, **✎** edit button) inside `.tw-project-workspace-row` in `index.html`, visible only when **Workspace** is **Building Design**, styled in `css/components.css` to match the slim E4.8 ribbon (`24px` height) and violet-purple (`#765ce8`) Building accent with clean narrow-screen wrapping.
