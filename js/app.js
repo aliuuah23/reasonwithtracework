@@ -239,7 +239,7 @@ function cacheEls(){
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
-    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
+    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
@@ -313,6 +313,14 @@ function bindGlobalEvents(){
     renderProjectWorkspaceSelection();
     toast(locked?'Workspace locked.':'Workspace unlocked.');
   });
+  // E5: Building selection within a project. Separate per-building reasoning maps stay E6.
+  els.projectBuildingSelect?.addEventListener('change',event=>{
+    if(effectiveProjectWorkspace(getState())!=='building')return;
+    patchState({activeBuildingId:event.target.value||null});
+    renderWorkspace();
+  });
+  els.addBuildingButton?.addEventListener('click',openAddBuildingModal);
+  els.renameBuildingButton?.addEventListener('click',openEditBuildingModal);
   // E2: Site details are only written when typed. Never migrate or rewrite older projects.
   els.siteProjectName?.addEventListener('input',event=>{
     if(effectiveProjectWorkspace(getState())!=='site')return;
@@ -940,6 +948,95 @@ function renderProjectWorkspaceSelection(){
   // A blank selection dims and deactivates only project editing, not the
   // selector, navigation or saved traces. Nothing is deleted or overwritten.
   els.workspace?.classList.toggle('tw-workspace-unselected',!selected);
+  renderProjectBuildingSelection(state);
+}
+
+// E5: Building Selection — create, name, rename/remove and select individual
+// buildings within the project. Never mutates existing hotspots, nodes or legacy records.
+function projectBuildings(state){
+  return Array.isArray(state?.buildings)?state.buildings:[];
+}
+function activeBuilding(state){
+  return projectBuildings(state).find(b=>b.id===state?.activeBuildingId)||null;
+}
+function renderProjectBuildingSelection(state){
+  const inBuilding=effectiveProjectWorkspace(state)==='building';
+  els.buildingSelectorGroup?.classList.toggle('hidden',!inBuilding);
+  if(!inBuilding||!els.projectBuildingSelect)return;
+  const buildings=projectBuildings(state);
+  const current=activeBuilding(state);
+  const placeholder=`<option value="">${buildings.length?'Select building':'No buildings yet'}</option>`;
+  els.projectBuildingSelect.innerHTML=placeholder+buildings.map(b=>
+    `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
+  els.projectBuildingSelect.value=current?current.id:'';
+  if(els.renameBuildingButton)els.renameBuildingButton.disabled=!current;
+}
+function openAddBuildingModal(){
+  if(effectiveProjectWorkspace(getState())!=='building')return;
+  openModal(`<h2 id="modalTitle">Add building</h2><p>Create and name an individual building within this site project.</p>
+    <label for="newBuildingNameInput" style="display:block;font-size:12px;font-weight:600;margin:10px 0 4px">Building name</label>
+    <input id="newBuildingNameInput" type="text" maxlength="80" placeholder="e.g. Building A, Acute Care Tower" autocomplete="off" style="width:100%">
+    <p id="buildingModalError" class="tw-site-source-empty hidden" style="color:#b42318;margin:6px 0 0"></p>
+    <div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button type="button" class="primary-button compact" id="confirmAddBuildingButton">Add building</button></div>`,{
+    onOpen:m=>{
+      const input=m.querySelector('#newBuildingNameInput');
+      const err=m.querySelector('#buildingModalError');
+      const submit=()=>{
+        const name=input.value.trim();
+        if(!name){err.textContent='Enter a building name.';err.classList.remove('hidden');input.focus();return;}
+        const existing=projectBuildings(getState());
+        if(existing.some(b=>b.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+          err.textContent='A building with that name already exists in this project.';err.classList.remove('hidden');input.focus();return;
+        }
+        const created={id:`bldg-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,name,createdAt:new Date().toISOString()};
+        patchState({buildings:[...existing,created],activeBuildingId:created.id});
+        closeModal();
+        renderWorkspace();
+        toast(`Building “${name}” added and selected.`);
+      };
+      m.querySelector('#confirmAddBuildingButton').onclick=submit;
+      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
+      input.focus();
+    }
+  });
+}
+function openEditBuildingModal(){
+  const current=activeBuilding(getState());
+  if(!current)return;
+  openModal(`<h2 id="modalTitle">Edit building</h2><p>Rename or remove <strong>${escapeHtml(current.name)}</strong>. Existing hotspots and reasoning nodes are kept intact.</p>
+    <label for="editBuildingNameInput" style="display:block;font-size:12px;font-weight:600;margin:10px 0 4px">Building name</label>
+    <input id="editBuildingNameInput" type="text" maxlength="80" value="${escapeHtml(current.name)}" autocomplete="off" style="width:100%">
+    <p id="buildingModalError" class="tw-site-source-empty hidden" style="color:#b42318;margin:6px 0 0"></p>
+    <div class="modal-actions"><button type="button" class="secondary-button" id="removeBuildingButton" style="margin-right:auto">Remove building</button><button type="button" class="secondary-button" data-close-modal>Cancel</button><button type="button" class="primary-button compact" id="saveBuildingNameButton">Save name</button></div>`,{
+    onOpen:m=>{
+      const input=m.querySelector('#editBuildingNameInput');
+      const err=m.querySelector('#buildingModalError');
+      const save=()=>{
+        const name=input.value.trim();
+        if(!name){err.textContent='Enter a building name.';err.classList.remove('hidden');input.focus();return;}
+        const existing=projectBuildings(getState());
+        if(existing.some(b=>b.id!==current.id && b.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+          err.textContent='Another building with that name already exists in this project.';err.classList.remove('hidden');input.focus();return;
+        }
+        patchState({buildings:existing.map(b=>b.id===current.id?{...b,name}:b)});
+        closeModal();
+        renderWorkspace();
+        toast(`Building renamed to “${name}”.`);
+      };
+      m.querySelector('#saveBuildingNameButton').onclick=save;
+      m.querySelector('#removeBuildingButton').onclick=()=>{
+        if(!window.confirm(`Remove “${current.name}” from this project's building list? Existing hotspots and reasoning nodes will be preserved.`))return;
+        const remaining=projectBuildings(getState()).filter(b=>b.id!==current.id);
+        patchState({buildings:remaining,activeBuildingId:null});
+        closeModal();
+        renderWorkspace();
+        toast('Building removed.');
+      };
+      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save();}});
+      input.focus();
+      input.select();
+    }
+  });
 }
 
 function renderWorkspace(){
@@ -964,10 +1061,10 @@ function renderWorkspace(){
   if(workspaceMapMode==='aggregate'){
     const mapCount=new Set(visibleTrace.nodes.map(n=>n.meta?.hotspotId).filter(Boolean)).size;
     $('#branchCount').textContent=`${visibleTrace.nodes.length} nodes · ${mapCount} ${mapCount===1?'map':'maps'}`;
-    $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'?'Site reasoning — Aggregate map':'Project reasoning — Aggregate map';
+    $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'?'Site reasoning — Aggregate map':(activeBuilding(state)?`${activeBuilding(state).name} — Aggregate map`:'Project reasoning — Aggregate map');
   }else{
     $('#branchCount').textContent=`${scopedBranches.length || 1} ${(scopedBranches.length || 1)===1?'path':'paths'}`;
-    $('#canvasTitle').textContent=state.selectedHotspotId ? `Tracing “${state.hotspots.find(h=>h.id===state.selectedHotspotId)?.text || 'language'}”` : (effectiveProjectWorkspace(state)==='site'?'Site reasoning map':'Your trace');
+    $('#canvasTitle').textContent=state.selectedHotspotId ? `Tracing “${state.hotspots.find(h=>h.id===state.selectedHotspotId)?.text || 'language'}”` : (effectiveProjectWorkspace(state)==='site'?'Site reasoning map':(activeBuilding(state)?`${activeBuilding(state).name} — Building trace`:'Your trace'));
   }
 
   updateTraceCheck();

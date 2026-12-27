@@ -1,3 +1,11 @@
+## E5 — Building Selection (27 December 2026)
+
+- Added `#buildingSelectorGroup` (**Building** dropdown, **＋ Building**, **✎** edit button) inside `.tw-project-workspace-row` in `index.html`, visible only when **Workspace** is **Building Design**, styled in `css/components.css` to match the slim E4.8 ribbon (`24px` height) and violet-purple (`#765ce8`) Building accent with clean narrow-screen wrapping.
+- Added `projectBuildings`, `activeBuilding`, `renderProjectBuildingSelection`, `openAddBuildingModal`, and `openEditBuildingModal` in `js/app.js` to create, name, rename, remove, and select individual buildings per project (`buildings` array and `activeBuildingId`), with non-empty and case-insensitive uniqueness validation.
+- Updated `renderWorkspace()` canvas titles to show `<Building name> — Building trace` (Focus map, no selected hotspot) and `<Building name> — Aggregate map` (Aggregate map) when a building is active; kept `Tracing “…”` unchanged when tracing a hotspot.
+- Left all D3.1 controls, ontology, frameworks, Quick/Long/PDF workflows, E4.8/E4.9 shared brief views, legacy project records, and `js/core/storage.js` untouched; removing a building preserves existing hotspots and reasoning nodes.
+- Bumped cache-busters in `index.html` to `e5-building-selection`. Exact 5 files changed: `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. E6 (separate per-building reasoning maps) has not started.
+
 ## E4.9 — Shared Long Brief filing system across workspaces (27 December 2026)
 
 - Added `js/input/long-shared-view.js` to provide presentation-only shared Long Brief scoping, conservative Site/Building hotspot classification, and per-section `chunkMeta` (teal/purple scope, counts, and muted state) without migrating or overwriting saved D3.1 records.

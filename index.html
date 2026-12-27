@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e4-9-long-brief-filing">
+  <link rel="stylesheet" href="css/components.css?v=e5-building-selection">
   <link rel="stylesheet" href="css/graph.css?v=d2.14-selection-and-reference-edit">
   <link rel="stylesheet" href="css/responsive.css?v=e1-3-half-width">
 </head>
@@ -172,6 +172,14 @@
                     <option value="building">Building Design</option>
                   </select>
                   <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
+                  <div class="tw-building-selector-group hidden" id="buildingSelectorGroup" aria-label="Building selection">
+                    <label for="projectBuildingSelect">Building</label>
+                    <select id="projectBuildingSelect" aria-label="Select building">
+                      <option value="">No buildings yet</option>
+                    </select>
+                    <button class="secondary-button compact tw-building-add-btn" id="addBuildingButton" type="button" title="Add a building to this site project" aria-label="Add building">＋ Building</button>
+                    <button class="icon-button small tw-building-edit-btn" id="renameBuildingButton" type="button" title="Rename or remove selected building" aria-label="Rename selected building" disabled>✎</button>
+                  </div>
                   <span class="tw-project-workspace-note" id="projectWorkspaceNote">Choose a workspace to continue.</span>
                 </div>
               </div>
@@ -448,6 +456,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e4-9-long-brief-filing"></script>
+  <script type="module" src="js/app.js?v=e5-building-selection"></script>
 </body>
 </html>

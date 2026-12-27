@@ -1660,3 +1660,13 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-chunk-dot{width:6px;height:6px;border-radius:999px;display:inline-block;flex:0 0 6px}
 .tw-chunk-dot.site{background:#48c6b6}
 .tw-chunk-dot.building{background:#765ce8}
+
+/* E5: Building Selection controls inside the slim E4.8 Workspace ribbon. */
+#workspaceView .tw-building-selector-group{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding-left:8px;border-left:1px solid var(--border);min-width:0;flex-wrap:wrap}
+#workspaceView .tw-building-selector-group.hidden{display:none}
+#workspaceView #projectBuildingSelect{height:24px;min-height:24px;padding:1px 7px;font-size:11px;line-height:1.2;border-radius:7px;max-width:176px;border-color:rgba(118,92,232,.35)}
+#workspaceView #projectBuildingSelect:focus{border-color:#765ce8;outline:none;box-shadow:0 0 0 2px rgba(118,92,232,.14)}
+#workspaceView .tw-building-add-btn{height:24px;min-height:24px;padding:0 8px;font-size:11px;line-height:1;border-radius:7px;white-space:nowrap;border-color:rgba(118,92,232,.35);color:#523bc4}
+#workspaceView .tw-building-add-btn:hover{background:rgba(118,92,232,.08);border-color:#765ce8}
+#workspaceView .tw-building-edit-btn{width:24px;min-width:24px;height:24px;min-height:24px;padding:0;font-size:11px;border-radius:7px}
+@media(max-width:700px){#workspaceView .tw-building-selector-group{margin-left:0;padding-left:0;border-left:0}}

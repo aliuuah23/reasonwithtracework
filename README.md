@@ -1,3 +1,33 @@
+# TRACEWORK — E5 (27 December 2026)
+
+**E5: Building Selection.** Built directly on the user-accepted E4.9 baseline. **E6 (separate per-building reasoning maps) has not started.**
+
+- **Building selector in Building Design:** Added a compact **Building** dropdown, **＋ Building** button, and **✎** edit button inside the slim E4.8 Workspace ribbon (`#buildingSelectorGroup`), visible only when **Workspace** is set to **Building Design**.
+- **Create, name, rename, remove, and select buildings:** Clicking **＋ Building** opens the **Add building** modal with non-empty and case-insensitive uniqueness validation; clicking **✎** opens **Edit building** to rename or remove the selected building (removal preserves all existing hotspots and reasoning nodes).
+- **Non-destructive project storage:** Buildings are saved per project as `buildings` (`{ id, name, createdAt }`) and `activeBuildingId` only when added or selected. Legacy D3.1 projects and E1–E4.9 records are not migrated or overwritten.
+- **Active building reflected in canvas title:** When no hotspot is selected in Focus map, the title shows `<Building name> — Building trace` (or **Your trace** if no building is selected); in Aggregate map, it shows `<Building name> — Aggregate map` (or **Project reasoning — Aggregate map**). Tracing a selected hotspot keeps `Tracing “…”`.
+- **Exact files changed (5):** `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. All D3.1 controls, ontology, frameworks, Quick/Long/PDF workflows, E4.8/E4.9 shared brief views, maps, and exports remain intact.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_E5_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as `E5 — Building Selection`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages.
+2. Open **My Trace** (or **Homepage → Show test projects ▾**) and open **TRACEWORK — Shared Quick Brief Test** (or **TRACEWORK — Site + Building Long Brief Test**).
+3. In **Site Analysis**, verify the **Building** selector group is **hidden**.
+4. Switch **Workspace** to **Building Design**: confirm **Building** dropdown (`No buildings yet`), **＋ Building**, and disabled **✎** button appear cleanly on the Workspace ribbon without crowding **Guidance**.
+5. Click **＋ Building**, test blank submit and enter `Building A`, then click **Add building**: confirm `Building A` is selected, **✎** enables, and the canvas title reads `Building A — Building trace` (or `Building A — Aggregate map` in **Aggregate map**).
+6. Click **＋ Building** again and add `Building B`; try adding `building a` to verify duplicate-name validation rejects it.
+7. Switch between `Building A`, `Building B`, and `Select building` in the **Building** dropdown: confirm the canvas title updates and no hotspots/nodes are lost.
+8. Select `Building B`, click **✎**, rename it to `Building B — Workshop`, and click **Save name**: confirm the dropdown and canvas title update.
+9. Reload the page and reopen the project from **My Trace**: confirm both buildings and the active selection persist in **Building Design** (and remain hidden in **Site Analysis** and **Select workspace**).
+10. Click **✎** on `Building B — Workshop`, click **Remove building**, and confirm: verify it disappears from the dropdown, **✎** disables, and all existing brief text/hotspots/nodes stay intact.
+11. Narrow the browser window to half-screen width and confirm the **Building** controls wrap cleanly inside the ribbon without clipping behind **Guidance**.
+
+---
+
 # TRACEWORK — E4.9 (27 December 2026)
 
 **E4.9: Shared Long Brief filing system across Site Analysis, Building Design, and Select workspace.** Built directly on the user-verified E4.8 baseline. **E5 has not started.**
