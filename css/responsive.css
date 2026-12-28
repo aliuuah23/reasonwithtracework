@@ -967,6 +967,14 @@
     gap:4px 6px!important;
   }
 }
+@media (max-width: 900px){
+  #workspaceView .canvas-title-cluster{
+    flex-wrap:wrap!important;
+  }
+  #workspaceView .canvas-left-tools{
+    flex-wrap:wrap!important;
+  }
+}
 @media (max-width: 760px){
   #workspaceView .canvas-heading-group{
     flex-wrap:wrap!important;

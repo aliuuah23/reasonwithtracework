@@ -1703,12 +1703,22 @@ html.tutorial-tour-active{overflow:hidden}
   overflow:hidden;
   text-overflow:ellipsis;
   min-width:0;
+  flex:0 1 auto;
+  max-width:28ch;
 }
 #workspaceView .canvas-title-cluster .branch-count{
   flex:0 0 auto;
   height:20px;
   padding:0 7px;
   font-size:9.5px;
+}
+#workspaceView .canvas-left-tools{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  margin-left:2px;
 }
 #workspaceView .canvas-primary-actions{
   display:inline-flex;

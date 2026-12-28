@@ -428,7 +428,7 @@
   background-image:repeating-linear-gradient(to right,#858cab 0 4px,transparent 4px 9px);
 }
 
-/* E6.2: Legible tonal scope shading (Site darkest -> Building 1 mid -> Building 2 light -> Building 3+ lighter)
+/* E6.3: Dynamic multi-building tonal scope shading (Site darkest -> Building 1..N distributed evenly from mid to light)
    across TRACEWORK Grammar, Freeform, and all literature frameworks. */
 .graph-node:not(.graph-artifact) { --node-color: var(--base-node-color, var(--input)); }
 .graph-node[data-scope-tone="site"]:not(.graph-artifact) {
@@ -437,27 +437,13 @@
   border-color: color-mix(in srgb, var(--base-node-color) 52%, #94a3b8);
 }
 .graph-node[data-scope-tone="site"]:not(.graph-artifact) .node-accent { width: 5px; }
-.graph-node[data-scope-tone="building-0"]:not(.graph-artifact) {
-  --node-color: var(--base-node-color);
-  background: color-mix(in srgb, var(--base-node-color) 7%, #ffffff);
-  border-color: color-mix(in srgb, var(--base-node-color) 42%, var(--border));
+.graph-node[data-scope-tone="building"]:not(.graph-artifact) {
+  --node-color: color-mix(in srgb, var(--base-node-color) var(--scope-mix, 100%), #ffffff);
+  background: color-mix(in srgb, var(--base-node-color) var(--scope-bg-pct, 7%), #ffffff);
+  border-color: color-mix(in srgb, var(--base-node-color) var(--scope-border-pct, 42%), var(--border));
 }
-.graph-node[data-scope-tone="building-0"]:not(.graph-artifact) .node-accent { width: 4px; }
-.graph-node[data-scope-tone="building-1"]:not(.graph-artifact) {
-  --node-color: color-mix(in srgb, var(--base-node-color) 58%, #ffffff);
-  background: color-mix(in srgb, var(--base-node-color) 2.5%, #ffffff);
-  border-color: color-mix(in srgb, var(--base-node-color) 26%, #e2e8f0);
-}
-.graph-node[data-scope-tone="building-1"]:not(.graph-artifact) .node-accent { width: 3px; }
-.graph-node[data-scope-tone="building-2"]:not(.graph-artifact) {
-  --node-color: color-mix(in srgb, var(--base-node-color) 40%, #ffffff);
-  background: #ffffff;
-  border-color: color-mix(in srgb, var(--base-node-color) 18%, #e2e8f0);
-}
-.graph-node[data-scope-tone="building-3"]:not(.graph-artifact) {
-  --node-color: color-mix(in srgb, var(--base-node-color) 28%, #f8fafc);
-  background: #ffffff;
-  border-color: color-mix(in srgb, var(--base-node-color) 14%, #e2e8f0);
+.graph-node[data-scope-tone="building"]:not(.graph-artifact) .node-accent {
+  width: var(--scope-accent-w, 3px);
 }
 .graph-node[data-scope-tone="unassigned"]:not(.graph-artifact) {
   --node-color: var(--base-node-color);
@@ -472,21 +458,10 @@
   background: #e8ecf2;
   border-color: #b4becc;
 }
-.graph-surface.hide-node-types .graph-node[data-scope-tone="building-0"]:not([data-type="note"]):not(.graph-artifact) {
-  --node-color: #8a919e;
-  background: #f8f9fb;
-  border-color: #cdd2dc;
-}
-.graph-surface.hide-node-types .graph-node[data-scope-tone="building-1"]:not([data-type="note"]):not(.graph-artifact) {
-  --node-color: #b4bac4;
-  background: #fcfcfd;
-  border-color: #dfe3ea;
-}
-.graph-surface.hide-node-types .graph-node[data-scope-tone="building-2"]:not([data-type="note"]):not(.graph-artifact),
-.graph-surface.hide-node-types .graph-node[data-scope-tone="building-3"]:not([data-type="note"]):not(.graph-artifact) {
-  --node-color: #cfd4dc;
-  background: #ffffff;
-  border-color: #e6e9ef;
+.graph-surface.hide-node-types .graph-node[data-scope-tone="building"]:not([data-type="note"]):not(.graph-artifact) {
+  --node-color: var(--scope-grey, #8a919e);
+  background: color-mix(in srgb, var(--scope-grey, #8a919e) 8%, #ffffff);
+  border-color: color-mix(in srgb, var(--scope-grey, #8a919e) 38%, #e2e8f0);
 }
 .node-head-row {
   display: flex;

@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=e6-2-ribbon-tone-prefill';
+import { renderGraph } from './graph/graph-renderer.js?v=e6-3-field-switch-ribbon-tones';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -65,6 +65,7 @@ let selectedNodeIds = new Set();
 let traceIssueNodeIds = new Set();
 let focusPathRootId = null;
 let workspaceMapMode = 'focus';
+let lastActiveBuildingId = null;
 function isMultiHotspotMode(mode=workspaceMapMode){return mode==='workspace'||mode==='aggregate';}
 let aggregateScopeFilter = 'all';
 let aggregateHotspotFilter = 'all';
@@ -293,15 +294,28 @@ function bindGlobalEvents(){
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
     const previous=getState();
+    if(isMultiHotspotMode())rememberActiveMapView();
     const fromKey=workspaceSelectionKey(previous);
     const remembered={...(previous.workspaceSelectedHotspots||{})};
     if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
-    const activeBldg=activeBuilding(previous);
-    const nextKey=selection==='site'?'site':selection==='building'?(activeBldg?`building:${activeBldg.id}`:'building'):'';
-    const candidate=(nextKey?remembered[nextKey]:null)||null;
-    const visibleCandidate=candidate && (previous.hotspots||[]).some(h=>h.id===candidate && (selection==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site'));
-    patchState({projectWorkspace:selection,projectWorkspaceChoiceMade:true,
-      workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
+    let nextBuildingId=previous.activeBuildingId||null;
+    const buildings=projectBuildings(previous);
+    if(selection==='building' && !nextBuildingId && buildings.length>0 && !hasUnassignedBuildingNodes(previous)){
+      nextBuildingId=resolveDefaultBuildingId(previous);
+    }
+    if(selection==='building' && nextBuildingId)lastActiveBuildingId=nextBuildingId;
+    if(selection==='site' || selection==='building')workspaceMapMode='focus';
+    const targetPick=selection?firstHotspotForScope(previous,selection,selection==='building'?nextBuildingId:null):{hotspotId:null,chunkId:null};
+    const nextPatch={
+      projectWorkspace:selection,
+      projectWorkspaceChoiceMade:true,
+      workspaceSelectedHotspots:remembered,
+      selectedHotspotId:targetPick.hotspotId||null,
+      activeNodeId:null
+    };
+    if(selection==='building')nextPatch.activeBuildingId=nextBuildingId;
+    if(previous.briefMode==='document' && targetPick.chunkId)nextPatch.activeBriefChunkId=targetPick.chunkId;
+    patchState(nextPatch);
     selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;traceIssueNodeIds.clear();
     aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
     toggleBriefEditor(false,workspaceBriefState(getState()));
@@ -323,10 +337,11 @@ function bindGlobalEvents(){
     renderProjectWorkspaceSelection();
     toast(locked?'Workspace locked.':'Workspace unlocked.');
   });
-  // E6: Per-building reasoning map switching within Building Design.
+  // E6.3: Switching to a building jumps immediately to Focus map at that building's first hotspot.
   els.projectBuildingSelect?.addEventListener('change',event=>{
     if(effectiveProjectWorkspace(getState())!=='building')return;
-    applyBuildingSwitch(event.target.value||null);
+    const nextId=event.target.value||null;
+    applyBuildingSwitch(nextId,{},{switchToFocus:Boolean(nextId)});
     renderWorkspace();
   });
   els.addBuildingButton?.addEventListener('click',openAddBuildingModal);
@@ -585,7 +600,7 @@ async function startFromBrief(raw,{mode=landingBriefMode,fileName=pendingBriefFi
 }
 
 function enterApp(autoSelect=true){
-  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; mapWorkspaceViews={focus:null,workspace:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
+  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; lastActiveBuildingId=getState().activeBuildingId||null; mapWorkspaceViews={focus:null,workspace:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
   const entering=getState();
   if(entering.brief && entering.hotspots?.length){
     // E4.4: D3.1 and Site Analysis use DIFFERENT source texts. Never repair
@@ -749,13 +764,45 @@ function nodesForCurrentOverviewMode(state,mode=workspaceMapMode){
   if(mode==='workspace')return (state.nodes||[]).filter(n=>isNodeInActiveWorkspaceField(state,n));
   return (state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n));
 }
+function buildingToneSpec(idx,total){
+  const count=Math.max(1,Number(total)||1);
+  const t=count<=1?0:idx/(count-1);
+  const minMix=count===2?58:36;
+  const mixPct=Math.round(100-t*(100-minMix));
+  const bgPct=+(8.5-t*6.5).toFixed(1);
+  const borderPct=Math.round(46-t*28);
+  const greyVal=Math.round(120+t*84);
+  const greyHex=`#${greyVal.toString(16).padStart(2,'0')}${Math.min(255,greyVal+8).toString(16).padStart(2,'0')}${Math.min(255,greyVal+22).toString(16).padStart(2,'0')}`;
+  const accentWidth=idx===0?4:3;
+  const label=count===1?'mid':count===2?(idx===0?'mid':'light'):(idx===0?'tone 1 · mid':idx===count-1?`tone ${idx+1} · light`:`tone ${idx+1}`);
+  return {mixPct,bgPct,borderPct,greyHex,accentWidth,label};
+}
+function hasUnassignedBuildingNodes(state){
+  return (state.nodes||[]).some(n=>!isSiteNode(state,n)&&!n.meta?.buildingId);
+}
+function resolveDefaultBuildingId(state){
+  const buildings=projectBuildings(state);
+  if(!buildings.length)return null;
+  if(lastActiveBuildingId&&buildings.some(b=>b.id===lastActiveBuildingId))return lastActiveBuildingId;
+  const withNodes=buildings.find(b=>(state.nodes||[]).some(n=>!isSiteNode(state,n)&&n.meta?.buildingId===b.id));
+  return withNodes?.id||buildings[0].id;
+}
+function firstHotspotForScope(state,workspace,buildingId=null){
+  const scopedHotspots=(state.hotspots||[]).filter(h=>h&&!h.archived&&hotspotWorkspaceScope(state,h)===workspace);
+  const matchesNode=n=>workspace==='site'
+    ?isSiteNode(state,n)
+    :(!isSiteNode(state,n)&&(buildingId?n.meta?.buildingId===buildingId:!n.meta?.buildingId));
+  const withNodes=scopedHotspots.find(h=>(state.nodes||[]).some(n=>matchesNode(n)&&n.meta?.hotspotId===h.id));
+  const chosen=withNodes||scopedHotspots[0]||null;
+  return {hotspotId:chosen?.id||null,chunkId:chosen?.chunkId||null};
+}
 function nodeRenderScope(state,node){
   if(isSiteNode(state,node))return {isSite:true,tone:'site',label:'Site',buildingId:''};
   const buildingId=node?.meta?.buildingId||'';
   const buildings=projectBuildings(state);
   const idx=buildingId?buildings.findIndex(b=>b.id===buildingId):-1;
   if(idx>=0){
-    return {isSite:false,tone:`building-${Math.min(idx,3)}`,label:buildings[idx].name,buildingId};
+    return {isSite:false,tone:'building',...buildingToneSpec(idx,buildings.length),label:buildings[idx].name,buildingId};
   }
   return {isSite:false,tone:'unassigned',label:'Unassigned',buildingId:''};
 }
@@ -789,7 +836,8 @@ function assignNodeBuilding(nodeId,nextBuildingId){
 }
 function selectedWorkspaceHotspots(state){
   const choice=effectiveProjectWorkspace(state);
-  return (state.hotspots||[]).filter(h=>choice==='site'?h.projectWorkspace==='site':h.projectWorkspace!=='site');
+  if(!choice)return [];
+  return (state.hotspots||[]).filter(h=>h&&!h.archived&&hotspotWorkspaceScope(state,h)===choice);
 }
 // Existing reasoning actions (including grounding/consequence modules) can add
 // nodes with no hotspot metadata. Tag only NEW nodes created while Site or an
@@ -1042,16 +1090,27 @@ function projectBuildings(state){
 function activeBuilding(state){
   return projectBuildings(state).find(b=>b.id===state?.activeBuildingId)||null;
 }
-function applyBuildingSwitch(nextBuildingId,extraPatch={}){
+function applyBuildingSwitch(nextBuildingId,extraPatch={},{switchToFocus=false}={}){
   const previous=getState();
+  if(nextBuildingId)lastActiveBuildingId=nextBuildingId;
+  if(switchToFocus && nextBuildingId){
+    if(isMultiHotspotMode())rememberActiveMapView();
+    workspaceMapMode='focus';
+  }
   const fromKey=workspaceSelectionKey(previous);
   const remembered={...(previous.workspaceSelectedHotspots||{})};
   if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
-  const nextKey=nextBuildingId?`building:${nextBuildingId}`:'building';
-  const candidate=remembered[nextKey]||null;
-  const visibleCandidate=candidate && (previous.hotspots||[]).some(h=>h.id===candidate && h.projectWorkspace!=='site');
-  patchState({...extraPatch,activeBuildingId:nextBuildingId||null,
-    workspaceSelectedHotspots:remembered,selectedHotspotId:visibleCandidate?candidate:null,activeNodeId:null});
+  const previewState={...previous,...extraPatch,activeBuildingId:nextBuildingId||null};
+  const targetPick=firstHotspotForScope(previewState,'building',nextBuildingId||null);
+  const nextPatch={
+    ...extraPatch,
+    activeBuildingId:nextBuildingId||null,
+    workspaceSelectedHotspots:remembered,
+    selectedHotspotId:targetPick.hotspotId||null,
+    activeNodeId:null
+  };
+  if(previewState.briefMode==='document' && targetPick.chunkId)nextPatch.activeBriefChunkId=targetPick.chunkId;
+  patchState(nextPatch);
   selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;traceIssueNodeIds.clear();
   aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
   resetAggregateFilters({render:false});
@@ -1091,7 +1150,7 @@ function openAddBuildingModal(){
           err.textContent='A building with that name already exists in this project.';err.classList.remove('hidden');input.focus();return;
         }
         const created={id:`bldg-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,name,createdAt:new Date().toISOString()};
-        applyBuildingSwitch(created.id,{buildings:[...existing,created]});
+        applyBuildingSwitch(created.id,{buildings:[...existing,created]},{switchToFocus:true});
         closeModal();
         renderWorkspace();
         toast(`Building “${name}” added and selected.`);
@@ -1430,9 +1489,25 @@ async function editBriefChunk({id,title,text}={}){
 async function selectHotspot(id){
   workspaceMapMode='focus';
   focusPathRootId=null;
-  const state=getState(), hotspot=state.hotspots.find(h=>h.id===id); if(!hotspot)return;
+  let state=getState(), hotspot=state.hotspots.find(h=>h.id===id); if(!hotspot)return;
   const scope=hotspotWorkspaceScope(state,hotspot);
   if((scope==='site')!==(effectiveProjectWorkspace(state)==='site'))return;
+  // E6.3: Clicking a hotspot from Building Design Field map (where dropdown was reset to
+  // "Select building") resolves the right building instead of creating a stray unassigned duplicate.
+  if(scope==='building' && !activeBuildingIdForWorkspace(state) && projectBuildings(state).length>0){
+    const buildings=projectBuildings(state);
+    const matchesHotspot=(bid)=>(state.nodes||[]).some(n=>!isSiteNode(state,n)&&n.meta?.buildingId===bid&&n.meta?.hotspotId===id);
+    const picked=
+      (lastActiveBuildingId&&buildings.some(b=>b.id===lastActiveBuildingId)&&matchesHotspot(lastActiveBuildingId)?lastActiveBuildingId:null)
+      ||buildings.find(b=>matchesHotspot(b.id))?.id
+      ||(lastActiveBuildingId&&buildings.some(b=>b.id===lastActiveBuildingId)?lastActiveBuildingId:null)
+      ||(!hasUnassignedBuildingNodes(state)?buildings[0].id:null);
+    if(picked){
+      lastActiveBuildingId=picked;
+      patchState({activeBuildingId:picked},{silent:true});
+      state=getState();
+    }
+  }
   const buildingId=scope==='site'?null:activeBuildingIdForWorkspace(state);
   let input=state.nodes.find(n=>n.type==='input'&&n.meta?.hotspotId===id&&isNodeInSelectedWorkspace(state,n));
   updateState(s=>{
@@ -2893,24 +2968,28 @@ async function createSharedQuickBriefTestProject(){
 
 // E1.3: Long Brief test is a SECOND independent project. It never converts,
 // overwrites, or writes to the E1.2 quick test or any existing D3.1 trace.
-const WORKSPACE_LONG_TEST_ID='tracework-test-site-building-long-e1-3';
+// E6.3: Long Brief test is a SECOND independent project with 4 buildings and
+// pre-populated TRACEWORK Grammar reasoning across all 4 sections so multi-building
+// tonal hierarchy and Field/Focus/Aggregate switching can be verified in one click.
+// Older test projects (including tracework-test-site-building-long-e1-3) remain untouched.
+const WORKSPACE_LONG_TEST_ID='tracework-test-site-building-long-e6-3';
 async function createSeparateWorkspaceLongTestProject(){
   const button=document.getElementById('createSiteBuildingLongTestButton');
   if(button)button.disabled=true;
   try{
     if(loadProject(WORKSPACE_LONG_TEST_ID)){
       openSavedProject(WORKSPACE_LONG_TEST_ID);
-      toast('Long Brief Test opened.');
+      toast('Long Brief Test (E6.3) opened.');
       return;
     }
     // Fictional information for testing document sections, not evidence about a real site.
     const brief=normaliseBrief([
       '01. SITE CONDITIONS',
-      'This fictional learning site contains a shaded pedestrian route between a public forecourt and two possible learning buildings. The route is used throughout the day, but its sheltered portions vary in width and visibility. Retain the existing mature trees as an observation to investigate rather than treating their exact positions as surveyed facts. Document how different site readings lead to different spatial consequences.',
+      'This fictional learning site contains a shaded pedestrian route between a public forecourt and four possible learning buildings. The route is used throughout the day, but its sheltered portions vary in width and visibility. Retain the existing mature trees as an observation to investigate rather than treating their exact positions as surveyed facts. Document how different site readings lead to different spatial consequences.',
       '02. MOVEMENT AND ACCESS',
       'The design should explore an unobstructed pedestrian route with clear thresholds between public circulation and building entrances. Consider how a covered walk could support movement at busy periods without assuming one single layout is correct. Identify relevant access constraints as questions for further site verification. Different designers may choose a central link, two alternative routes, or a series of smaller connections.',
       '03. PROGRAMME AND BUILDINGS',
-      'Building A is a possible small learning hall for shared discussions, quiet work and temporary exhibits. Building B is a possible workshop building supporting individual and group activities. Explore their relationship to the site route, privacy, outdoor space, shelter and visual connections. Both buildings are fictional placeholders for separate reasoning maps; their size, massing, orientation and programme remain open design questions.',
+      'Building A is a possible small learning hall for shared discussions, quiet work and temporary exhibits. Building B is a possible workshop building supporting individual and group activities. Building C is a possible media archive and reading pavilion overlooking the planted court. Building D is a possible community gallery and shaded café edge facing the forecourt. All four buildings are fictional placeholders for separate reasoning maps; their size, massing, orientation and programme remain open design questions.',
       '04. EVALUATION AND REVISION',
       'Record why an initial spatial proposal may change after reviewing access, shade, noise, privacy and buildability. Compare more than one interpretation of the same observations without erasing alternatives. When two drawings differ, describe what changed and which earlier observations or evaluation influenced that manoeuvre. All conditions and sources here are illustrative only and must not be mistaken for verified planning information.'
     ].join('\n\n'));
@@ -2921,19 +3000,73 @@ async function createSeparateWorkspaceLongTestProject(){
       return {...h,projectWorkspace:scope,siteBriefSource:scope==='site'};
     });
     const now=new Date().toISOString();
+    const siteSpots=hotspots.filter(h=>h.projectWorkspace==='site');
+    const bldgSpots=hotspots.filter(h=>h.projectWorkspace!=='site');
+    const pickSpot=(list,idx,fallback)=>list[idx]||list[0]||fallback;
+    const s1=pickSpot(siteSpots,0,hotspots[0]);
+    const s2=pickSpot(siteSpots,1,s1);
+    const b1=pickSpot(bldgSpots,0,hotspots[0]);
+    const b2=pickSpot(bldgSpots,1,b1);
+    const b3=pickSpot(bldgSpots,2,b1);
+    const b4=pickSpot(bldgSpots,3,b1);
+    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>({
+      id,type,label,branchId,status:'active',x,y,
+      meta:{hotspotId,provenance:type==='input'?'brief':'designer',...(type==='input'?{source:'brief'}:{}),...scope},
+      createdAt:now,updatedAt:now
+    });
+    const mkEdge=(id,source,target)=>({id,source,target,status:'active'});
+    const nodes=[];
+    const edges=[];
+    if(s1){
+      nodes.push(
+        mkNode('e63-s-in-1','input',s1.text,`trace-site-${s1.id}`,s1.id,40,60,{projectWorkspace:'site',siteBriefSource:true}),
+        mkNode('e63-s-int-1','interpretation','Continuous shaded spine linking forecourt to all four buildings',`trace-site-${s1.id}`,s1.id,330,60,{projectWorkspace:'site'}),
+        mkNode('e63-s-con-1','consequence','Preserve 4 m clear walkway aligned between existing mature trees',`trace-site-${s1.id}`,s1.id,620,60,{projectWorkspace:'site'})
+      );
+      edges.push(mkEdge('e63-e-1','e63-s-in-1','e63-s-int-1'),mkEdge('e63-e-2','e63-s-int-1','e63-s-con-1'));
+    }
+    if(s2 && s2.id!==s1?.id){
+      nodes.push(
+        mkNode('e63-s-in-2','input',s2.text,`trace-site-${s2.id}`,s2.id,40,260,{projectWorkspace:'site',siteBriefSource:true}),
+        mkNode('e63-s-grd-1','grounding','Peak afternoon glare requires continuous overhead shelter along edge',`trace-site-${s2.id}`,s2.id,330,260,{projectWorkspace:'site'})
+      );
+      edges.push(mkEdge('e63-e-3','e63-s-in-2','e63-s-grd-1'));
+    }
+    const seedBuilding=(key,bId,spot,intText,conText,extraType,extraText)=>{
+      if(!spot)return;
+      const br=`trace-${bId}-${spot.id}`;
+      nodes.push(
+        mkNode(`e63-${key}-in`,'input',spot.text,br,spot.id,40,60,{buildingId:bId}),
+        mkNode(`e63-${key}-int`,'interpretation',intText,br,spot.id,330,60,{buildingId:bId}),
+        mkNode(`e63-${key}-con`,extraType,extraText,br,spot.id,620,60,{buildingId:bId})
+      );
+      edges.push(mkEdge(`e63-${key}-e1`,`e63-${key}-in`,`e63-${key}-int`),mkEdge(`e63-${key}-e2`,`e63-${key}-int`,`e63-${key}-con`));
+    };
+    seedBuilding('ba','bldg-long-a',b1,'Flexible hall supporting seminars, crits, and quiet study','consequence','12 m clear bay with operable acoustic timber partitions');
+    seedBuilding('bb','bldg-long-b',b2,'Workshop buffer isolating noise from adjacent quiet rooms','evaluation','Check clerestory glare and reverberation during group sessions');
+    seedBuilding('bc','bldg-long-c',b3,'Reading pavilion visually linked to the planted central court','consequence','Deep shaded veranda along west facade for passive cooling');
+    seedBuilding('bd','bldg-long-d',b4,'Public gallery edge activating the forecourt threshold','goal','Create porous shaded entry inviting pedestrian pass-through');
+    const buildings=[
+      {id:'bldg-long-a',name:'Building A',createdAt:now},
+      {id:'bldg-long-b',name:'Building B',createdAt:now},
+      {id:'bldg-long-c',name:'Building C',createdAt:now},
+      {id:'bldg-long-d',name:'Building D',createdAt:now}
+    ];
     const project={
       version:2,projectId:WORKSPACE_LONG_TEST_ID,
-      projectName:'TRACEWORK — Site + Building Long Brief Test',
-      brief,briefMode:'document',briefChunks:chunks,activeBriefChunkId:chunks[0]?.id||null,sourceFileName:'',
-      frameworkId:'freeform',frameworkLocked:false,
-      projectWorkspace:'site',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
+      projectName:'TRACEWORK — Site + Building Long Brief Test (E6.3)',
+      brief,briefMode:'document',briefChunks:chunks,activeBriefChunkId:b1?.chunkId||chunks[0]?.id||null,sourceFileName:'',
+      frameworkId:'tracework',frameworkLocked:false,
+      projectWorkspace:'building',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
+      buildings,activeBuildingId:'bldg-long-a',
       isSiteBuildingTestProject:true,
-      hotspots,selectedHotspotId:null,nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
+      hotspots,selectedHotspotId:b1?.id||null,nodes,edges,
+      activeNodeId:b1?'e63-ba-in':null,activeBranchId:b1?`trace-bldg-long-a-${b1.id}`:'branch-1',
       view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now
     };
     if(!ensureProject(project))throw new Error('Unable to save long-brief test project in browser storage');
     openSavedProject(WORKSPACE_LONG_TEST_ID);
-    toast('Long Brief Test created and opened.');
+    toast('Long Brief Test (E6.3) created and opened with 4 buildings.');
   }catch(error){
     console.error('Could not create long-brief test project',error);
     toast('Could not save long-brief test. Your existing projects were not changed.');
@@ -4170,19 +4303,44 @@ function setWorkspaceMapMode(mode='focus'){
   // Capture the outgoing canvas *before* changing its layout or viewport.
   rememberActiveMapView();
   const saved=mapWorkspaceViews[next];
+  // E6.3: Leaving Focus map into Field/Aggregate map resets the Building dropdown to "Select building".
+  if(isMultiHotspotMode(next)){
+    const st=getState();
+    if(effectiveProjectWorkspace(st)==='building' && st.activeBuildingId){
+      lastActiveBuildingId=st.activeBuildingId;
+      const fromKey=workspaceSelectionKey(st);
+      const remembered={...(st.workspaceSelectedHotspots||{})};
+      if(fromKey)remembered[fromKey]=st.selectedHotspotId||null;
+      patchState({activeBuildingId:null,workspaceSelectedHotspots:remembered},{silent:true});
+    }
+  }
   if(next==='focus'){
-    const state=getState();
-    let hotspotId=saved?.hotspotId;
-    if(!hotspotId||!selectedWorkspaceHotspots(state).some(h=>h.id===hotspotId)){
-      const active=state.nodes.find(n=>n.id===state.activeNodeId);
-      const scopedHotspots=selectedWorkspaceHotspots(state);
-      hotspotId=(active&&isNodeInSelectedWorkspace(state,active)?active.meta?.hotspotId:null)
-        ||(scopedHotspots.some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null)
-        ||state.nodes.find(n=>isNodeInSelectedWorkspace(state,n)&&n.meta?.hotspotId)?.meta?.hotspotId
-        ||scopedHotspots[0]?.id||null;
+    let state=getState();
+    const ws=effectiveProjectWorkspace(state);
+    if(ws==='building' && !state.activeBuildingId && projectBuildings(state).length>0 && !hasUnassignedBuildingNodes(state)){
+      const targetBuildingId=resolveDefaultBuildingId(state);
+      if(targetBuildingId){
+        lastActiveBuildingId=targetBuildingId;
+        patchState({activeBuildingId:targetBuildingId},{silent:true});
+        state=getState();
+      }
+    }
+    const scopedHotspots=selectedWorkspaceHotspots(state);
+    const activeBldgId=activeBuildingIdForWorkspace(state);
+    const nodeMatchesScope=n=>ws==='site'?isSiteNode(state,n):(!isSiteNode(state,n)&&(activeBldgId?n.meta?.buildingId===activeBldgId:!n.meta?.buildingId));
+    let hotspotId=(saved?.hotspotId && scopedHotspots.some(h=>h.id===saved.hotspotId) && (state.nodes||[]).some(n=>nodeMatchesScope(n)&&n.meta?.hotspotId===saved.hotspotId))
+      ?saved.hotspotId
+      :null;
+    let chunkId=hotspotId?(scopedHotspots.find(h=>h.id===hotspotId)?.chunkId||null):null;
+    if(!hotspotId){
+      const picked=firstHotspotForScope(state,ws,activeBldgId);
+      hotspotId=picked.hotspotId;
+      chunkId=picked.chunkId;
     }
     if(!hotspotId){toast('Choose a hotspot first to open a focus map.');return;}
-    patchState({selectedHotspotId:hotspotId},{silent:true});
+    const nextPatch={selectedHotspotId:hotspotId};
+    if(state.briefMode==='document' && chunkId)nextPatch.activeBriefChunkId=chunkId;
+    patchState(nextPatch,{silent:true});
   }
   workspaceMapMode=next;
   if(isMultiHotspotMode(previous)&&isMultiHotspotMode(next)){
@@ -4298,12 +4456,10 @@ function updateAggregateControls(state){
       if(workspaceMapMode==='aggregate'){
         chips.push(`<span class="tw-tone-chip is-site" title="Site nodes use a darker shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:color-mix(in srgb,${sampleBase} 58%,#0f172a)"></i>Site (dark)</span>`);
       }
-      const mixes=['100%','58%','40%','28%'];
       buildings.forEach((b,idx)=>{
-        const mix=mixes[Math.min(idx,3)];
-        const suffix=idx===0?'mid':idx===1?'light':'lighter';
-        const swatch=idx===0?sampleBase:`color-mix(in srgb,${sampleBase} ${mix},#ffffff)`;
-        chips.push(`<span class="tw-tone-chip" title="${escapeHtml(b.name)} uses a ${suffix} shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:${swatch}"></i>${escapeHtml(b.name)} (${suffix})</span>`);
+        const spec=buildingToneSpec(idx,buildings.length);
+        const swatch=idx===0?sampleBase:`color-mix(in srgb,${sampleBase} ${spec.mixPct}%,#ffffff)`;
+        chips.push(`<span class="tw-tone-chip" title="${escapeHtml(b.name)} uses ${escapeHtml(spec.label)} (${spec.mixPct}% colour weight)"><i class="tw-tone-swatch" style="--tone-swatch-color:${swatch}"></i>${escapeHtml(b.name)} (${escapeHtml(spec.label)})</span>`);
       });
       els.aggregateToneLegend.innerHTML=chips.join('');
     }else{

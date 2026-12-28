@@ -10,9 +10,9 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=e6-2-ribbon-tone-prefill">
-  <link rel="stylesheet" href="css/graph.css?v=e6-2-ribbon-tone-prefill">
-  <link rel="stylesheet" href="css/responsive.css?v=e6-2-ribbon-tone-prefill">
+  <link rel="stylesheet" href="css/components.css?v=e6-3-field-switch-ribbon-tones">
+  <link rel="stylesheet" href="css/graph.css?v=e6-3-field-switch-ribbon-tones">
+  <link rel="stylesheet" href="css/responsive.css?v=e6-3-field-switch-ribbon-tones">
 </head>
 <body>
   <header class="topbar">
@@ -225,10 +225,12 @@
                   <div class="canvas-title-cluster">
                     <h2 id="canvasTitle">Your trace</h2>
                     <span class="branch-count" id="branchCount">1 path</span>
+                    <div class="canvas-left-tools">
+                      <button class="d2-prominent-tools-button" id="reasoningToolsButton" type="button" title="Start Me Off, What Next, Compare Structure and Reasoning Summary">Reasoning Tools</button>
+                      <button class="d2-prominent-tools-button proposition-button" id="architecturalPropositionButton" type="button" title="Visualise distinct reasoning pathways and compare their documented architectural consequences">Architectural Propositions</button>
+                    </div>
                   </div>
                   <div class="canvas-primary-actions">
-                    <button class="d2-prominent-tools-button" id="reasoningToolsButton" type="button" title="Start Me Off, What Next, Compare Structure and Reasoning Summary">Reasoning Tools</button>
-                    <button class="d2-prominent-tools-button proposition-button" id="architecturalPropositionButton" type="button" title="Visualise distinct reasoning pathways and compare their documented architectural consequences">Architectural Propositions</button>
                     <div class="map-mode-toggle" aria-label="Reasoning map view">
                       <button class="map-mode-button active" id="focusMapModeButton" type="button" title="Show only the reasoning around the selected hotspot in the current workspace or building">Focus map</button>
                       <button class="map-mode-button" id="fieldMapModeButton" type="button" title="Show all reasoning maps in the active workspace (all Site nodes, or all Buildings together)">Field map</button>
@@ -462,6 +464,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=e6-2-ribbon-tone-prefill"></script>
+  <script type="module" src="js/app.js?v=e6-3-field-switch-ribbon-tones"></script>
 </body>
 </html>
