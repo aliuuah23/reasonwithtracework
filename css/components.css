@@ -1670,3 +1670,11 @@ html.tutorial-tour-active{overflow:hidden}
 #workspaceView .tw-building-add-btn:hover{background:rgba(118,92,232,.08);border-color:#765ce8}
 #workspaceView .tw-building-edit-btn{width:24px;min-width:24px;height:24px;min-height:24px;padding:0;font-size:11px;border-radius:7px}
 @media(max-width:700px){#workspaceView .tw-building-selector-group{margin-left:0;padding-left:0;border-left:0}}
+
+/* E6.1: Tonal scope legend inside Field/Aggregate controls bar. */
+#workspaceView .aggregate-tone-legend{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:4px;padding-left:8px;border-left:1px solid var(--border)}
+#workspaceView .aggregate-tone-legend.hidden{display:none!important}
+.tw-tone-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:650;line-height:1.25;border:1px solid var(--border);background:var(--surface);color:var(--text);white-space:nowrap}
+.tw-tone-swatch{width:9px;height:9px;border-radius:999px;flex:0 0 9px;background:var(--tone-swatch-color, #64748b);border:1px solid rgba(15,23,42,.18)}
+.tw-tone-chip.is-site{background:#eef2f6;border-color:#cbd5e1}
+@media(max-width:700px){#workspaceView .aggregate-tone-legend{margin-left:0;padding-left:0;border-left:0}}

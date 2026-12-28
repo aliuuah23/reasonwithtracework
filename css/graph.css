@@ -427,3 +427,94 @@
 .graph-surface:has(.graph-artifact.dragging) .graph-align-guide.horizontal{
   background-image:repeating-linear-gradient(to right,#858cab 0 4px,transparent 4px 9px);
 }
+
+/* E6.1: Tonal scope shading (Site darkest -> Building A mid -> Building B+ lighter)
+   and compact per-node header row for the Site badge or Building dropdown. */
+.graph-node:not(.graph-artifact) { --node-color: var(--base-node-color, var(--input)); }
+.graph-node[data-scope-tone="site"]:not(.graph-artifact) {
+  --node-color: color-mix(in srgb, var(--base-node-color) 64%, #0f172a);
+  background: color-mix(in srgb, var(--base-node-color) 7%, #eef2f6);
+  border-color: color-mix(in srgb, var(--base-node-color) 36%, #cbd5e1);
+}
+.graph-node[data-scope-tone="site"]:not(.graph-artifact) .node-accent { width: 4px; }
+.graph-node[data-scope-tone="building-0"]:not(.graph-artifact) {
+  --node-color: var(--base-node-color);
+  background: color-mix(in srgb, var(--base-node-color) 3.5%, #ffffff);
+  border-color: color-mix(in srgb, var(--base-node-color) 28%, var(--border));
+}
+.graph-node[data-scope-tone="building-1"]:not(.graph-artifact) {
+  --node-color: color-mix(in srgb, var(--base-node-color) 74%, #ffffff);
+  background: color-mix(in srgb, var(--base-node-color) 2%, #ffffff);
+  border-color: color-mix(in srgb, var(--base-node-color) 22%, #e2e8f0);
+}
+.graph-node[data-scope-tone="building-2"]:not(.graph-artifact) {
+  --node-color: color-mix(in srgb, var(--base-node-color) 56%, #ffffff);
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--base-node-color) 18%, #e2e8f0);
+}
+.graph-node[data-scope-tone="building-3"]:not(.graph-artifact) {
+  --node-color: color-mix(in srgb, var(--base-node-color) 44%, #f8fafc);
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--base-node-color) 16%, #e2e8f0);
+}
+.graph-node[data-scope-tone="unassigned"]:not(.graph-artifact) {
+  --node-color: var(--base-node-color);
+}
+.graph-surface.hide-node-types .graph-node:not([data-type="note"]):not(.graph-artifact) {
+  --node-color: #a9afb9;
+  background: #fff;
+  border-color: #dfe3e9;
+}
+.graph-surface.hide-node-types .graph-node[data-scope-tone="site"]:not([data-type="note"]):not(.graph-artifact) {
+  --node-color: #5b6370;
+  background: #eef1f5;
+  border-color: #c8cfd9;
+}
+.node-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.node-head-row .node-type { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.node-scope-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.node-scope-badge.is-site {
+  background: color-mix(in srgb, var(--node-color) 18%, #e2e8f0);
+  color: color-mix(in srgb, var(--node-color) 88%, #0f172a);
+  border: 1px solid color-mix(in srgb, var(--node-color) 42%, #cbd5e1);
+}
+.node-building-select {
+  flex: 0 0 auto;
+  height: 20px;
+  max-width: 108px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--node-color) 46%, var(--border-strong));
+  background: color-mix(in srgb, var(--node-color) 8%, #ffffff);
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.node-building-select:hover,
+.node-building-select:focus {
+  border-color: var(--node-color);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-color) 18%, transparent);
+}
+.graph-node.locked .node-head-row,
+.graph-node.grouped .node-head-row { padding-top: 10px; }

@@ -9,8 +9,8 @@ const CANVAS_ORIGIN_Y=680;
 let lastNodeActivation={id:null,time:0};
 
 export function renderGraph({nodes,edges,activeNodeId},els,{
-  onNodeClick,onNodeDoubleClick,onNodePreviewToggle,onNodeQuickLink,onNodeCaseStudy,onNodeDragStart,onNodeMove,onNodeResize,onNodeContext,onNodeStatusClick,onNodeTypeClick,onEdgeClick,onEdgeQuickDisconnect,onConnect,canConnect,getScale=()=>1,
-  selectedEdgeId=null,selectedNodeIds=[],issueNodeIds=[],showNodeTypes=true,showWireSignals=true,pilotEvidence=null,frameworkId='tracework'
+  onNodeClick,onNodeDoubleClick,onNodePreviewToggle,onNodeQuickLink,onNodeCaseStudy,onNodeDragStart,onNodeMove,onNodeResize,onNodeBuildingChange,onNodeContext,onNodeStatusClick,onNodeTypeClick,onEdgeClick,onEdgeQuickDisconnect,onConnect,canConnect,getScale=()=>1,
+  selectedEdgeId=null,selectedNodeIds=[],issueNodeIds=[],showNodeTypes=true,showWireSignals=true,pilotEvidence=null,frameworkId='tracework',buildings=[]
 }){
   const world=autoLayout(nodes);
   const laid=world.map(n=>({...n,x:(Number(n.x)||0)+CANVAS_ORIGIN_X,y:(Number(n.y)||0)+CANVAS_ORIGIN_Y}));
@@ -38,7 +38,7 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
   els.surface.dataset.framework=frameworkId;
   els.svg.setAttribute('viewBox',`0 0 ${size.width} ${size.height}`);
   const issueSet=new Set(issueNodeIds||[]);
-  els.nodes.innerHTML=laid.map(n=>nodeMarkup(n,selectedSet.has(n.id)||n.id===activeNodeId,issueSet.has(n.id),frameworkId,showNodeTypes)).join('');
+  els.nodes.innerHTML=laid.map(n=>nodeMarkup(n,selectedSet.has(n.id)||n.id===activeNodeId,issueSet.has(n.id),frameworkId,showNodeTypes,buildings)).join('');
   els.svg.innerHTML=edges.map(e=>edgeMarkup(e,activeNodeId,edges,selectedEdgeId,nodesById,showWireSignals,pilotEvidence)).join('');
   // If a generated study is selected, reveal ALL actual recorded source thoughts
   // and the wires between them. These are highlights, not new graph edges or
@@ -195,7 +195,7 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
 
   els.nodes.querySelectorAll('.graph-node').forEach(el=>{
     el.addEventListener('click',e=>{
-      if(e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle'))return;
+      if(e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle,.node-building-select'))return;
       if(el.classList.contains('dragging'))return;
       const now=Date.now(),id=el.dataset.id;
       if(lastNodeActivation.id===id && now-lastNodeActivation.time<360){
@@ -229,6 +229,15 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
       e.preventDefault();e.stopPropagation();
       onNodePreviewToggle?.(el.dataset.id,e);
     });
+    const buildingSelect=el.querySelector('.node-building-select');
+    if(buildingSelect){
+      buildingSelect.addEventListener('pointerdown',e=>e.stopPropagation());
+      buildingSelect.addEventListener('click',e=>e.stopPropagation());
+      buildingSelect.addEventListener('change',e=>{
+        e.stopPropagation();
+        onNodeBuildingChange?.(el.dataset.id,e.target.value||null);
+      });
+    }
 
     // Resize only from the visible bottom-right handle; normal card dragging is unchanged.
     const handle=el.querySelector('.node-resize-handle');
@@ -272,7 +281,17 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
   bindConnectionPorts({surface:els.surface,svg:els.svg,nodesRoot:els.nodes,positions,nodesById,edges,onConnect,canConnect,getScale,nodeAnchor});
 }
 
-function artifactNodeMarkup(n,selected,issue){
+function scopeControlMarkup(scope,buildings=[]){
+  if(scope?.isSite)return '<span class="node-scope-badge is-site" title="Site Analysis node">Site</span>';
+  if(Array.isArray(buildings)&&buildings.length>0){
+    const currentId=scope?.buildingId||'';
+    const options=`<option value="" ${!currentId?'selected':''}>Unassigned</option>`+
+      buildings.map(b=>`<option value="${escapeHtml(b.id)}" ${b.id===currentId?'selected':''}>${escapeHtml(b.name)}</option>`).join('');
+    return `<select class="node-building-select" aria-label="Assign node to building" title="Assign this node to a building">${options}</select>`;
+  }
+  return '';
+}
+function artifactNodeMarkup(n,selected,issue,buildings=[]){
   const kind=n.meta?.artifactKind;
   const visual=kind==='architectural-proposition'||kind==='image-reference';
   const rejected=n.status==='rejected'||n.meta?.status==='rejected';
@@ -282,15 +301,19 @@ function artifactNodeMarkup(n,selected,issue){
   const readableOrigin=originNames[rawOrigin.toLowerCase()]||rawOrigin.charAt(0).toUpperCase()+rawOrigin.slice(1);
   const img=n.meta?.imagePng||n.meta?.imageData||'';
   const safeImage=/^data:image\/(png|jpeg|webp);base64,/.test(img)?img:'';
+  const scope=n._renderScope||{isSite:false,tone:'unassigned',label:'',buildingId:''};
+  const scopeControl=scopeControlMarkup(scope,buildings);
   const preview=visual&&safeImage?`<img class="node-artifact-image" src="${safeImage}" alt="${escapeHtml(kind==='image-reference'?'Reference image · ':'Architectural study · ')}${escapeHtml(n.label)}" draggable="false">`:
     `<p class="node-artifact-excerpt">${escapeHtml((n.meta?.markdownDigest||'').replace(/^#+\s*/gm,'').slice(0,220))}</p>`;
-  return `<article class="graph-node graph-artifact ${selected?'selected artifact-halo':''} ${rejected?'rejected':''} ${issue?'trace-open':''}" data-id="${n.id}" data-type="note" data-artifact="${kind}" data-locked="false" style="left:${n.x}px;top:${n.y}px;--node-color:#5b9a9d;${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
+  return `<article class="graph-node graph-artifact ${selected?'selected artifact-halo':''} ${rejected?'rejected':''} ${issue?'trace-open':''}" data-id="${n.id}" data-type="note" data-artifact="${kind}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="false" style="left:${n.x}px;top:${n.y}px;--base-node-color:#5b9a9d;--node-color:#5b9a9d;${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
   <button class="node-port port-in" type="button" aria-label="Connect supporting reasoning"></button><button class="node-port port-out" type="button" aria-label="Connect this output"></button>
-  <div class="node-accent"></div><div class="node-body"><div class="node-type"><i></i>${title}</div><div class="node-label">${escapeHtml(n.label)}</div>${preview}
+  <div class="node-accent"></div><div class="node-body"><div class="node-head-row"><div class="node-type"><i></i>${title}</div>${scopeControl}</div><div class="node-label">${escapeHtml(n.label)}</div>${preview}
   <div class="node-foot"><span class="node-provenance">${kind==='image-reference'?escapeHtml(readableOrigin):'System-generated · '+escapeHtml((n.meta?.sourceMode||'').replaceAll('-',' '))}</span><button type="button" class="node-preview-toggle">${kind==='image-reference'?'Open reference ↗':visual?'Open proposition ↗':'Read summary ↗'}</button></div></div><span class="node-resize-handle" title="Drag to resize this node" aria-label="Resize node"></span></article>`;
 }
-function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true){
-  if(n.meta?.artifactKind) return artifactNodeMarkup(n,selected,issue);
+function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,buildings=[]){
+  if(n.meta?.artifactKind) return artifactNodeMarkup(n,selected,issue,buildings);
+  const scope=n._renderScope||{isSite:false,tone:'unassigned',label:'',buildingId:''};
+  const scopeControl=scopeControlMarkup(scope,buildings);
   const locked=Boolean(n.meta?.locked);
   const grouped=Boolean(n.meta?.groupId);
   const meta=n.type==='note'?'Loose note':n.meta?.provisional?'Provisional':n.status==='rejected'?'Rejected':'Active';
@@ -325,9 +348,9 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true)
   const provenanceChip=`<span class="node-provenance" title="Attribution${name?' · '+escapeHtml(name):''}">${escapeHtml(provenance)}${name?' · '+escapeHtml(name):''}</span>`;
   const activityChip=activityLabel?`<span class="node-provenance" title="Generation Activity${n.meta?.activityDetails?' · '+escapeHtml(n.meta.activityDetails):''}">${escapeHtml(activityLabel)}</span>`:'';
   const recordChip=recordLabel?`<span class="node-provenance" title="Supporting Record${n.meta?.recordTitle?' · '+escapeHtml(n.meta.recordTitle):''}">${escapeHtml(recordLabel)}</span>`:'';
-  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${n.type==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${n.type}" data-framework-role="${escapeHtml(frameworkRole?.id||n.type)}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--node-color:${roleColor};${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
+  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${n.type==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${n.type}" data-framework-role="${escapeHtml(frameworkRole?.id||n.type)}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--base-node-color:${roleColor};--node-color:${roleColor};${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
     ${ports}<div class="node-accent"></div>${locked?'<span class="node-lock-pill" title="Position locked">LOCKED</span>':''}${grouped?'<span class="node-group-pill" title="Moves with its group">GROUP</span>':''}<div class="node-body">
-      <div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${n.type==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>
+      <div class="node-head-row"><div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${n.type==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>${scopeControl}</div>
       <div class="node-label ${n.meta?.deliberateBlank&&!n.label?'tw-blank-placeholder':''}">${escapeHtml(n.label||(n.meta?.deliberateBlank?'Write a thought or leave this gap unresolved…':''))}</div>
       ${preview}
       <div class="node-quick-actions"><button type="button" class="node-quick-action node-quick-link" title="Choose a second node and preview the relationship" aria-label="Connect this reasoning node to another thought">↗ Connect to…</button><button type="button" class="node-quick-action node-quick-case" title="See separately listed built-project references in the right inspector; feature examples are in Spatial read">⌕ Case study</button></div>
@@ -421,7 +444,7 @@ function isOnActivePath(edge,activeNodeId,edges){
 function bindDrag(el,{bounds,onLiveMove,onDragStart,onMove,getScale,locked=false,getDragIds=()=>[el.dataset.id],nodesRoot,positions,onGuides,onClearGuides}){
   let start=null,origins=null,moved=false;
   el.addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle'))return;
+    if(e.button!==0||e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle,.node-building-select'))return;
     if(locked)return;
     e.stopPropagation();
     // A text field can remain focused after the user clicks a non-focusable graph

@@ -1,3 +1,14 @@
+## E6.1 — Per-Node Building Selector, Tonal Scope Shading & 3 Map Modes (27 December 2026)
+
+- Added a compact **per-node Building dropdown** (`.node-building-select`) inside the header row of Building Design nodes whenever a project has at least one building, plus a **Building** `<select id="editNodeBuilding">` row inside the **Edit node** modal, so nodes can be assigned to or moved between `Building A`, `Building B`, or `Unassigned` without prefixing labels. Site nodes display a crisp `Site` badge instead.
+- Added **tonal scope shading** (`data-scope-tone` + `--base-node-color` / `color-mix`) so the active framework's exact node colours stay intact while stepping clearly from **Site (darkest)** → **1st building (mid)** → **2nd building (light)** → **3rd+ building (lighter)** across **Focus map**, **Field map**, and **Aggregate map**, with a compact tone legend inside the filter bar (`#aggregateToneLegend`).
+- Added a **3rd map mode** — **Field map** (`#fieldMapModeButton`, internal key `'workspace'`) — between **Focus map** and **Aggregate map**:
+  - **Focus map:** selected hotspot inside the active workspace or selected building.
+  - **Field map:** all reasoning maps in the active workspace (all Site nodes when in **Site Analysis**, or all buildings + unassigned Building Design nodes together when in **Building Design**).
+  - **Aggregate map:** all reasoning nodes across **Site Analysis** and **all Buildings** together.
+- Added a scope filter dropdown (`#aggregateScopeFilter`) and dynamic section label (`#aggregateControlsLabel`) for **Field map** and **Aggregate map**, and updated `mapWorkspaceViews`, `aggregateOriginalPositions`, `frameworkAggregateLayout`, `aggregateTrace`, `openMapExport`, undo UI, and workspace/building switch handlers to preserve **Field map** and **Aggregate map** cleanly.
+- Bumped cache-busters in `index.html` and `js/app.js` to `e6-1-field-map-tones`. Exact 7 files changed: `index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js` and all D3.1/E1–E6 saved data formats remain untouched. E7 (Workspace Saving) and F1–F6 have not started.
+
 ## E6 — Building Reasoning Map (27 December 2026)
 
 - Scoped **Building Design** reasoning maps per active building via `meta.buildingId` using `activeBuildingIdForWorkspace`, `workspaceSelectionKey`, and updated `isNodeInSelectedWorkspace` in `js/app.js`; legacy/unassigned Building Design nodes (without `meta.buildingId`) stay visible under **Select building** without migration or overwriting.

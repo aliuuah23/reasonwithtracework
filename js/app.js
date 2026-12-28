@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=d2.15-visual-smart-guides';
+import { renderGraph } from './graph/graph-renderer.js?v=e6-1-field-map-tones';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -65,6 +65,8 @@ let selectedNodeIds = new Set();
 let traceIssueNodeIds = new Set();
 let focusPathRootId = null;
 let workspaceMapMode = 'focus';
+function isMultiHotspotMode(mode=workspaceMapMode){return mode==='workspace'||mode==='aggregate';}
+let aggregateScopeFilter = 'all';
 let aggregateHotspotFilter = 'all';
 let aggregateChunkFilter = 'all';
 let aggregateTypeFilter = 'all';
@@ -75,7 +77,7 @@ let focusArrangeMode = false;
 let viewportSaveTimer = 0;
 let viewportRestorePending = null;
 // Separate, reversible canvas positions for each map. UI-only; does not change authored nodes.
-let mapWorkspaceViews = {focus:null,aggregate:null};
+let mapWorkspaceViews = {focus:null,workspace:null,aggregate:null};
 function captureActiveMapView(){
   const s=getState(), vp=els.graphViewport;
   return {zoom:canvasZoom,left:vp?.scrollLeft||0,top:vp?.scrollTop||0,
@@ -112,9 +114,9 @@ function queueViewportSave(){
 function restoreSavedViewport(project){
   const v=project?.uiViewport;
   if(!v||!Number.isFinite(Number(v.zoom)))return false;
-  workspaceMapMode=v.mapMode==='aggregate'?'aggregate':'focus';
-  mapWorkspaceViews={focus:null,aggregate:null};
-  for(const mode of ['focus','aggregate']){
+  workspaceMapMode=['workspace','aggregate'].includes(v.mapMode)?v.mapMode:'focus';
+  mapWorkspaceViews={focus:null,workspace:null,aggregate:null};
+  for(const mode of ['focus','workspace','aggregate']){
     const entry=v.workspaceViews?.[mode];
     if(entry&&Number.isFinite(Number(entry.zoom)))mapWorkspaceViews[mode]={...entry};
   }
@@ -123,8 +125,8 @@ function restoreSavedViewport(project){
   const fv=mapWorkspaceViews.focus;
   focusPathRootId=project.nodes?.some(n=>n.id===(fv?.focusRoot||v.focusRoot))?(fv?.focusRoot||v.focusRoot):null;
   focusArrangeMode=Boolean(fv?.arranged??v.focusArranged);
-  const arranged=Boolean(mapWorkspaceViews.aggregate?.arranged??v.aggregateArranged);
-  if(arranged){
+  const arranged=Boolean(mapWorkspaceViews[workspaceMapMode]?.arranged??v.aggregateArranged);
+  if(isMultiHotspotMode()&&arranged){
     const frameworkId=project.frameworkId||'tracework';
     aggregateArrangeSession={frameworkId,before:aggregateOriginalPositions(project),target:frameworkAggregateLayout(project,frameworkId)};
     aggregateArrangeBlend=100;
@@ -240,7 +242,7 @@ function cacheEls(){
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
     projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
-    thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
+    thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),fieldMapModeButton:$('#fieldMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateControlsLabel:$('#aggregateControlsLabel'),aggregateScopeFilter:$('#aggregateScopeFilter'),aggregateToneLegend:$('#aggregateToneLegend'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
 
@@ -304,7 +306,9 @@ function bindGlobalEvents(){
     aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
     toggleBriefEditor(false,workspaceBriefState(getState()));
     resetAggregateFilters({render:false});
-    if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).some(n=>isNodeInSelectedWorkspace(getState(),n))){
+    if(workspaceMapMode==='workspace' && !(getState().nodes||[]).some(n=>isNodeInActiveWorkspaceField(getState(),n))){
+      workspaceMapMode='focus';
+    }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
       workspaceMapMode='focus';
     }
     renderWorkspace();
@@ -425,9 +429,11 @@ function bindGlobalEvents(){
   if(els.findNodeButton) els.findNodeButton.onclick=openNodeSearch;
   if(els.focusPathButton) els.focusPathButton.onclick=togglePathFocus;
   if(els.focusMapModeButton) els.focusMapModeButton.onclick=()=>setWorkspaceMapMode('focus');
+  if(els.fieldMapModeButton) els.fieldMapModeButton.onclick=()=>setWorkspaceMapMode('workspace');
   if(els.aggregateMapModeButton) els.aggregateMapModeButton.onclick=()=>setWorkspaceMapMode('aggregate');
   if(els.frameworkSelect) els.frameworkSelect.onchange=()=>setFrameworkMode(els.frameworkSelect.value);
   if(els.frameworkLockButton) els.frameworkLockButton.onclick=toggleFrameworkLock;
+  if(els.aggregateScopeFilter) els.aggregateScopeFilter.onchange=()=>{ aggregateScopeFilter=els.aggregateScopeFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
   if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.onchange=()=>{ aggregateHotspotFilter=els.aggregateHotspotFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
   if(els.aggregateChunkFilter) els.aggregateChunkFilter.onchange=()=>{ aggregateChunkFilter=els.aggregateChunkFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
   if(els.aggregateTypeFilter) els.aggregateTypeFilter.onchange=()=>{ aggregateTypeFilter=els.aggregateTypeFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
@@ -580,7 +586,7 @@ async function startFromBrief(raw,{mode=landingBriefMode,fileName=pendingBriefFi
 }
 
 function enterApp(autoSelect=true){
-  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; mapWorkspaceViews={focus:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
+  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; mapWorkspaceViews={focus:null,workspace:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
   const entering=getState();
   if(entering.brief && entering.hotspots?.length){
     // E4.4: D3.1 and Site Analysis use DIFFERENT source texts. Never repair
@@ -735,6 +741,52 @@ function isNodeInSelectedWorkspace(state,node){
   const buildingId=activeBuildingIdForWorkspace(state);
   const nodeBuildingId=node?.meta?.buildingId||null;
   return buildingId ? nodeBuildingId===buildingId : !nodeBuildingId;
+}
+function isNodeInActiveWorkspaceField(state,node){
+  return effectiveProjectWorkspace(state)==='site' ? isSiteNode(state,node) : !isSiteNode(state,node);
+}
+function nodesForCurrentOverviewMode(state,mode=workspaceMapMode){
+  if(mode==='aggregate')return state.nodes||[];
+  if(mode==='workspace')return (state.nodes||[]).filter(n=>isNodeInActiveWorkspaceField(state,n));
+  return (state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n));
+}
+function nodeRenderScope(state,node){
+  if(isSiteNode(state,node))return {isSite:true,tone:'site',label:'Site',buildingId:''};
+  const buildingId=node?.meta?.buildingId||'';
+  const buildings=projectBuildings(state);
+  const idx=buildingId?buildings.findIndex(b=>b.id===buildingId):-1;
+  if(idx>=0){
+    return {isSite:false,tone:`building-${Math.min(idx,3)}`,label:buildings[idx].name,buildingId};
+  }
+  return {isSite:false,tone:'unassigned',label:'Unassigned',buildingId:''};
+}
+function assignNodeBuilding(nodeId,nextBuildingId){
+  const state=getState();
+  const node=(state.nodes||[]).find(n=>n.id===nodeId);
+  if(!node||isSiteNode(state,node))return;
+  const normalized=nextBuildingId||null;
+  if((node.meta?.buildingId||null)===normalized)return;
+  const targetBldg=normalized?projectBuildings(state).find(b=>b.id===normalized):null;
+  checkpoint('assign node building');
+  updateState(s=>{
+    const n=s.nodes.find(x=>x.id===nodeId);if(!n)return;
+    const nextMeta={...(n.meta||{})};
+    if(normalized)nextMeta.buildingId=normalized;
+    else delete nextMeta.buildingId;
+    n.meta=nextMeta;
+    n.updatedAt=new Date().toISOString();
+    if(workspaceMapMode==='focus'){
+      const activeId=activeBuildingIdForWorkspace(s);
+      const stillVisible=activeId?normalized===activeId:!normalized;
+      if(!stillVisible && s.activeNodeId===nodeId)s.activeNodeId=null;
+    }
+  });
+  logEvent('Building assigned',`${targetBldg?targetBldg.name:'Unassigned'} · ${node.label||typeLabels[node.type]||node.type}`);
+  renderWorkspace();
+  const activeId=activeBuildingIdForWorkspace(getState());
+  const movedOut=workspaceMapMode==='focus' && (activeId?normalized!==activeId:Boolean(normalized));
+  const destLabel=targetBldg?`“${targetBldg.name}”`:'Unassigned';
+  toast(movedOut?`Moved to ${destLabel}. Switch Building or open Field map to view it.`:`Assigned to ${destLabel}.`);
 }
 function selectedWorkspaceHotspots(state){
   const choice=effectiveProjectWorkspace(state);
@@ -1004,7 +1056,9 @@ function applyBuildingSwitch(nextBuildingId,extraPatch={}){
   selectedNodeIds.clear();selectedEdgeId=null;focusPathRootId=null;traceIssueNodeIds.clear();
   aggregateArrangeSession=null;aggregateArrangeBlend=0;focusArrangeMode=false;
   resetAggregateFilters({render:false});
-  if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).some(n=>isNodeInSelectedWorkspace(getState(),n))){
+  if(workspaceMapMode==='workspace' && !(getState().nodes||[]).some(n=>isNodeInActiveWorkspaceField(getState(),n))){
+    workspaceMapMode='focus';
+  }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
     workspaceMapMode='focus';
   }
 }
@@ -1098,8 +1152,9 @@ function renderWorkspace(){
   renderWorkspaceBriefTools(state);
   updateMapModeControls(state);
   updateFrameworkControls(state);
-  if(workspaceMapMode==='aggregate') updateAggregateControls({...state,
-    nodes:(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)),hotspots:selectedWorkspaceHotspots(state)});
+  if(isMultiHotspotMode()) updateAggregateControls({...state,
+    nodes:nodesForCurrentOverviewMode(state),
+    hotspots:workspaceMapMode==='aggregate'?(state.hotspots||[]):selectedWorkspaceHotspots(state)});
 
   const visibleTrace=workspaceTrace(state);
   const hasNodes=visibleTrace.nodes.length>0;
@@ -1107,10 +1162,16 @@ function renderWorkspace(){
   els.graphViewport.classList.toggle('hidden',!hasNodes);
 
   const scopedBranches=currentBranches(state);
-  if(workspaceMapMode==='aggregate'){
+  if(isMultiHotspotMode()){
     const mapCount=new Set(visibleTrace.nodes.map(n=>n.meta?.hotspotId).filter(Boolean)).size;
     $('#branchCount').textContent=`${visibleTrace.nodes.length} nodes · ${mapCount} ${mapCount===1?'map':'maps'}`;
-    $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'?'Site reasoning — Aggregate map':(activeBuilding(state)?`${activeBuilding(state).name} — Aggregate map`:'Project reasoning — Aggregate map');
+    if(workspaceMapMode==='aggregate'){
+      $('#canvasTitle').textContent='Project reasoning — Aggregate map';
+    }else{
+      $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'
+        ?'Site Analysis — Field map'
+        :'Building Design — Field map (All buildings)';
+    }
   }else{
     $('#branchCount').textContent=`${scopedBranches.length || 1} ${(scopedBranches.length || 1)===1?'path':'paths'}`;
     $('#canvasTitle').textContent=state.selectedHotspotId ? `Tracing “${state.hotspots.find(h=>h.id===state.selectedHotspotId)?.text || 'language'}”` : (effectiveProjectWorkspace(state)==='site'?'Site reasoning map':(activeBuilding(state)?`${activeBuilding(state).name} — Building trace`:'Your trace'));
@@ -1120,8 +1181,8 @@ function renderWorkspace(){
   if(hasNodes)renderGraphState();
   const activeCandidate=state.nodes.find(n=>n.id===state.activeNodeId);
   const active=activeCandidate && visibleTrace.nodes.some(n=>n.id===activeCandidate.id)?activeCandidate:null;
-  $('#branchButton').disabled=workspaceMapMode==='aggregate' || !active || active.type==='goal' || active.type==='note' || active.status==='rejected';
-  $('#compareButton').disabled=workspaceMapMode==='aggregate' || scopedBranches.length<2;
+  $('#branchButton').disabled=isMultiHotspotMode() || !active || active.type==='goal' || active.type==='note' || active.status==='rejected';
+  $('#compareButton').disabled=isMultiHotspotMode() || scopedBranches.length<2;
   if(els.focusPathButton){
     const base=workspaceTrace(state);
     const focusAvailable=Boolean(active && base.nodes.some(n=>n.id===active.id));
@@ -1130,7 +1191,7 @@ function renderWorkspace(){
     els.focusPathButton.classList.toggle('active',Boolean(focusPathRootId));
     els.focusPathButton.title=focusPathRootId?'Restore the full visible reasoning field':'Isolate the ancestors and descendants of the selected node';
   }
-  const thoughtDockAvailable=workspaceMapMode==='aggregate' || Boolean(state.selectedHotspotId);
+  const thoughtDockAvailable=isMultiHotspotMode() || Boolean(state.selectedHotspotId);
   els.thoughtDock.classList.toggle('hidden',!thoughtDockAvailable);
   if(thoughtDockAvailable) updateThoughtSuggestion();
   const wireLegend=document.getElementById('wireLegend');
@@ -1148,12 +1209,13 @@ function renderGraphState(){
   if(focusPathRootId && !baseScoped.nodes.some(n=>n.id===focusPathRootId)) focusPathRootId=null;
   const pathScoped=focusPathRootId?focusTraceAround(baseScoped,focusPathRootId):baseScoped;
   const scoped=workspaceMapMode==='focus'&&focusPathRootId?focusArrangedTrace(state,pathScoped):pathScoped;
-  els.graphSurface?.classList.toggle('aggregate-map',workspaceMapMode==='aggregate');
-  const sizeScope=workspaceMapMode==='aggregate'?(aggregateArrangeBlend===100?'aggregate-arranged:'+state.frameworkId:'aggregate-original'):
+  els.graphSurface?.classList.toggle('aggregate-map',isMultiHotspotMode());
+  const sizeScope=isMultiHotspotMode()?(aggregateArrangeBlend===100?'aggregate-arranged:'+state.frameworkId:'aggregate-original'):
     (focusArrangeMode?'focus-arranged:'+focusArrangementKey(state):'focus-original');
   const sizedNodes=scoped.nodes.map(n=>{
     const dims=n.meta?.nodeSizes?.[sizeScope]||n.meta?.nodeSizes?.original||null;
-    return dims?{...n,meta:{...n.meta,cardWidth:dims.width,cardHeight:dims.height}}:n;
+    const renderScope=nodeRenderScope(state,n);
+    return dims?{...n,_renderScope:renderScope,meta:{...n.meta,cardWidth:dims.width,cardHeight:dims.height}}:{...n,_renderScope:renderScope};
   });
   renderGraph({...state,nodes:sizedNodes,edges:scoped.edges},{surface:els.graphSurface,svg:els.graphEdges,nodes:els.graphNodes},{
     onNodeClick:(id,e)=>selectNode(id,e),
@@ -1161,6 +1223,7 @@ function renderGraphState(){
     onNodePreviewToggle:id=>{const node=getState().nodes.find(n=>n.id===id);if(node?.meta?.artifactKind)openSavedArtifact(node);else showSpatialReadForNode(id);},
     onNodeQuickLink:id=>openNodeQuickLink(id),
     onNodeCaseStudy:id=>showNodeCaseStudy(id),
+    onNodeBuildingChange:(id,bid)=>assignNodeBuilding(id,bid),
     onEdgeClick:id=>selectEdge(id),
     onEdgeQuickDisconnect:id=>disconnectEdge(id),
     onNodeContext:(id,e)=>openNodeContext(id,e.clientX,e.clientY),
@@ -1190,11 +1253,11 @@ function renderGraphState(){
       const node=state.nodes.find(n=>n.id===id);
       if(!node)return;
       const isFocusArranged=workspaceMapMode==='focus' && focusArrangeMode;
-      const isArranged=workspaceMapMode==='aggregate' && aggregateArrangeBlend===100;
+      const isArranged=isMultiHotspotMode() && aggregateArrangeBlend===100;
       const current=isFocusArranged ? ((focusPathRootId?focusArrangedTrace(state,focusTraceAround(workspaceTrace(state),focusPathRootId)):workspaceTrace(state)).nodes.find(n=>n.id===id)||node)
         : isArranged
         ? aggregateArrangeSession?.target.get(id)||frameworkAggregateLayout(state,state.frameworkId||'tracework').get(id)
-        : workspaceMapMode==='aggregate'
+        : isMultiHotspotMode()
           ? aggregateOriginalPositions(state).get(id)
           : {x:Number(node.x)||0,y:Number(node.y)||0};
       if(!current)return;
@@ -1249,7 +1312,8 @@ function renderGraphState(){
     showNodeTypes,
     showWireSignals,
     pilotEvidence,
-    frameworkId:state.frameworkId||'tracework'
+    frameworkId:state.frameworkId||'tracework',
+    buildings:projectBuildings(state)
   });
   applyZoom(els.graphViewport,els.graphStage,els.graphSurface,canvasZoom,{preserveCenter:false});
   if(viewportRestorePending){
@@ -1751,8 +1815,11 @@ function editNode(node){
   const match=recognition.matches?.find(item=>(activeFrameworkReading?item.role:item.type)===matchingRole);
   const matchingPercent=Number.isFinite(Number(match?.strength))?Math.round(Number(match.strength)):0;
   const matchingLabel=activeFrameworkReading?(currentFrameworkRole?.label||editingFramework.shortLabel):(typeLabels[node.type]||node.type);
+  const isSite=isSiteNode(getState(),node);
+  const projectBldgs=!isSite?projectBuildings(getState()):[];
+  const buildingSelectRow=projectBldgs.length?`<div class="node-type-edit-row"><label for="editNodeBuilding">Building ${tip("Assign this Building Design node to a specific building or leave it unassigned.")}</label><select id="editNodeBuilding"><option value="" ${!node.meta?.buildingId?'selected':''}>Unassigned</option>${projectBldgs.map(b=>`<option value="${escapeHtml(b.id)}" ${b.id===node.meta?.buildingId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}</select></div>`:'';
   const tip=(description)=>`<button type="button" class="metadata-help" data-help="${escapeHtml(description)}" aria-label="Explain this field">?</button>`;
-  openModal(`<div class="reasoning-edit-dialog"><h2 id="modalTitle">Edit ${escapeHtml(activeFrameworkReading?matchingLabel:(node.type==='note'?'Note':typeLabels[node.type]||node.type))}</h2><p>Revise the wording, reasoning role or attribution of this thought${sourceInput?' while keeping it anchored to the brief.':'.'}</p><label class="field-label" for="editNodeText">Thought Statement ${tip("The exact wording of this thought. Changing the text may change its suggested reasoning role.")}</label><textarea class="field-textarea" id="editNodeText">${escapeHtml(node.label)}</textarea>${sourceInput?'<div class="guided-help-note">This statement remains linked to the original brief, so its source and reasoning role stay fixed. No author is assumed.</div>':`${activeFrameworkReading?`<div class="node-type-edit-row active-framework-role-editor"><label for="editFrameworkRole">${escapeHtml(editingFramework.shortLabel)} Reading ${tip("This is the active framework's analytical role, which can be revised without changing the original TRACEWORK category or past evidence.")}</label><select id="editFrameworkRole">${frameworkRoleOptions}</select><p class="d2-role-editor-note">This reading belongs to ${escapeHtml(editingFramework.label)}. Changing it does not rewrite the recorded TRACEWORK category.</p></div><details class="underlying-role-editor"><summary>Underlying TRACEWORK category · ${escapeHtml(typeLabels[node.type]||node.type)}</summary><div class="node-type-edit-row"><label for="editNodeType">Recorded Category ${tip("Change the underlying TRACEWORK category only if the original classification itself needs correction.")}</label><select id="editNodeType">${typeOptions}</select></div></details>`:`<div class="node-type-edit-row"><label for="editNodeType">Node Type ${tip("Choose the reasoning role this statement performs; you can revise this without deleting links.")}</label><select id="editNodeType">${typeOptions}</select></div>`}<div class="node-type-edit-row"><label for="editNodeProvenance">${`Attribution ${tip("Who or what is responsible for this thought? It might be the designer, another collaborator, a document or software. This does not prove the claim.")}`}</label><select id="editNodeProvenance">${provenanceOptionsMarkup}</select></div>`}<div class="node-type-edit-row"><label for="editAttributionName">Named Contributor ${tip("Optional name of a person, collaborator, reviewer, organisation or software tool responsible for the thought.")}</label><input class="field-input" id="editAttributionName" maxlength="120" value="${escapeHtml(node.meta?.attributionName||'')}" placeholder="Person, collaborator, reviewer, software…"></div><div class="node-type-edit-row"><label for="editGenerationActivity">${`Generation Activity ${tip("How was this thought produced: authored, interpreted, observed, revised, generated by software or imported?")}`}</label><select id="editGenerationActivity">${activityMarkup}</select></div><div class="node-type-edit-row"><label for="editActivityDetails">Activity Details ${tip("Optional detail about how this was generated, tested or edited.")}</label><input class="field-input" id="editActivityDetails" maxlength="180" value="${escapeHtml(node.meta?.activityDetails||'')}" placeholder="Optional process, method or event"></div><div class="node-type-edit-row"><label for="editEvidenceKind">${`Supporting Record ${tip("What separate document, observation, drawing, measurement or note supports this thought, if any? Sources are not automatically verified.")}`}</label><select id="editEvidenceKind">${evidenceMarkup}</select></div><div class="node-type-edit-row"><label for="editRecordTitle">Record Title ${tip("Optional title or identifier of the supporting record.")}</label><input class="field-input" id="editRecordTitle" maxlength="180" value="${escapeHtml(node.meta?.recordTitle||'')}" placeholder="Optional drawing, document or observation name"></div>${legacyEvidence?'<p class="metadata-review-note">An older evidence category needs review. Select the supporting record, if one exists.</p>':''}<label class="field-label" for="editSourceReference">Source or Citation ${tip("Optional precise reference, page, URL, event or drawing where the supporting record can be checked.")}</label><input class="field-input" id="editSourceReference" maxlength="500" value="${escapeHtml(node.meta?.sourceReference||'')}" placeholder="Source title, document location, URL, or drawing reference…"><div class="recognition-readout" title="Textual cue matching only; not a certainty score or an assessment of design quality.">${escapeHtml(editingFramework.shortLabel)} wording recognition · ${matchingPercent?`${matchingPercent}% match for ${escapeHtml(matchingLabel)}`:`No wording cue found for ${escapeHtml(matchingLabel)}`}. This is a textual cue fit, not design correctness.</div><div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="saveNodeEdit">Save Changes</button></div></div>`,{allowBackdropDismiss:true,
+  openModal(`<div class="reasoning-edit-dialog"><h2 id="modalTitle">Edit ${escapeHtml(activeFrameworkReading?matchingLabel:(node.type==='note'?'Note':typeLabels[node.type]||node.type))}</h2><p>Revise the wording, reasoning role or attribution of this thought${sourceInput?' while keeping it anchored to the brief.':'.'}</p><label class="field-label" for="editNodeText">Thought Statement ${tip("The exact wording of this thought. Changing the text may change its suggested reasoning role.")}</label><textarea class="field-textarea" id="editNodeText">${escapeHtml(node.label)}</textarea>${buildingSelectRow}${sourceInput?'<div class="guided-help-note">This statement remains linked to the original brief, so its source and reasoning role stay fixed. No author is assumed.</div>':`${activeFrameworkReading?`<div class="node-type-edit-row active-framework-role-editor"><label for="editFrameworkRole">${escapeHtml(editingFramework.shortLabel)} Reading ${tip("This is the active framework's analytical role, which can be revised without changing the original TRACEWORK category or past evidence.")}</label><select id="editFrameworkRole">${frameworkRoleOptions}</select><p class="d2-role-editor-note">This reading belongs to ${escapeHtml(editingFramework.label)}. Changing it does not rewrite the recorded TRACEWORK category.</p></div><details class="underlying-role-editor"><summary>Underlying TRACEWORK category · ${escapeHtml(typeLabels[node.type]||node.type)}</summary><div class="node-type-edit-row"><label for="editNodeType">Recorded Category ${tip("Change the underlying TRACEWORK category only if the original classification itself needs correction.")}</label><select id="editNodeType">${typeOptions}</select></div></details>`:`<div class="node-type-edit-row"><label for="editNodeType">Node Type ${tip("Choose the reasoning role this statement performs; you can revise this without deleting links.")}</label><select id="editNodeType">${typeOptions}</select></div>`}<div class="node-type-edit-row"><label for="editNodeProvenance">${`Attribution ${tip("Who or what is responsible for this thought? It might be the designer, another collaborator, a document or software. This does not prove the claim.")}`}</label><select id="editNodeProvenance">${provenanceOptionsMarkup}</select></div>`}<div class="node-type-edit-row"><label for="editAttributionName">Named Contributor ${tip("Optional name of a person, collaborator, reviewer, organisation or software tool responsible for the thought.")}</label><input class="field-input" id="editAttributionName" maxlength="120" value="${escapeHtml(node.meta?.attributionName||'')}" placeholder="Person, collaborator, reviewer, software…"></div><div class="node-type-edit-row"><label for="editGenerationActivity">${`Generation Activity ${tip("How was this thought produced: authored, interpreted, observed, revised, generated by software or imported?")}`}</label><select id="editGenerationActivity">${activityMarkup}</select></div><div class="node-type-edit-row"><label for="editActivityDetails">Activity Details ${tip("Optional detail about how this was generated, tested or edited.")}</label><input class="field-input" id="editActivityDetails" maxlength="180" value="${escapeHtml(node.meta?.activityDetails||'')}" placeholder="Optional process, method or event"></div><div class="node-type-edit-row"><label for="editEvidenceKind">${`Supporting Record ${tip("What separate document, observation, drawing, measurement or note supports this thought, if any? Sources are not automatically verified.")}`}</label><select id="editEvidenceKind">${evidenceMarkup}</select></div><div class="node-type-edit-row"><label for="editRecordTitle">Record Title ${tip("Optional title or identifier of the supporting record.")}</label><input class="field-input" id="editRecordTitle" maxlength="180" value="${escapeHtml(node.meta?.recordTitle||'')}" placeholder="Optional drawing, document or observation name"></div>${legacyEvidence?'<p class="metadata-review-note">An older evidence category needs review. Select the supporting record, if one exists.</p>':''}<label class="field-label" for="editSourceReference">Source or Citation ${tip("Optional precise reference, page, URL, event or drawing where the supporting record can be checked.")}</label><input class="field-input" id="editSourceReference" maxlength="500" value="${escapeHtml(node.meta?.sourceReference||'')}" placeholder="Source title, document location, URL, or drawing reference…"><div class="recognition-readout" title="Textual cue matching only; not a certainty score or an assessment of design quality.">${escapeHtml(editingFramework.shortLabel)} wording recognition · ${matchingPercent?`${matchingPercent}% match for ${escapeHtml(matchingLabel)}`:`No wording cue found for ${escapeHtml(matchingLabel)}`}. This is a textual cue fit, not design correctness.</div><div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="saveNodeEdit">Save Changes</button></div></div>`,{allowBackdropDismiss:true,
     onOpen:m=>{
       const refreshScore=()=>{
         const text=m.querySelector('#editNodeText')?.value||'';
@@ -1781,6 +1848,8 @@ function editNode(node){
       const attributionName=m.querySelector('#editAttributionName')?.value.trim()||'';
       const activityDetails=m.querySelector('#editActivityDetails')?.value.trim()||'';
       const recordTitle=m.querySelector('#editRecordTitle')?.value.trim()||'';
+      const nextBuildingEl=m.querySelector('#editNodeBuilding');
+      const nextBuildingId=nextBuildingEl?(nextBuildingEl.value||null):(node.meta?.buildingId||null);
       const previousNode={...node,meta:{...(node.meta||{})}};
       const oldEdges=getState().edges.filter(e=>e.source===node.id||e.target===node.id);
       checkpoint('edit reasoning and provenance');
@@ -1795,6 +1864,10 @@ function editNode(node){
           delete n.meta.suggestedType;
         }
         n.meta={...(n.meta||{}),evidenceKind,sourceReference,generationActivity,attributionName,activityDetails,recordTitle};
+        if(nextBuildingEl && !isSite){
+          if(nextBuildingId)n.meta.buildingId=nextBuildingId;
+          else delete n.meta.buildingId;
+        }
         if(activeFrameworkReading&&nextFrameworkRole){n.meta.frameworkRoles={...(n.meta.frameworkRoles||{}),[editingFramework.id]:nextFrameworkRole};}
         if(changedType){
           s.edges.filter(e=>e.source===n.id||e.target===n.id).forEach(e=>{e.meta={...(e.meta||{}),typeEdited:true};});
@@ -2172,7 +2245,7 @@ function propositionContext(){
   const state=getState();
   const base=workspaceTrace(state);
   const visible=focusPathRootId?focusTraceAround(base,focusPathRootId):base;
-  const mode=workspaceMapMode==='aggregate'?'aggregate':focusPathRootId?'focus-path':'focus-map';
+  const mode=isMultiHotspotMode()?'aggregate':focusPathRootId?'focus-path':'focus-map';
   return {state,visible,mode};
 }
 function fileDownload(text,name,mime){
@@ -2543,7 +2616,11 @@ function confirmResetLocalData(){
 
 function openMapExport(){
   if(!getState().nodes?.length){toast('Add a reasoning node before exporting a map.');return;}
-  const label=workspaceMapMode==='aggregate'?`Aggregate ${aggregateArrangeBlend===100?'Arrange':'Original'} Map`:`${focusPathRootId?'Focus Path':'Focus Map'} · ${focusArrangeMode?'Arrange':'Original'}`;
+  const label=workspaceMapMode==='aggregate'
+    ?`Aggregate ${aggregateArrangeBlend===100?'Arrange':'Original'} Map`
+    :workspaceMapMode==='workspace'
+      ?`Field ${aggregateArrangeBlend===100?'Arrange':'Original'} Map`
+      :`${focusPathRootId?'Focus Path':'Focus Map'} · ${focusArrangeMode?'Arrange':'Original'}`;
   // Preview uses a separate SVG snapshot; it does not change saved node positions,
   // map filters, branching history, or any existing workspace state.
   openModal(`<h2 id="modalTitle">Export reasoning map</h2>
@@ -3213,8 +3290,8 @@ function addFreeThought(){
   const type=commandFrameworkId==='tracework'
     ? selectedRole
     : canonicalTypeForFrameworkRole(commandFrameworkId,selectedRole,classification.category?.canonicalType||'interpretation');
-  const selectedHotspotId=workspaceMapMode==='aggregate' ? (active?.meta?.hotspotId || state.selectedHotspotId || null) : state.selectedHotspotId;
-  const scoped=workspaceMapMode==='aggregate'?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
+  const selectedHotspotId=isMultiHotspotMode() ? (active?.meta?.hotspotId || state.selectedHotspotId || null) : state.selectedHotspotId;
+  const scoped=isMultiHotspotMode()?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
   const placement=visibleCanvasPlacement(scoped.nodes.length);
   const branchId=active?.branchId||`free-${Date.now()}`;
   let created=null;
@@ -3238,8 +3315,8 @@ function addBlankNode(){
   const state=getState();if(!state.brief)return;
   focusPathRootId=null;checkpoint('add deliberately blank node');
   const active=state.nodes.find(n=>n.id===state.activeNodeId);
-  const selectedHotspotId=workspaceMapMode==='aggregate'?(active?.meta?.hotspotId||state.selectedHotspotId||null):state.selectedHotspotId;
-  const scoped=workspaceMapMode==='aggregate'?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
+  const selectedHotspotId=isMultiHotspotMode()?(active?.meta?.hotspotId||state.selectedHotspotId||null):state.selectedHotspotId;
+  const scoped=isMultiHotspotMode()?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
   const point=visibleCanvasPlacement(scoped.nodes.length+2);
   let created;
   updateState(s=>{
@@ -3259,8 +3336,8 @@ function addLooseNote(){
   checkpoint('add note');
   const state=getState(); const active=state.nodes.find(n=>n.id===state.activeNodeId);
   const classification=classifyThought(text,{afterType:active?.type==='note'?null:active?.type,provenance:els.thoughtProvenanceSelect?.value||'designer'});
-  const scoped=workspaceMapMode==='aggregate'?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state); const placement=visibleCanvasPlacement(scoped.nodes.length+2);
-  const selectedHotspotId=workspaceMapMode==='aggregate' ? (active?.meta?.hotspotId || state.selectedHotspotId || null) : state.selectedHotspotId;
+  const scoped=isMultiHotspotMode()?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state); const placement=visibleCanvasPlacement(scoped.nodes.length+2);
+  const selectedHotspotId=isMultiHotspotMode() ? (active?.meta?.hotspotId || state.selectedHotspotId || null) : state.selectedHotspotId;
   let created=null;
   updateState(s=>{
     const provenance=els.thoughtProvenanceSelect?.value||'designer';
@@ -3401,6 +3478,7 @@ function captureUndoUI(){
   return {
     workspaceMapMode,
     mapWorkspaceViews:structuredClone(mapWorkspaceViews),
+    aggregateScopeFilter,
     aggregateHotspotFilter,
     aggregateChunkFilter,
     aggregateTypeFilter,
@@ -3415,8 +3493,9 @@ function captureUndoUI(){
   };
 }
 function restoreUndoUI(ui={}){
-  workspaceMapMode=ui.workspaceMapMode==='aggregate'?'aggregate':'focus';
-  mapWorkspaceViews=ui.mapWorkspaceViews?structuredClone(ui.mapWorkspaceViews):{focus:null,aggregate:null};
+  workspaceMapMode=['workspace','aggregate'].includes(ui.workspaceMapMode)?ui.workspaceMapMode:'focus';
+  mapWorkspaceViews=ui.mapWorkspaceViews?structuredClone(ui.mapWorkspaceViews):{focus:null,workspace:null,aggregate:null};
+  aggregateScopeFilter=ui.aggregateScopeFilter||'all';
   aggregateHotspotFilter=ui.aggregateHotspotFilter||'all';
   aggregateChunkFilter=ui.aggregateChunkFilter||'all';
   aggregateTypeFilter=ui.aggregateTypeFilter||'all';
@@ -3491,7 +3570,7 @@ function openNodeContext(id,x,y){
     patchState({activeNodeId:id},{silent:true});
     selectedNodeIds.clear();selectedNodeIds.add(id);
     closeNodeContext();renderWorkspace();
-    toast(focusPathRootId?'Pathway isolated. Show all restores the full field.':workspaceMapMode==='aggregate'?'Showing the full aggregate field again.':'Showing the full hotspot trace again.');
+    toast(focusPathRootId?'Pathway isolated. Show all restores the full field.':isMultiHotspotMode()?`Showing the full ${workspaceMapMode==='workspace'?'field':'aggregate'} view again.`:'Showing the full hotspot trace again.');
   };
   menu.querySelector('[data-node-action="group"]')?.addEventListener('click',()=>{
     checkpoint(sameGroup?'ungroup selected':'group selected');
@@ -3583,7 +3662,7 @@ function togglePathFocus(){
   if(focusPathRootId){
     focusPathRootId=null;
     renderWorkspace();
-    toast(workspaceMapMode==='aggregate'?'Showing the full aggregate reasoning field again.':'Showing the full hotspot trace again.');
+    toast(isMultiHotspotMode()?`Showing the full ${workspaceMapMode==='workspace'?'field':'aggregate reasoning'} view again.`:'Showing the full hotspot trace again.');
     return;
   }
   const state=getState();
@@ -3595,7 +3674,7 @@ function togglePathFocus(){
   selectedEdgeId=null;traceIssueNodeIds.clear();
   renderWorkspace();
   const focused=focusTraceAround(workspaceTrace(getState()),id);
-  toast(`Focused on ${focused.nodes.length} reasoning move${focused.nodes.length===1?'':'s'}. Show all restores the ${workspaceMapMode==='aggregate'?'aggregate map':'canvas'}.`);
+  toast(`Focused on ${focused.nodes.length} reasoning move${focused.nodes.length===1?'':'s'}. Show all restores the ${workspaceMapMode==='aggregate'?'aggregate map':workspaceMapMode==='workspace'?'field map':'canvas'}.`);
 }
 
 function showNodeCaseStudy(id){
@@ -3838,7 +3917,7 @@ function inspectCaseStudy(id){
 
 
 function traceIssues(state=getState()){
-  const scoped=workspaceMapMode==='aggregate'?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
+  const scoped=isMultiHotspotMode()?aggregateTrace(state,{ignoreFilters:true}):scopedTrace(state);
   const activeNodes=scoped.nodes.filter(n=>n.status!=='rejected'&&!n.meta?.artifactKind);
   const activeEdges=scoped.edges.filter(e=>e.status!=='rejected'&&!e.meta?.artifact);
   const degree=id=>activeEdges.filter(e=>e.source===id||e.target===id).length;
@@ -3960,7 +4039,7 @@ function updateFrameworkControls(state){
   if(els.arrangeAggregateButton){
     els.arrangeAggregateButton.classList.toggle('active',arranged);
     els.arrangeAggregateButton.setAttribute('aria-pressed',String(arranged));
-    els.arrangeAggregateButton.title=`Arrange the visible ${workspaceMapMode==='focus'?'focus or path':'aggregate'} map using ${framework.label}. Original positions are preserved.`;
+    els.arrangeAggregateButton.title=`Arrange the visible ${workspaceMapMode==='focus'?'focus or path':workspaceMapMode==='workspace'?'field':'aggregate'} map using ${framework.label}. Original positions are preserved.`;
   }
   if(els.reflowArrangeButton)els.reflowArrangeButton.classList.toggle('hidden',!arranged);
   if(els.originalAggregateButton){
@@ -4035,8 +4114,9 @@ function toggleFrameworkLock(){
 
 
 function setWorkspaceMapMode(mode='focus'){
-  const next=mode==='aggregate'?'aggregate':'focus';
+  const next=['workspace','aggregate'].includes(mode)?mode:'focus';
   if(next===workspaceMapMode)return;
+  const previous=workspaceMapMode;
   // Capture the outgoing canvas *before* changing its layout or viewport.
   rememberActiveMapView();
   const saved=mapWorkspaceViews[next];
@@ -4055,17 +4135,26 @@ function setWorkspaceMapMode(mode='focus'){
     patchState({selectedHotspotId:hotspotId},{silent:true});
   }
   workspaceMapMode=next;
+  if(isMultiHotspotMode(previous)&&isMultiHotspotMode(next)){
+    aggregateScopeFilter='all';
+    if(els.aggregateScopeFilter)els.aggregateScopeFilter.value='all';
+    aggregateArrangeSession=null;
+  }else if(isMultiHotspotMode(next)){
+    aggregateArrangeSession=null;
+  }
   selectedEdgeId=null;traceIssueNodeIds.clear();selectedNodeIds.clear();
   if(saved && next==='focus'){
     focusPathRootId=getState().nodes.some(n=>n.id===saved.focusRoot)?saved.focusRoot:null;
     focusArrangeMode=Boolean(saved.arranged);
   }
-  if(saved && next==='aggregate'){
+  if(saved && isMultiHotspotMode(next)){
     aggregateArrangeBlend=saved.arranged?100:0;
     if(saved.arranged && !aggregateArrangeSession){
       const state=getState(),frameworkId=state.frameworkId||'tracework';
       aggregateArrangeSession={frameworkId,before:aggregateOriginalPositions(state),target:frameworkAggregateLayout(state,frameworkId)};
     }
+  }else if(isMultiHotspotMode(next)){
+    aggregateArrangeBlend=0;
   }
   const restored=applySavedMapView(saved);
   if(!restored){
@@ -4073,33 +4162,105 @@ function setWorkspaceMapMode(mode='focus'){
     if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
   }
   renderWorkspace();
-  if(!restored && next==='aggregate'){
+  if(!restored && isMultiHotspotMode(next)){
     setTimeout(()=>{if(workspaceMapMode!==next)return;canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);updateZoomLabel();queueViewportSave();},50);
   }
-  // Save both per-map views, not just the currently selected mode.
+  // Save per-map views, not just the currently selected mode.
   setTimeout(()=>queueViewportSave(),80);
 }
 
 function updateMapModeControls(state){
   if(els.focusMapModeButton) els.focusMapModeButton.classList.toggle('active',workspaceMapMode==='focus');
+  if(els.fieldMapModeButton){
+    els.fieldMapModeButton.classList.toggle('active',workspaceMapMode==='workspace');
+    els.fieldMapModeButton.disabled=!(state.nodes||[]).some(n=>isNodeInActiveWorkspaceField(state,n));
+  }
   if(els.aggregateMapModeButton){
     els.aggregateMapModeButton.classList.toggle('active',workspaceMapMode==='aggregate');
-    els.aggregateMapModeButton.disabled=!(state.nodes||[]).some(n=>isNodeInSelectedWorkspace(state,n));
+    els.aggregateMapModeButton.disabled=!(state.nodes||[]).length;
   }
-  if(els.aggregateControls) els.aggregateControls.classList.toggle('hidden',workspaceMapMode!=='aggregate');
+  if(els.aggregateControls) els.aggregateControls.classList.toggle('hidden',!isMultiHotspotMode());
 }
 
 function resetAggregateFilters({render=true}={}){
-  aggregateHotspotFilter='all'; aggregateChunkFilter='all'; aggregateTypeFilter='all'; aggregateStatusFilter='all';
+  aggregateScopeFilter='all'; aggregateHotspotFilter='all'; aggregateChunkFilter='all'; aggregateTypeFilter='all'; aggregateStatusFilter='all';
+  if(els.aggregateScopeFilter) els.aggregateScopeFilter.value='all';
   if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.value='all';
   if(els.aggregateChunkFilter) els.aggregateChunkFilter.value='all';
   if(els.aggregateTypeFilter) els.aggregateTypeFilter.value='all';
   if(els.aggregateStatusFilter) els.aggregateStatusFilter.value='all';
   focusPathRootId=null; selectedEdgeId=null;
-  if(render && workspaceMapMode==='aggregate') renderWorkspace();
+  if(render && isMultiHotspotMode()) renderWorkspace();
 }
 
 function updateAggregateControls(state){
+  const inSite=effectiveProjectWorkspace(state)==='site';
+  if(els.aggregateControlsLabel){
+    els.aggregateControlsLabel.textContent=workspaceMapMode==='aggregate'
+      ?'ALL PROJECT REASONING · SITE + BUILDINGS'
+      :(inSite?'SITE FIELD':'BUILDING DESIGN FIELD · ALL BUILDINGS');
+  }
+  const buildings=projectBuildings(state);
+  const scopeNodes=state.nodes||[];
+  const siteCount=scopeNodes.filter(n=>isSiteNode(state,n)).length;
+  const buildingCounts=new Map();
+  let unassignedCount=0;
+  scopeNodes.forEach(n=>{
+    if(isSiteNode(state,n))return;
+    const bid=n.meta?.buildingId||null;
+    if(bid&&buildings.some(b=>b.id===bid))buildingCounts.set(bid,(buildingCounts.get(bid)||0)+1);
+    else unassignedCount++;
+  });
+  const totalBuildingNodes=scopeNodes.filter(n=>!isSiteNode(state,n)).length;
+  if(els.aggregateScopeFilter){
+    const showScope=workspaceMapMode==='aggregate' || (!inSite && buildings.length>0);
+    els.aggregateScopeFilter.classList.toggle('hidden',!showScope);
+    if(showScope){
+      const opts=[];
+      if(workspaceMapMode==='aggregate'){
+        opts.push('<option value="all">All workspaces</option>');
+        opts.push(`<option value="site">Site Analysis · ${siteCount}</option>`);
+        opts.push(`<option value="all-buildings">All buildings · ${totalBuildingNodes}</option>`);
+      }else{
+        opts.push('<option value="all">All buildings</option>');
+      }
+      buildings.forEach(b=>{
+        opts.push(`<option value="building:${escapeHtml(b.id)}">${escapeHtml(b.name)} · ${buildingCounts.get(b.id)||0}</option>`);
+      });
+      if(unassignedCount>0){
+        opts.push(`<option value="unassigned">Unassigned · ${unassignedCount}</option>`);
+      }
+      els.aggregateScopeFilter.innerHTML=opts.join('');
+      if([...els.aggregateScopeFilter.options].some(o=>o.value===aggregateScopeFilter)) els.aggregateScopeFilter.value=aggregateScopeFilter;
+      else aggregateScopeFilter=els.aggregateScopeFilter.value='all';
+    }else{
+      aggregateScopeFilter='all';
+      els.aggregateScopeFilter.value='all';
+    }
+  }
+  if(els.aggregateToneLegend){
+    const framework=getFramework(state.frameworkId||'tracework');
+    const sampleBase=framework.id==='freeform'?'#9aa0aa':'#7456e8';
+    const showLegend=(workspaceMapMode==='aggregate' && (siteCount>0||buildings.length>0)) || (!inSite && buildings.length>0);
+    els.aggregateToneLegend.classList.toggle('hidden',!showLegend);
+    if(showLegend){
+      const chips=[];
+      if(workspaceMapMode==='aggregate'){
+        chips.push(`<span class="tw-tone-chip is-site" title="Site nodes use a darker shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:color-mix(in srgb,${sampleBase} 64%,#0f172a)"></i>Site (dark)</span>`);
+      }
+      const mixes=['100%','74%','56%','44%'];
+      buildings.forEach((b,idx)=>{
+        const mix=mixes[Math.min(idx,3)];
+        const suffix=idx===0?'mid':idx===1?'light':'lighter';
+        const swatch=idx===0?sampleBase:`color-mix(in srgb,${sampleBase} ${mix},#ffffff)`;
+        chips.push(`<span class="tw-tone-chip" title="${escapeHtml(b.name)} uses a ${suffix} shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:${swatch}"></i>${escapeHtml(b.name)} (${suffix})</span>`);
+      });
+      els.aggregateToneLegend.innerHTML=chips.join('');
+    }else{
+      els.aggregateToneLegend.innerHTML='';
+    }
+  }
+
   const hotspotCounts=new Map();
   state.nodes.forEach(n=>{ const id=n.meta?.hotspotId; if(id)hotspotCounts.set(id,(hotspotCounts.get(id)||0)+1); });
   const hotspotOptions=['<option value="all">All hotspots</option>',...state.hotspots.filter(h=>hotspotCounts.has(h.id)).map(h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.text)} · ${hotspotCounts.get(h.id)}</option>`)].join('');
@@ -4130,7 +4291,7 @@ function aggregateOriginalPositions(state){
   // Never fabricate TRACEWORK-grammar columns here; framework sorting is Arrange's job.
   // Honour manually saved original placements, while spreading overlapping focus-local
   // node coordinates just enough to make a legible, naturally tangled overview.
-  const nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)),hotspots=state.hotspots||[];
+  const nodes=nodesForCurrentOverviewMode(state),hotspots=state.hotspots||[];
   const hotspotOrder=new Map(hotspots.map((h,i)=>[h.id,i]));
   const hotspotCount=Math.max(1,new Set(nodes.map(n=>n.meta?.hotspotId||'__loose__')).size);
   const out=new Map();
@@ -4263,7 +4424,7 @@ function deoverlapAggregateLayout(nodes,positions,frameworkId='tracework'){
 }
 
 function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracework'){
-  const nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n));
+  const nodes=nodesForCurrentOverviewMode(state);
   const nodeIds=new Set(nodes.map(n=>n.id));
   const scopedState={...state,nodes,edges:(state.edges||[]).filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target))};
   const {groupRank,depth}=reasoningComponentOrder(scopedState);
@@ -4382,9 +4543,16 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
 function aggregateTrace(state,{ignoreFilters=false}={}){
   const positions=currentAggregateArrangement(state);
   const hotspotById=new Map((state.hotspots||[]).map(h=>[h.id,h]));
-  let nodes=(state.nodes||[]).filter(n=>isNodeInSelectedWorkspace(state,n)).map(n=>{ const pos=positions.get(n.id)||{x:n.x||0,y:n.y||0}; return {...n,x:pos.x,y:pos.y}; });
+  let nodes=nodesForCurrentOverviewMode(state).map(n=>{ const pos=positions.get(n.id)||{x:n.x||0,y:n.y||0}; return {...n,x:pos.x,y:pos.y}; });
   if(!ignoreFilters){
     nodes=nodes.filter(n=>{
+      if(aggregateScopeFilter==='site' && !isSiteNode(state,n)) return false;
+      if(aggregateScopeFilter==='all-buildings' && isSiteNode(state,n)) return false;
+      if(aggregateScopeFilter==='unassigned' && (isSiteNode(state,n) || Boolean(n.meta?.buildingId))) return false;
+      if(aggregateScopeFilter.startsWith('building:')){
+        const targetId=aggregateScopeFilter.slice('building:'.length);
+        if(isSiteNode(state,n) || (n.meta?.buildingId||null)!==targetId) return false;
+      }
       const hotspot=hotspotById.get(n.meta?.hotspotId);
       if(aggregateHotspotFilter!=='all' && n.meta?.hotspotId!==aggregateHotspotFilter) return false;
       if(aggregateChunkFilter!=='all' && hotspot?.chunkId!==aggregateChunkFilter) return false;
@@ -4409,7 +4577,7 @@ function focusArrangementKey(state){
   return `${state.frameworkId||'tracework'}|${state.selectedHotspotId||'none'}|${focusPathRootId||'all'}`;
 }
 function focusArrangedTrace(state,scoped){
-  if(!focusArrangeMode||workspaceMapMode==='aggregate')return scoped;
+  if(!focusArrangeMode||isMultiHotspotMode())return scoped;
   const key=focusArrangementKey(state),frameworkId=state.frameworkId||'tracework';
   // Delegate role-aware placement to existing framework layout, but use a distinct
   // focus-only coordinate store. Never pull from aggregate/Original positions.
@@ -4418,7 +4586,7 @@ function focusArrangedTrace(state,scoped){
   return {nodes:scoped.nodes.map(n=>{const pos=positions.get(n.id)||n;return {...n,x:pos.x,y:pos.y};}),edges:scoped.edges};
 }
 function workspaceTrace(state){
-  return workspaceMapMode==='aggregate'?aggregateTrace(state):focusArrangedTrace(state,scopedTrace(state));
+  return isMultiHotspotMode()?aggregateTrace(state):focusArrangedTrace(state,scopedTrace(state));
 }
 
 // Stage C: deliberately reflow the active framework without affecting source positions.
@@ -4433,7 +4601,7 @@ function reflowAggregateMap(){
     setTimeout(()=>{canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);updateZoomLabel();queueViewportSave();},40);
     toast('Focused arrangement regenerated. Original nodes remain unchanged.');return;
   }
-  if(workspaceMapMode!=='aggregate'||aggregateArrangeBlend!==100)return;
+  if(!isMultiHotspotMode()||aggregateArrangeBlend!==100)return;
   const state=getState(),frameworkId=state.frameworkId||'tracework';
   checkpoint(`reflow ${frameworkId} presentation`);
   updateState(st=>st.nodes.forEach(node=>{

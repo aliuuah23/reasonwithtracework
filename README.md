@@ -1,3 +1,37 @@
+# TRACEWORK — E6.1 (27 December 2026)
+
+**E6.1: Per-Node Building Selector, Tonal Scope Shading & 3 Map Modes (`Focus map`, `Field map`, `Aggregate map`).** Built directly on the E6 baseline following live browser testing. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
+
+- **Per-node Building dropdown (no more typing `Building A: ...`):** Whenever a project has buildings, every Building Design node shows a compact dropdown in its top-right corner (`Unassigned`, `Building A`, `Building B`, etc.) and inside **Edit node**. Picking a building immediately assigns or moves that node (and updates its colour shade). Site nodes show a compact `Site` badge.
+- **Tonal scope shading across every framework:** Site and each building keep the exact same node-type colour legend for the active framework, stepped by lightness so they separate at a glance in multi-scope maps: **Site (darkest)** → **Building A (mid)** → **Building B (light)** → **Building C+ (lighter)**, paired with a compact tone legend inside the filter bar.
+- **Three map modes:**
+  - **Focus map** — Reasoning around the selected hotspot in the active workspace or selected building.
+  - **Field map** — Everything inside the active workspace (**Site Analysis** = all Site nodes; **Building Design** = all buildings together + any unassigned nodes).
+  - **Aggregate map** — Every reasoning node across **Site Analysis** and **all Buildings** together.
+- **Scope filter in Field map & Aggregate map:** Filter cleanly by **All workspaces**, **Site Analysis**, **All buildings**, individual buildings (`Building A`, `Building B`), or **Unassigned** alongside the existing hotspot, section, node-type, and status filters.
+- **Exact files changed (7):** `index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js` and all D3.1/E1–E6 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_E6.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as `E6.1 — Per-node building selector, tonal shading and Field map`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+*Every step that adds a node explicitly tells you which node to connect it to.*
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages.
+2. Open **My Trace** (or **Homepage → Show test projects ▾**) and open **TRACEWORK — Shared Quick Brief Test**.
+3. Switch **Workspace** to **Building Design**. Add `Building A` and `Building B` via **＋ Building** (if not already present). Verify the 3 map-mode buttons read **Focus map**, **Field map**, and **Aggregate map**.
+4. Select `Building A` in the top **Building** dropdown. **Click 1 Building hotspot** in the brief to create its `Input` node (call it **`Input A`**). Add 1 reasoning node using the command bar (e.g. `Shared atrium for daylight`). **Connect `Input A` → `Shared atrium for daylight`** by dragging from `Input A`'s right port (`port-out`) to the new node's left port (`port-in`). Confirm both nodes show `Building A` in their top-right dropdown.
+5. Switch the top **Building** dropdown to `Building B`. Confirm the canvas switches cleanly to `Building B` (no `Building A` nodes leak in). **Click the same Building hotspot** to create **`Input B`**. Add 1 reasoning node (e.g. `Shaded courtyard pocket`). **Connect `Input B` → `Shaded courtyard pocket`**. Confirm both nodes show `Building B` in their dropdown and are visibly lighter than `Building A`.
+6. Click **Field map**: confirm the title reads `Building Design — Field map (All buildings)` and **both** `Building A` (mid tone) and `Building B` (lighter tone) appear together with the tone legend and scope filter dropdown (`All buildings`, `Building A`, `Building B`). Test filtering **Field map** to `Building A` only, then back to **All buildings**.
+7. Test the **per-node dropdown**: in **Field map**, change `Shaded courtyard pocket`'s card dropdown from `Building B` to `Building A`. Confirm its colour shade updates immediately to match `Building A`'s mid tone. Change it back to `Building B` and confirm it returns to the lighter tone. (Also test **double-clicking** the node to verify the **Building** dropdown appears inside **Edit**.)
+8. Switch **Workspace** to **Site Analysis** and click **Focus map** (if not already there). **Click 1 Site hotspot** to create **`Site Input`**. Add 1 Site reasoning node (e.g. `Afternoon glare on west edge`). **Connect `Site Input` → `Afternoon glare on west edge`**. Confirm both show the dark **`Site`** badge and darker tonal shade.
+9. Click **Aggregate map**: confirm the title reads `Project reasoning — Aggregate map` and **all three groups** (`Site` darkest → `Building A` mid → `Building B` light) appear together in one field, even with their connections intact. Switch the **Framework** dropdown (e.g. to `TRACEWORK Grammar` or `Requirements Elicitation`) and confirm the tonal darkness hierarchy stays consistent across the framework's colours.
+10. Reload the page and reopen the project from **My Trace**: verify `Site`, `Building A`, and `Building B` keep their assigned dropdowns, connections, and separate **Focus map** views intact.
+
+---
+
 # TRACEWORK — E6 (27 December 2026)
 
 **E6: Building Reasoning Map.** Built directly on the user-accepted E5 baseline. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
