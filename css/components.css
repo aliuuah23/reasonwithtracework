@@ -1678,3 +1678,148 @@ html.tutorial-tour-active{overflow:hidden}
 .tw-tone-swatch{width:9px;height:9px;border-radius:999px;flex:0 0 9px;background:var(--tone-swatch-color, #64748b);border:1px solid rgba(15,23,42,.18)}
 .tw-tone-chip.is-site{background:#eef2f6;border-color:#cbd5e1}
 @media(max-width:700px){#workspaceView .aggregate-tone-legend{margin-left:0;padding-left:0;border-left:0}}
+
+/* E6.2: Slimmer, non-shifting ribbon & right-panel cleanup. */
+#workspaceView .canvas-heading-group{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px 10px;
+  flex-wrap:nowrap;
+  min-width:0;
+}
+#workspaceView .canvas-title-cluster{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  flex:1 1 auto;
+}
+#workspaceView .canvas-title-cluster h2{
+  margin:0;
+  font-size:15px;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+#workspaceView .canvas-title-cluster .branch-count{
+  flex:0 0 auto;
+  height:20px;
+  padding:0 7px;
+  font-size:9.5px;
+}
+#workspaceView .canvas-primary-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+}
+#workspaceView .canvas-toolbar .d2-prominent-tools-button{
+  height:26px;
+  min-height:26px;
+  padding:0 9px;
+  font-size:10.5px;
+  line-height:1;
+  border-radius:7px;
+  box-shadow:none;
+  white-space:nowrap;
+}
+#workspaceView .canvas-toolbar .map-mode-toggle{
+  padding:2px;
+  height:26px;
+  box-sizing:border-box;
+  flex:0 0 auto;
+}
+#workspaceView .canvas-toolbar .map-mode-button{
+  height:20px;
+  padding:0 8px;
+  font-size:10px;
+  line-height:20px;
+}
+#workspaceView .canvas-toolbar .framework-control{
+  min-height:26px;
+  height:26px;
+  padding:1px 3px 1px 7px;
+  box-sizing:border-box;
+}
+#workspaceView .canvas-toolbar .framework-control select{
+  height:22px;
+  padding:1px 20px 1px 6px;
+  font-size:10px;
+}
+#workspaceView .canvas-toolbar #suggestFrameworkButton{
+  height:26px;
+  min-height:26px;
+  padding:0 8px;
+  font-size:10px;
+  line-height:1;
+}
+#workspaceView .canvas-toolbar .framework-lock-button{
+  width:26px;
+  min-width:26px;
+  height:26px;
+  min-height:26px;
+  border-radius:8px;
+}
+#workspaceView .canvas-toolbar .tool-button,
+#workspaceView .canvas-toolbar .trace-check-button{
+  height:26px;
+  min-height:26px;
+  padding:0 8px;
+  font-size:10px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+#workspaceView .canvas-toolbar .zoom-control{
+  height:26px;
+  box-sizing:border-box;
+}
+#workspaceView .canvas-toolbar .zoom-control .tool-button{
+  height:24px;
+  min-height:24px;
+  min-width:26px;
+  padding:0 6px;
+}
+#workspaceView .canvas-toolbar .zoom-control span{
+  padding:0 6px;
+  line-height:24px;
+  min-width:40px;
+}
+#workspaceView .canvas-toolbar .aggregate-layout-toggle{
+  height:26px;
+  padding:2px;
+  box-sizing:border-box;
+  flex-wrap:nowrap;
+}
+#workspaceView .canvas-toolbar .aggregate-layout-toggle .aggregate-action{
+  height:20px;
+  padding:0 8px;
+  font-size:10px;
+  line-height:20px;
+}
+#workspaceView .toolbar-actions{
+  padding-top:5px;
+  border-top:1px solid var(--border);
+  gap:4px;
+}
+#workspaceView .aggregate-controls{
+  margin-top:4px;
+  padding-top:4px;
+  border-top:1px solid var(--border);
+  max-width:none;
+  gap:4px 6px;
+}
+#workspaceView .aggregate-controls select{
+  height:24px;
+  padding:0 20px 0 8px;
+  font-size:9.5px;
+}
+#workspaceView .inspector-panel-actions{
+  justify-content:flex-end;
+}

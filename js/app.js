@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=e6-1-field-map-tones';
+import { renderGraph } from './graph/graph-renderer.js?v=e6-2-ribbon-tone-prefill';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -372,7 +372,6 @@ function bindGlobalEvents(){
     openImageReferenceUploader({linkedSourceId:selected&&!selected.meta?.artifactKind?selected.id:null});
   };
   $('#imageReferenceDockButton')?.addEventListener('click',addImageFromSelection);
-  $('#imageReferenceInspectorButton')?.addEventListener('click',addImageFromSelection);
   const workspaceAcceptsImage=()=>Boolean(getState().brief)&&!els.workspace?.classList.contains('hidden')&&
     document.getElementById('modalBackdrop')?.classList.contains('hidden');
   // Ctrl/Cmd+V copies image data into a NEW reference node from the workspace.
@@ -1166,11 +1165,11 @@ function renderWorkspace(){
     const mapCount=new Set(visibleTrace.nodes.map(n=>n.meta?.hotspotId).filter(Boolean)).size;
     $('#branchCount').textContent=`${visibleTrace.nodes.length} nodes · ${mapCount} ${mapCount===1?'map':'maps'}`;
     if(workspaceMapMode==='aggregate'){
-      $('#canvasTitle').textContent='Project reasoning — Aggregate map';
+      $('#canvasTitle').textContent='Project — Aggregate map';
     }else{
       $('#canvasTitle').textContent=effectiveProjectWorkspace(state)==='site'
         ?'Site Analysis — Field map'
-        :'Building Design — Field map (All buildings)';
+        :'Building Design — Field map';
     }
   }else{
     $('#branchCount').textContent=`${scopedBranches.length || 1} ${(scopedBranches.length || 1)===1?'path':'paths'}`;
@@ -2814,28 +2813,79 @@ async function createSeparateWorkspaceTestProject(){
   }finally{if(button)button.disabled=false;}
 }
 
-// E4.6: A new, separately named shared-brief quick test. Original Quick Test,
-// Long Test, all real saved projects and their hotspots are left untouched.
-const SHARED_QUICK_TEST_ID='tracework-shared-quick-brief-e4-5';
+// E6.2: A separately named, pre-populated TRACEWORK Grammar shared-brief test.
+// Older test projects (including tracework-shared-quick-brief-e4-5) and all real
+// saved projects remain completely untouched.
+const SHARED_QUICK_TEST_ID='tracework-shared-quick-brief-e6-2';
 async function createSharedQuickBriefTestProject(){
   const button=document.getElementById('createSharedQuickBriefTestButton');
   if(button)button.disabled=true;
   try{
     if(loadProject(SHARED_QUICK_TEST_ID)){
-      openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test opened.');return;
+      openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test (E6.2) opened.');return;
     }
     const now=new Date().toISOString();
+    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>({
+      id,type,label,branchId,status:'active',x,y,
+      meta:{hotspotId,provenance:type==='input'?'brief':'designer',...(type==='input'?{source:'brief'}:{}),...scope},
+      createdAt:now,updatedAt:now
+    });
+    const mkEdge=(id,source,target)=>({id,source,target,status:'active'});
+    const siteScope={projectWorkspace:'site'};
+    const baScope={buildingId:'bldg-test-a'};
+    const bbScope={buildingId:'bldg-test-b'};
+    const nodes=[
+      // Site Analysis — pedestrian route (shared-quick-hotspot-1)
+      mkNode('e62-site-in-1','input','pedestrian route','trace-site-hotspot-shared-quick-hotspot-1','shared-quick-hotspot-1',40,60,siteScope),
+      mkNode('e62-site-int-1','interpretation','Continuous spine linking the forecourt to both learning buildings','trace-site-hotspot-shared-quick-hotspot-1','shared-quick-hotspot-1',330,60,siteScope),
+      mkNode('e62-site-con-1','consequence','Maintain an unobstructed 4 m shaded walkway along the central axis','trace-site-hotspot-shared-quick-hotspot-1','shared-quick-hotspot-1',620,60,siteScope),
+      // Site Analysis — afternoon shade (shared-quick-hotspot-4)
+      mkNode('e62-site-in-2','input','afternoon shade','trace-site-hotspot-shared-quick-hotspot-4','shared-quick-hotspot-4',40,260,siteScope),
+      mkNode('e62-site-grd-1','grounding','West-facing walkway receives intense low-angle sun after 14:00','trace-site-hotspot-shared-quick-hotspot-4','shared-quick-hotspot-4',330,260,siteScope),
+      // Building A — flexible learning hall (shared-quick-hotspot-6)
+      mkNode('e62-ba-in-1','input','flexible learning hall','trace-bldg-test-a-shared-quick-hotspot-6','shared-quick-hotspot-6',40,60,baScope),
+      mkNode('e62-ba-int-1','interpretation','Single column-free hall supporting lectures, crits, and group studio','trace-bldg-test-a-shared-quick-hotspot-6','shared-quick-hotspot-6',330,60,baScope),
+      mkNode('e62-ba-con-1','consequence','Span 12 m clear hall with acoustic folding partitions along the east bay','trace-bldg-test-a-shared-quick-hotspot-6','shared-quick-hotspot-6',620,60,baScope),
+      mkNode('e62-ba-goal-1','goal','Enable rapid reconfiguration between 20-person seminar and 80-person crit','trace-bldg-test-a-shared-quick-hotspot-6','shared-quick-hotspot-6',910,60,baScope),
+      // Building A — courtyard view (shared-quick-hotspot-7) — intentionally open at Interpretation for testing
+      mkNode('e62-ba-in-2','input','courtyard view','trace-bldg-test-a-shared-quick-hotspot-7','shared-quick-hotspot-7',40,60,baScope),
+      mkNode('e62-ba-int-2','interpretation','Visual link from the learning hall into the shaded central courtyard','trace-bldg-test-a-shared-quick-hotspot-7','shared-quick-hotspot-7',330,60,baScope),
+      // Building B — quiet workshop (shared-quick-hotspot-8)
+      mkNode('e62-bb-in-1','input','quiet workshop','trace-bldg-test-b-shared-quick-hotspot-8','shared-quick-hotspot-8',40,60,bbScope),
+      mkNode('e62-bb-int-1','interpretation','Acoustic buffer separating fabrication noise from adjacent study bays','trace-bldg-test-b-shared-quick-hotspot-8','shared-quick-hotspot-8',330,60,bbScope),
+      mkNode('e62-bb-eval-1','evaluation','Timber baffles reduce reverberation without blocking north clerestory daylight','trace-bldg-test-b-shared-quick-hotspot-8','shared-quick-hotspot-8',620,60,bbScope),
+      // Building B — sheltered entrance (shared-quick-hotspot-10)
+      mkNode('e62-bb-in-2','input','sheltered entrance','trace-bldg-test-b-shared-quick-hotspot-10','shared-quick-hotspot-10',40,60,bbScope),
+      mkNode('e62-bb-con-1','consequence','Recessed 3 m canopy overhang aligned with the site pedestrian route','trace-bldg-test-b-shared-quick-hotspot-10','shared-quick-hotspot-10',330,60,bbScope)
+    ];
+    const edges=[
+      mkEdge('e62-e-1','e62-site-in-1','e62-site-int-1'),
+      mkEdge('e62-e-2','e62-site-int-1','e62-site-con-1'),
+      mkEdge('e62-e-3','e62-site-in-2','e62-site-grd-1'),
+      mkEdge('e62-e-4','e62-ba-in-1','e62-ba-int-1'),
+      mkEdge('e62-e-5','e62-ba-int-1','e62-ba-con-1'),
+      mkEdge('e62-e-6','e62-ba-con-1','e62-ba-goal-1'),
+      mkEdge('e62-e-7','e62-ba-in-2','e62-ba-int-2'),
+      mkEdge('e62-e-8','e62-bb-in-1','e62-bb-int-1'),
+      mkEdge('e62-e-9','e62-bb-int-1','e62-bb-eval-1'),
+      mkEdge('e62-e-10','e62-bb-in-2','e62-bb-con-1')
+    ];
     const project={version:2,projectId:SHARED_QUICK_TEST_ID,
-      projectName:'TRACEWORK — Shared Quick Brief Test',brief:SHARED_QUICK_TEST_BRIEF,
+      projectName:'TRACEWORK — Shared Quick Brief Test (E6.2)',brief:SHARED_QUICK_TEST_BRIEF,
       briefMode:'quick',briefChunks:[],activeBriefChunkId:null,sourceFileName:'',
       sharedQuickBrief:true,isSiteBuildingTestProject:true,
-      frameworkId:'freeform',frameworkLocked:false,
-      projectWorkspace:'site',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
-      hotspots:sharedQuickTestHotspots(),selectedHotspotId:null,
-      nodes:[],edges:[],activeNodeId:null,activeBranchId:'branch-1',
+      frameworkId:'tracework',frameworkLocked:false,
+      projectWorkspace:'building',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
+      buildings:[
+        {id:'bldg-test-a',name:'Building A',createdAt:now},
+        {id:'bldg-test-b',name:'Building B',createdAt:now}
+      ],
+      activeBuildingId:'bldg-test-a',
+      hotspots:sharedQuickTestHotspots(),selectedHotspotId:'shared-quick-hotspot-6',
+      nodes,edges,activeNodeId:'e62-ba-in-1',activeBranchId:'trace-bldg-test-a-shared-quick-hotspot-6',
       view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now};
     if(!ensureProject(project))throw new Error('Browser storage did not save shared test');
-    openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test created and opened.');
+    openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test (E6.2) created and opened.');
   }catch(err){console.error('Shared Quick Brief test creation failed',err);
     toast('Could not save the new test project. Existing projects were not changed.');
   }finally{if(button)button.disabled=false;}
@@ -4240,15 +4290,15 @@ function updateAggregateControls(state){
   }
   if(els.aggregateToneLegend){
     const framework=getFramework(state.frameworkId||'tracework');
-    const sampleBase=framework.id==='freeform'?'#9aa0aa':'#7456e8';
+    const sampleBase=framework.id==='freeform'?'#8d93a0':'#7456e8';
     const showLegend=(workspaceMapMode==='aggregate' && (siteCount>0||buildings.length>0)) || (!inSite && buildings.length>0);
     els.aggregateToneLegend.classList.toggle('hidden',!showLegend);
     if(showLegend){
       const chips=[];
       if(workspaceMapMode==='aggregate'){
-        chips.push(`<span class="tw-tone-chip is-site" title="Site nodes use a darker shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:color-mix(in srgb,${sampleBase} 64%,#0f172a)"></i>Site (dark)</span>`);
+        chips.push(`<span class="tw-tone-chip is-site" title="Site nodes use a darker shade of each node type colour"><i class="tw-tone-swatch" style="--tone-swatch-color:color-mix(in srgb,${sampleBase} 58%,#0f172a)"></i>Site (dark)</span>`);
       }
-      const mixes=['100%','74%','56%','44%'];
+      const mixes=['100%','58%','40%','28%'];
       buildings.forEach((b,idx)=>{
         const mix=mixes[Math.min(idx,3)];
         const suffix=idx===0?'mid':idx===1?'light':'lighter';

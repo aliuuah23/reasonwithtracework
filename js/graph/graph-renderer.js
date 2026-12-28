@@ -281,6 +281,9 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
   bindConnectionPorts({surface:els.surface,svg:els.svg,nodesRoot:els.nodes,positions,nodesById,edges,onConnect,canConnect,getScale,nodeAnchor});
 }
 
+function canonicalFallbackColor(type){
+  return ({input:'#64748b',interpretation:'#7456e8',grounding:'#16847b',consequence:'#d17a18',evaluation:'#bd4b77',goal:'#3c8f5e',note:'#8d93a0'})[type]||'#64748b';
+}
 function scopeControlMarkup(scope,buildings=[]){
   if(scope?.isSite)return '<span class="node-scope-badge is-site" title="Site Analysis node">Site</span>';
   if(Array.isArray(buildings)&&buildings.length>0){
@@ -328,7 +331,7 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,
   const framework=getFramework(frameworkId);
   const frameworkRole=frameworkRoleForNode(n,frameworkId);
   const visibleRole=framework.id==='freeform'?(typeLabels[n.type]||n.type):(frameworkRole?.label||typeLabels[n.type]||n.type);
-  const roleColor=frameworkRole?.color||'var(--node-color)';
+  const roleColor=frameworkRole?.color||canonicalFallbackColor(n.type);
   const baseHelp=framework.id==='tracework'||framework.id==='freeform'
     ? (nodeGuidance[n.type]?.use||'')
     : `${frameworkRole?.description||'This is how the current thought is being read through this framework.'} Lens: ${framework.label}${framework.source?` · ${framework.source}`:''}.`;
@@ -348,7 +351,7 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,
   const provenanceChip=`<span class="node-provenance" title="Attribution${name?' · '+escapeHtml(name):''}">${escapeHtml(provenance)}${name?' · '+escapeHtml(name):''}</span>`;
   const activityChip=activityLabel?`<span class="node-provenance" title="Generation Activity${n.meta?.activityDetails?' · '+escapeHtml(n.meta.activityDetails):''}">${escapeHtml(activityLabel)}</span>`:'';
   const recordChip=recordLabel?`<span class="node-provenance" title="Supporting Record${n.meta?.recordTitle?' · '+escapeHtml(n.meta.recordTitle):''}">${escapeHtml(recordLabel)}</span>`:'';
-  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${n.type==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${n.type}" data-framework-role="${escapeHtml(frameworkRole?.id||n.type)}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--base-node-color:${roleColor};--node-color:${roleColor};${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
+  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${n.type==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${n.type}" data-framework-role="${escapeHtml(frameworkRole?.id||n.type)}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--base-node-color:${roleColor};${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
     ${ports}<div class="node-accent"></div>${locked?'<span class="node-lock-pill" title="Position locked">LOCKED</span>':''}${grouped?'<span class="node-group-pill" title="Moves with its group">GROUP</span>':''}<div class="node-body">
       <div class="node-head-row"><div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${n.type==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>${scopeControl}</div>
       <div class="node-label ${n.meta?.deliberateBlank&&!n.label?'tw-blank-placeholder':''}">${escapeHtml(n.label||(n.meta?.deliberateBlank?'Write a thought or leave this gap unresolved…':''))}</div>
