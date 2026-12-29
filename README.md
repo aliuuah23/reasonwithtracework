@@ -1,3 +1,25 @@
+# TRACEWORK — G1.1 (29 December 2026)
+
+**G1.1: Drawing Stage Button in Command Line.** Built directly on **G1**. **G1.1 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
+
+- **Command line shortcut (`index.html`, `js/app.js`):** Added **`＋ Drawing stage`** (`#drawingStageDockButton`) in the workspace command line (`.thought-actions`) directly beside **`＋ Image / Reference`**, wired to the existing `openDrawingStageModal()` flow so drawing stages can be added directly from **Workspace** as well as from top-nav **My Trace**.
+- **Exact files changed (4):** `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/*`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `js/graph/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_G1.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G1.1 — Drawing Stage Command Line Button`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G1.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen a saved test copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. In **Workspace**, check the bottom command line beside **`＋ Image / Reference`**. Confirm **`＋ Drawing stage`** sits cleanly beside it with aligned height and no clipping or overlap (check both normal and narrower window widths).
+4. Click **`＋ Drawing stage`** in the command line. Confirm the **`Add drawing stage`** modal opens with the current **Workspace scope** preselected. Upload a PNG/JPEG/WebP image, enter a **Drawing title**, choose a **Reasoning stage**, and click **`Add drawing stage`**.
+5. Open top-nav **My Trace** and confirm the new drawing stage appears inside **`Drawing / Event Sequence`**, the **`Drawings`** tile in **`Saved workspaces`** increments, and homepage **Your traces** reflects the updated drawing count.
+6. Confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — G1 (29 December 2026)
 
 **G1: Drawing / Event Sequence.** Built directly on the user-accepted **F6.3** baseline (all F6.3 live browser tests passed). **G1 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**

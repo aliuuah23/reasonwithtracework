@@ -1,3 +1,8 @@
+## G1.1 — Drawing Stage Command Line Button (29 December 2026)
+
+- **Added **`＋ Drawing stage`** to the workspace command line (`index.html`, `js/app.js`):** Added `#drawingStageDockButton` inside `.thought-actions` directly beside `#imageReferenceDockButton` (**`＋ Image / Reference`**), wired directly to `openDrawingStageModal()` so drawing stages can be added from **Workspace** as well as top-nav **My Trace**.
+- Bumped cache-buster to `g1-1-drawing-stage-dock` in `index.html` (`js/app.js`). `css/components.css` and `js/ui/trace-panel.js` remain at `g1-drawing-event-sequence` (unchanged). Exact 4 files changed: `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. All D3.1/E1–G1 saved data formats remain untouched. G1.1 is not yet deployed, browser-tested, or user-accepted; G2–G7 have not started.
+
 ## G1 — Drawing / Event Sequence (29 December 2026)
 
 - **Added Drawing / Event Sequence in top-nav `My Trace` (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`):** Added `#addDrawingStageButton` (**`＋ Add drawing stage`**) in `.trace-actions` and a full-width **`Drawing / Event Sequence`** card in `renderTraceDashboard(state)` with stage badges (`Stage 1`, `Stage 2`, …), compressed PNG/JPEG/WebP thumbnails (`900px` / JPEG `.72`→`.48` / `760KB` per-image / `3.2MB` project storage guard), **Workspace scope**, **Reasoning stage** (existing ontology labels only — no new `Event` node type), optional **Linked reasoning node**, optional **Short note**, and optional **Source reference**.

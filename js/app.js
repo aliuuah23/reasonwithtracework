@@ -477,6 +477,7 @@ function bindGlobalEvents(){
     openImageReferenceUploader({linkedSourceId:selected&&!selected.meta?.artifactKind?selected.id:null});
   };
   $('#imageReferenceDockButton')?.addEventListener('click',addImageFromSelection);
+  $('#drawingStageDockButton')?.addEventListener('click',()=>openDrawingStageModal());
   const workspaceAcceptsImage=()=>Boolean(getState().brief)&&!els.workspace?.classList.contains('hidden')&&
     document.getElementById('modalBackdrop')?.classList.contains('hidden');
   // Ctrl/Cmd+V copies image data into a NEW reference node from the workspace.
