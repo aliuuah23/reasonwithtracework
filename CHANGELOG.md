@@ -1,3 +1,10 @@
+## F6.1 — Complete Hotspot Filter Dropdown (29 December 2026)
+
+- **Show all highlighted hotspots including `· 0` (`js/app.js`):** Updated `updateAggregateControls()` so `#aggregateHotspotFilter` includes every non-archived highlighted hotspot with non-empty text for the active view (including hotspots with `0` nodes yet), ordered by brief position `(start)`. Scoped `filterPool` through `matchesAggregateScopeFilter()` for accurate counts in both **Aggregate map** and **Field map**, while defensively keeping any hotspot present in `hotspotCounts`.
+- **Scoped dropdown grouping (`js/app.js`):** In **Aggregate map** → **Combined**, grouped options under `<optgroup label="Site Analysis">` and `<optgroup label="Building Design">` when both scopes have hotspots; kept flat lists for **Site Only** (Site hotspots only), **Selected Building** (Building hotspots only), and **Field map** (active workspace hotspots).
+- **Empty-filter messaging & safe auto-fit (`js/app.js`):** Updated `renderWorkspace()` to display contextual `#canvasEmpty` copy when `isMultiHotspotMode() && !hasNodes` (distinguishing a `0`-node hotspot filter from general filter/scope emptiness, and restoring D3.1's default `Choose a phrase to begin.` copy in **Focus map** or when nodes exist). Guarded `refitAggregate()` against calling `fitGraph()` while `#graphViewport` is hidden.
+- Bumped cache-buster to `f6-1-all-hotspots-dropdown` in `index.html` (`js/app.js`). Exact 4 files changed: `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/*`, `js/core/*`, `js/ui/*`, `js/graph/*`, `data/*`, and all D3.1/E1–F6 saved data formats remain untouched. F6.1 is not yet browser-tested or user-accepted; G-series has not started.
+
 ## F6 — Saving Relationships and filter bar cleanup (29 December 2026)
 
 - **Removed `All sections` dropdown (`index.html`, `js/app.js`):** Removed `#aggregateChunkFilter` from `#aggregateControls` and cleaned up `aggregateChunkFilter` state, `cacheEls()` binding, `onchange` handler, `captureUndoUI()` / `restoreUndoUI()`, `resetAggregateFilters()`, `updateAggregateControls()`, and `aggregateTrace()`.

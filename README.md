@@ -1,3 +1,26 @@
+# TRACEWORK — F6.1 (29 December 2026)
+
+**F6.1: Complete Hotspot Filter Dropdown.** Built directly on F6 (all other F6 checks passed in browser testing). **F6.1 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**
+
+- **All highlighted hotspots shown in `All hotspots` (`js/app.js`):** Updated `updateAggregateControls()` so `#aggregateHotspotFilter` lists every non-archived highlighted hotspot for the active view — including `· 0` hotspots with no nodes yet — ordered by position in the brief. Scoped `filterPool` through `matchesAggregateScopeFilter()` so counts match the active scope in both **Aggregate map** and **Field map**, and never hides a hotspot that has visible nodes.
+- **Scoped grouping in `Combined` (`js/app.js`):** In **Aggregate map** → **Combined**, when both Site and Building hotspots exist, options are grouped under **`Site Analysis`** and **`Building Design`** `<optgroup>` headings. **Site Only** lists all Site hotspots; **Selected Building** lists all Building hotspots; **Field map** lists all hotspots for the active workspace.
+- **Clear empty-filter canvas message & safe refit (`js/app.js`):** Updated `renderWorkspace()` to explain when a selected hotspot (`· 0`) or filter combination has no nodes in the active view (restoring the default D3.1 `Choose a phrase to begin.` copy in **Focus map** or when nodes are visible). Guarded `refitAggregate()` so it skips `fitGraph()` when `#graphViewport` is hidden.
+- **Exact files changed (4):** `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/*`, `js/core/*`, `js/ui/*`, `js/graph/*`, `data/*`, ontology, frameworks, and all D3.1/E1–F6 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_F6.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F6.1 — Complete Hotspot Filter Dropdown`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F6.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open). Switch **Workspace** → **All workspaces** (or **Aggregate map** → **Combined** → **`Site + Building A`**). Open **`All hotspots`** and confirm all **10** highlighted hotspots appear grouped under **`Site Analysis`** and **`Building Design`**, including `mature trees · 0`, `quiet workshop · 0`, and `sheltered entrance · 0`.
+3. Select a **`· 0`** hotspot (e.g. **`mature trees · 0`**). Confirm the canvas shows **`No nodes in this view for “mature trees”.`** with guidance to switch to **Focus map** or choose **All hotspots / Reset filters**. Switch back to **`All hotspots`** (or click **Reset filters**) and confirm the map returns and auto-fits cleanly.
+4. Click **`Site Only`** and confirm **`All hotspots`** shows all **5** Site hotspots (including `mature trees · 0`). Click **`Selected Building`** and confirm **`All hotspots`** shows all **5** Building hotspots (including `quiet workshop · 0` and `sheltered entrance · 0`). Switch to **Field map** inside **Site Analysis** and **Building Design** and confirm every workspace hotspot appears.
+5. **Building new maps:** Highlight a new phrase in **Your brief** (or use **+ Add phrase**) in **Site Analysis** or **Building Design**. Switch to **Field map** or **Aggregate map** and confirm the new hotspot appears immediately in **`All hotspots`** with **`· 0`**. Create a node on that hotspot in **Focus map**, return to **Field map** / **Aggregate map**, and confirm the count updates to **`· 1`** (and **zero console errors**).
+
+---
+
 # TRACEWORK — F6 (29 December 2026)
 
 **F6: Saving Relationships and filter bar cleanup.** Built directly on the user-accepted F5 baseline. **F6 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**

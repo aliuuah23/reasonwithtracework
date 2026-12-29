@@ -566,7 +566,7 @@ function bindGlobalEvents(){
   };
   const refitAggregate=()=>{
     setTimeout(()=>{
-      if(!isMultiHotspotMode())return;
+      if(!isMultiHotspotMode()||els.graphViewport?.classList.contains('hidden'))return;
       canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
       updateZoomLabel();
       queueViewportSave();
@@ -1813,6 +1813,23 @@ function renderWorkspace(){
 
   const visibleTrace=workspaceTrace(state);
   const hasNodes=visibleTrace.nodes.length>0;
+  const emptyTitle=els.canvasEmpty?.querySelector('h3');
+  const emptyBody=els.canvasEmpty?.querySelector('p');
+  if(emptyTitle && emptyBody){
+    if(isMultiHotspotMode() && !hasNodes){
+      if(aggregateHotspotFilter!=='all'){
+        const selectedSpot=(state.hotspots||[]).find(h=>h.id===aggregateHotspotFilter);
+        emptyTitle.textContent=`No nodes in this view for “${selectedSpot?.text||'this hotspot'}”.`;
+        emptyBody.textContent='Switch to Focus map to start tracing this phrase, or choose All hotspots / Reset filters.';
+      }else{
+        emptyTitle.textContent='No nodes match the current filters.';
+        emptyBody.textContent='Choose All hotspots, adjust the filter dropdowns, or click Reset filters.';
+      }
+    }else{
+      emptyTitle.textContent='Choose a phrase to begin.';
+      emptyBody.textContent='TRACEWORK will help you make the reasoning between language and spatial consequence visible.';
+    }
+  }
   els.canvasEmpty.classList.toggle('hidden',hasNodes);
   els.graphViewport.classList.toggle('hidden',!hasNodes);
 
@@ -5598,10 +5615,38 @@ function updateAggregateControls(state){
     }
   }
 
-  const filterPool=workspaceMapMode==='aggregate'?nodesForActiveAggregateScope(state):(state.nodes||[]);
+  const filterPool=(workspaceMapMode==='aggregate'?nodesForActiveAggregateScope(state):(state.nodes||[])).filter(n=>matchesAggregateScopeFilter(state,n));
   const hotspotCounts=new Map();
   filterPool.forEach(n=>{ const id=n.meta?.hotspotId; if(id)hotspotCounts.set(id,(hotspotCounts.get(id)||0)+1); });
-  const hotspotOptions=['<option value="all">All hotspots</option>',...state.hotspots.filter(h=>hotspotCounts.has(h.id)).map(h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.text)} · ${hotspotCounts.get(h.id)}</option>`)].join('');
+  const eligibleHotspots=(state.hotspots||[])
+    .filter(h=>h && String(h.text||'').trim())
+    .filter(h=>{
+      if(hotspotCounts.has(h.id))return true;
+      if(h.archived)return false;
+      if(workspaceMapMode==='aggregate'){
+        const spotScope=hotspotWorkspaceScope(state,h);
+        if(viewMode==='site')return spotScope==='site';
+        if(viewMode==='building')return spotScope==='building';
+        return true;
+      }
+      return true;
+    })
+    .slice()
+    .sort((a,b)=>(Number(a.start)||0)-(Number(b.start)||0));
+  const renderHotspotOpt=h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.text)} · ${hotspotCounts.get(h.id)||0}</option>`;
+  let hotspotOptions='<option value="all">All hotspots</option>';
+  if(workspaceMapMode==='aggregate' && viewMode==='combined'){
+    const siteSpots=eligibleHotspots.filter(h=>hotspotWorkspaceScope(state,h)==='site');
+    const buildingSpots=eligibleHotspots.filter(h=>hotspotWorkspaceScope(state,h)!=='site');
+    if(siteSpots.length && buildingSpots.length){
+      hotspotOptions+=`<optgroup label="Site Analysis">${siteSpots.map(renderHotspotOpt).join('')}</optgroup>`;
+      hotspotOptions+=`<optgroup label="Building Design">${buildingSpots.map(renderHotspotOpt).join('')}</optgroup>`;
+    }else{
+      hotspotOptions+=eligibleHotspots.map(renderHotspotOpt).join('');
+    }
+  }else{
+    hotspotOptions+=eligibleHotspots.map(renderHotspotOpt).join('');
+  }
   if(els.aggregateHotspotFilter){ els.aggregateHotspotFilter.innerHTML=hotspotOptions; if([...els.aggregateHotspotFilter.options].some(o=>o.value===aggregateHotspotFilter)) els.aggregateHotspotFilter.value=aggregateHotspotFilter; else aggregateHotspotFilter=els.aggregateHotspotFilter.value='all'; }
 
   const framework=getFramework(state.frameworkId||'tracework');
