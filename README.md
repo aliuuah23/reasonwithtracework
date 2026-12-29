@@ -1,3 +1,28 @@
+# TRACEWORK — F6 (29 December 2026)
+
+**F6: Saving Relationships and filter bar cleanup.** Built directly on the user-accepted F5 baseline. **F6 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**
+
+- **Removed `All sections` dropdown (`index.html`, `js/app.js`):** Removed `#aggregateChunkFilter` (**`All sections`**) from `#aggregateControls` along with its state variable, event listener, undo snapshot/restore entry, reset logic, dropdown population, and `aggregateTrace()` filter check.
+- **Synchronous cross-map persistence & load normalisation (`js/app.js`):** Added `countCrossMapEdges()` and non-destructive `normalizeCrossMapEdgesOnLoad()` (run on `?resume=1` and `openSavedProject()`, saving only when a cross-map edge lacks `meta.crossMap` or `meta.crossMapDirection`, without touching `preservedSource`, `relationNote`, or legacy projects without cross-map links). Flushed saves synchronously via `flushProjectSave({withViewport:false})` when creating a cross-map link (`connectNodes`), editing a relationship note (`updateCrossMapRelationNote`), or removing a cross-map link (`disconnectEdge`, logging **`Cross-map relationship removed`**).
+- **Cross-map visibility across `My Trace`, `Your traces`, Import & Combine (`js/ui/trace-panel.js`, `css/components.css`, `js/app.js`):** Added a **Cross-map** tile inside **Saved workspaces** and a dedicated **Saved cross-map relationships** card inside top-nav **My Trace** (with scope badges, status pills when provisional/rejected, node pair, relationship note, and preserved source snippet). Added `⇄ N cross-map` to `projectWorkspaceSummary()` on homepage **Your traces** and **My Trace** library cards. Updated `handleProjectImport()` to report cross-map link counts and refresh **My Trace** when open with no active project. Updated `combineProjectCopies()` to prefix `preservedSource` node IDs (`siteNodeId`, `buildingNodeId`, `interpretationNodeId`) so cloned provenance pointers stay aligned.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/panels.js`, `js/ui/workspace.js`, `js/graph/map-export.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F5 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_F6_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F6 — Saving Relationships and filter bar cleanup`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F6 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. **`All sections` removed:** Switch **Workspace** → **All workspaces** (or click **Aggregate map**). Confirm the filter bar contains **All hotspots**, **All node types**, and **All statuses**, with **no `All sections` dropdown**.
+4. **Create, annotate & save a cross-map link:** If your copy has none yet, switch to **Building Design**, select a `Building A` node, click **＋ Link to site node** inside **Guidance → Cross-map site links**, pick a Site node, add a short **Relationship note** (e.g. `Aligns hall entry with shaded spine`), and confirm. Edit the note once and save.
+5. **Inspect `My Trace` & reload persistence:** Click top-nav **My Trace**. Confirm **Saved workspaces** includes the **`Cross-map`** tile and **`Saved cross-map relationships`** lists the scope badges, node pair, your relationship note, and preserved source snippet. Reload the page (**Ctrl + Shift + R**), confirm homepage **Your traces** shows **`⇄ N cross-map`** on the card, click **Open**, and verify the cross-map link, note, and preserved source are all intact in both **Aggregate map** and top-nav **My Trace**.
+6. **JSON export → import recovery check:** In top-nav **My Trace**, click **Export project** to download the JSON backup. Return home (**TRACEWORK** logo), open top-nav **My Trace** (with no project open), click **Import saved JSON**, and select the exported file. Confirm the import dialog reports **`(including ⇄ N cross-map)`**, click **Import copy**, and verify the imported copy appears immediately in the list. Open it and confirm the cross-map link, note, preserved source, and **`Saved cross-map relationships`** card all match.
+7. **Delete/undo persistence check:** On the imported copy only, disconnect a cross-map wire (Shift-click wire or **Unlink**), confirm **My Trace** decrements the count and reloads without the deleted link, then confirm **zero console errors**.
+
+---
+
 # TRACEWORK — F5 (29 December 2026)
 
 **F5: Existing Map Controls across Site, Building, and Combined views (plus `All workspaces` hotspot-selection lock from F4 testing).** Built directly on the user-accepted F4 baseline. **F5 is not yet browser-tested or user-accepted. F6 (Saving Relationships audit) has not started.**

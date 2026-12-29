@@ -1889,6 +1889,43 @@ html.tutorial-tour-active{overflow:hidden}
   font-size:11.5px;
   color:var(--muted);
 }
+.trace-workspace-badge.is-cross{
+  background:rgba(15,118,110,.14);
+  color:#0f5e56;
+}
+.trace-cross-map-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:10px;
+}
+.trace-cross-map-row{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--surface,#fff);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.trace-cross-map-scopes{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted);
+}
+.trace-cross-map-pair{
+  font-size:12.5px;
+  line-height:1.35;
+  color:var(--text,#18202c);
+}
+.trace-cross-map-meta{
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.4;
+}
 
 /* E7.1: Site information full-width Source references & darker selected hotspot contrast */
 #workspaceView .tw-site-information-fields .tw-site-field-full{

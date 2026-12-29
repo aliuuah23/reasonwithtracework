@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f5-map-controls';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=f6-saving-relationships';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -69,7 +69,6 @@ let lastActiveBuildingId = null;
 function isMultiHotspotMode(mode=workspaceMapMode){return mode==='workspace'||mode==='aggregate';}
 let aggregateScopeFilter = 'all';
 let aggregateHotspotFilter = 'all';
-let aggregateChunkFilter = 'all';
 let aggregateTypeFilter = 'all';
 let aggregateStatusFilter = 'all';
 let aggregateArrangeSession = null;
@@ -268,7 +267,9 @@ async function init(){
     const active=loadProject();
     if(active){
       repairSharedInputs(active);
-      if(stripLegacyAggregateDemo(active)) saveProject(active);
+      const stripped=stripLegacyAggregateDemo(active);
+      const normalized=normalizeCrossMapEdgesOnLoad(active);
+      if(stripped||normalized) saveProject(active);
       replaceState(active); enterApp(false);
     }
     history.replaceState(null,'',window.location.pathname);
@@ -308,7 +309,7 @@ function cacheEls(){
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
     projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),
-    thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),fieldMapModeButton:$('#fieldMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateControlsLabel:$('#aggregateControlsLabel'),aggregateViewFilterBar:$('#aggregateViewFilterBar'),filterSiteOnlyButton:$('#filterSiteOnlyButton'),filterSelectedBuildingButton:$('#filterSelectedBuildingButton'),filterCombinedButton:$('#filterCombinedButton'),aggregateScopeFilter:$('#aggregateScopeFilter'),aggregateToneLegend:$('#aggregateToneLegend'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
+    thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),fieldMapModeButton:$('#fieldMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateControlsLabel:$('#aggregateControlsLabel'),aggregateViewFilterBar:$('#aggregateViewFilterBar'),filterSiteOnlyButton:$('#filterSiteOnlyButton'),filterSelectedBuildingButton:$('#filterSelectedBuildingButton'),filterCombinedButton:$('#filterCombinedButton'),aggregateScopeFilter:$('#aggregateScopeFilter'),aggregateToneLegend:$('#aggregateToneLegend'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
 
@@ -572,7 +573,6 @@ function bindGlobalEvents(){
     },40);
   };
   if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.onchange=()=>{ aggregateHotspotFilter=els.aggregateHotspotFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
-  if(els.aggregateChunkFilter) els.aggregateChunkFilter.onchange=()=>{ aggregateChunkFilter=els.aggregateChunkFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
   if(els.aggregateTypeFilter) els.aggregateTypeFilter.onchange=()=>{ aggregateTypeFilter=els.aggregateTypeFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
   if(els.aggregateStatusFilter) els.aggregateStatusFilter.onchange=()=>{ aggregateStatusFilter=els.aggregateStatusFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
   if(els.resetAggregateFiltersButton) els.resetAggregateFiltersButton.onclick=resetAggregateFilters;
@@ -1149,6 +1149,7 @@ function updateCrossMapRelationNote(edgeId,nextNote){
     e.meta=nextMeta;
   });
   logEvent('Cross-map relationship note updated',trimmed||'Note cleared');
+  flushProjectSave({withViewport:false});
   renderWorkspace();
   toast(trimmed?'Relationship note saved.':'Relationship note cleared.');
 }
@@ -3514,11 +3515,14 @@ async function handleProjectImport(e){
   const prevName=String(project.projectName||'Recovered trace');
   project.projectName=existing.has(candidate.projectId)?`${prevName} (imported copy)`:prevName;
   project.updatedAt=new Date().toISOString();
-  openModal(`<h2 id="modalTitle">Import TRACEWORK project?</h2><p><strong>${escapeHtml(project.projectName)}</strong> has ${project.nodes.length} nodes and ${project.edges.length} connections. It will be saved as a separate local project; existing work is not overwritten.</p>
+  const crossCount=countCrossMapEdges(project);
+  openModal(`<h2 id="modalTitle">Import TRACEWORK project?</h2><p><strong>${escapeHtml(project.projectName)}</strong> has ${project.nodes.length} nodes and ${project.edges.length} connections${crossCount?` (including ⇄ ${crossCount} cross-map)`:''}. It will be saved as a separate local project; existing work is not overwritten.</p>
   ${audit.warnings.length?`<p>${audit.warnings.length} reasoning warnings can be reviewed after import.</p>`:''}
   <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmProjectImport">Import copy</button></div>`,{onOpen:m=>m.querySelector('#confirmProjectImport').onclick=()=>{
     if(!ensureProject(project)){toast('Could not save imported project. Check available browser storage.');return;}
-    closeModal();renderProjectShelf();toast('Project imported as a new local trace.');
+    closeModal();renderProjectShelf();
+    if(!getState().brief && els.trace && !els.trace.classList.contains('hidden')) renderSavedTraceLibrary();
+    toast('Project imported as a new local trace.');
   }});
 }
 function confirmNewProject(){ openModal(`<h2 id="modalTitle">Start a new trace?</h2><p>Your current trace stays saved in this browser. You can reopen it from the project shelf.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Keep working</button><button class="secondary-button" id="exportBeforeNew">Export first</button><button class="primary-button compact" id="confirmNew">Start new</button></div>`,{onOpen:m=>{m.querySelector('#exportBeforeNew').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());};m.querySelector('#confirmNew').onclick=()=>{flushProjectSave({withViewport:true});resetState();closeModal();els.briefLanding.value='';if(els.projectNameLanding)els.projectNameLanding.value='';showLanding();};}}); }
@@ -3932,6 +3936,43 @@ function confirmCleanTestProjects(){
     });
 }
 
+function countCrossMapEdges(project){
+  const nodes=Array.isArray(project?.nodes)?project.nodes:[];
+  const edges=Array.isArray(project?.edges)?project.edges:[];
+  if(!nodes.length||!edges.length)return 0;
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  let count=0;
+  for(const e of edges){
+    const src=byId.get(e.source);
+    const tgt=byId.get(e.target);
+    if(src&&tgt&&isSiteNode(project,src)!==isSiteNode(project,tgt))count++;
+  }
+  return count;
+}
+function normalizeCrossMapEdgesOnLoad(project){
+  const nodes=Array.isArray(project?.nodes)?project.nodes:[];
+  const edges=Array.isArray(project?.edges)?project.edges:[];
+  if(!nodes.length||!edges.length)return false;
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  let changed=false;
+  for(const edge of edges){
+    const src=byId.get(edge.source);
+    const tgt=byId.get(edge.target);
+    if(!src||!tgt)continue;
+    const srcSite=isSiteNode(project,src);
+    const tgtSite=isSiteNode(project,tgt);
+    if(srcSite===tgtSite)continue;
+    if(!edge.meta||edge.meta.crossMap!==true||!edge.meta.crossMapDirection){
+      edge.meta={
+        ...(edge.meta||{}),
+        crossMap:true,
+        crossMapDirection:srcSite?'site-to-building':'building-to-site'
+      };
+      changed=true;
+    }
+  }
+  return changed;
+}
 function projectWorkspaceSummary(p){
   const siteName=String(p?.siteName||'').trim();
   const siteLocation=String(p?.siteLocation||'').trim();
@@ -3940,13 +3981,15 @@ function projectWorkspaceSummary(p){
   const hasSiteInfo=Object.values(info).some(v=>String(v||'').trim());
   const nodes=Array.isArray(p?.nodes)?p.nodes:[];
   const hasSiteNodes=nodes.some(n=>isSiteNode(p,n));
-  if(!siteName && !siteLocation && !buildings.length && !hasSiteInfo && !hasSiteNodes)return '';
+  const crossCount=countCrossMapEdges(p);
+  if(!siteName && !siteLocation && !buildings.length && !hasSiteInfo && !hasSiteNodes && !crossCount)return '';
   const parts=[];
   if(siteName)parts.push(`Site: ${siteName}`);
   else if(siteLocation)parts.push(`Site: ${siteLocation}`);
   else if(hasSiteInfo||hasSiteNodes)parts.push('Site Analysis');
   if(buildings.length)parts.push(`${buildings.length} building${buildings.length===1?'':'s'}`);
   if(nodes.length)parts.push(`${nodes.length} node${nodes.length===1?'':'s'}`);
+  if(crossCount)parts.push(`⇄ ${crossCount} cross-map`);
   return parts.join(' · ');
 }
 function renderProjectShelf(){
@@ -4017,7 +4060,17 @@ function combineProjectCopies(parts,title){
         x:Number.isFinite(Number(node.x))?Number(node.x):null,
         y:Number.isFinite(Number(node.y))?Number(node.y)+(idx*230):null});
     }
-    for(const edge of p.edges||[])edges.push({...structuredClone(edge),id:prefix+edge.id,source:prefix+edge.source,target:prefix+edge.target});
+    for(const edge of p.edges||[]){
+      const clonedEdge=structuredClone(edge);
+      if(clonedEdge.meta?.preservedSource){
+        const ps={...clonedEdge.meta.preservedSource};
+        if(ps.siteNodeId)ps.siteNodeId=prefix+ps.siteNodeId;
+        if(ps.buildingNodeId)ps.buildingNodeId=prefix+ps.buildingNodeId;
+        if(ps.interpretationNodeId)ps.interpretationNodeId=prefix+ps.interpretationNodeId;
+        clonedEdge.meta={...clonedEdge.meta,preservedSource:ps};
+      }
+      edges.push({...clonedEdge,id:prefix+edge.id,source:prefix+edge.source,target:prefix+edge.target});
+    }
     history.push({id:`${prefix}merge`,action:'Project included',detail:shelfName(p),time:new Date().toISOString()});
   }
   return {version:2,projectId:`tw-combined-${Date.now()}`,projectName:title,brief,briefMode:'document',briefChunks:chunks,
@@ -4038,7 +4091,9 @@ function openSavedProject(id){
     else toast('Could not save the Quick Test sample. No other projects were changed.');
   }
   repairSharedInputs(project);
-  if(stripLegacyAggregateDemo(project)) saveProject(project);
+  const stripped=stripLegacyAggregateDemo(project);
+  const normalized=normalizeCrossMapEdgesOnLoad(project);
+  if(stripped||normalized) saveProject(project);
   replaceState(project);
   enterApp(false);
   if(project.selectedHotspotId) renderWorkspace();
@@ -4401,6 +4456,7 @@ function connectNodes(source,target,result,extraMeta={}){
   const srcScope=nodeScopeLabel(afterState,source);
   const tgtScope=nodeScopeLabel(afterState,target);
   logEvent(isCrossMap?'Cross-map relationship connected':'Reasoning connected',isCrossMap?`${srcScope} → ${tgtScope}`:`${typeLabels[source.type]||source.type} → ${typeLabels[target.type]||target.type}`);
+  if(isCrossMap)flushProjectSave({withViewport:false});
   renderWorkspace();
   // Both advisories can apply to the same link; each remains pinnable independently.
   if(result?.gap)coach('Gap in Reasoning',`${result.gap.reason} ${result.gap.next} Connection was saved; the warning is advisory.`,{duration:8500,pinnable:true});
@@ -4498,7 +4554,6 @@ function captureUndoUI(){
     mapWorkspaceViews:structuredClone(mapWorkspaceViews),
     aggregateScopeFilter,
     aggregateHotspotFilter,
-    aggregateChunkFilter,
     aggregateTypeFilter,
     aggregateStatusFilter,
     aggregateArrangeSession:aggregateArrangeSession?structuredClone(aggregateArrangeSession):null,
@@ -4515,7 +4570,6 @@ function restoreUndoUI(ui={}){
   mapWorkspaceViews=ui.mapWorkspaceViews?structuredClone(ui.mapWorkspaceViews):{focus:null,workspace:null,aggregate:null};
   aggregateScopeFilter=ui.aggregateScopeFilter||'all';
   aggregateHotspotFilter=ui.aggregateHotspotFilter||'all';
-  aggregateChunkFilter=ui.aggregateChunkFilter||'all';
   aggregateTypeFilter=ui.aggregateTypeFilter||'all';
   aggregateStatusFilter=ui.aggregateStatusFilter||'all';
   aggregateArrangeSession=ui.aggregateArrangeSession?structuredClone(ui.aggregateArrangeSession):null;
@@ -4546,11 +4600,14 @@ function updateUndoButton(){if(els.undoButton)els.undoButton.disabled=undoStack.
 function clearNewNodeHalo(){document.querySelectorAll('.graph-node.just-added').forEach(el=>el.classList.remove('just-added'));}
 
 function disconnectEdge(id){
-  const edge=getState().edges.find(e=>e.id===id); if(!edge)return;
-  checkpoint('disconnect reasoning');
+  const stateBefore=getState();
+  const edge=stateBefore.edges.find(e=>e.id===id); if(!edge)return;
+  const wasCrossMap=Boolean(crossMapEdgeInfo(stateBefore,edge));
+  checkpoint(wasCrossMap?'disconnect cross-map reasoning':'disconnect reasoning');
   updateState(s=>{s.edges=s.edges.filter(e=>e.id!==id);});
   selectedEdgeId=null;traceIssueNodeIds.clear();
-  logEvent('Connection removed','A reasoning connection was disconnected manually.');
+  logEvent(wasCrossMap?'Cross-map relationship removed':'Connection removed',wasCrossMap?'A cross-map connection was disconnected manually.':'A reasoning connection was disconnected manually.');
+  if(wasCrossMap)flushProjectSave({withViewport:false});
   renderWorkspace();toast('Connection removed.');
 }
 
@@ -5369,10 +5426,9 @@ function updateMapModeControls(state){
 }
 
 function resetAggregateFilters({render=true}={}){
-  aggregateScopeFilter='all'; aggregateHotspotFilter='all'; aggregateChunkFilter='all'; aggregateTypeFilter='all'; aggregateStatusFilter='all';
+  aggregateScopeFilter='all'; aggregateHotspotFilter='all'; aggregateTypeFilter='all'; aggregateStatusFilter='all';
   if(els.aggregateScopeFilter) els.aggregateScopeFilter.value='all';
   if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.value='all';
-  if(els.aggregateChunkFilter) els.aggregateChunkFilter.value='all';
   if(els.aggregateTypeFilter) els.aggregateTypeFilter.value='all';
   if(els.aggregateStatusFilter) els.aggregateStatusFilter.value='all';
   focusPathRootId=null; selectedEdgeId=null;
@@ -5547,12 +5603,6 @@ function updateAggregateControls(state){
   filterPool.forEach(n=>{ const id=n.meta?.hotspotId; if(id)hotspotCounts.set(id,(hotspotCounts.get(id)||0)+1); });
   const hotspotOptions=['<option value="all">All hotspots</option>',...state.hotspots.filter(h=>hotspotCounts.has(h.id)).map(h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.text)} · ${hotspotCounts.get(h.id)}</option>`)].join('');
   if(els.aggregateHotspotFilter){ els.aggregateHotspotFilter.innerHTML=hotspotOptions; if([...els.aggregateHotspotFilter.options].some(o=>o.value===aggregateHotspotFilter)) els.aggregateHotspotFilter.value=aggregateHotspotFilter; else aggregateHotspotFilter=els.aggregateHotspotFilter.value='all'; }
-
-  const chunkById=new Map((state.briefChunks||[]).map(c=>[c.id,c]));
-  const chunkCounts=new Map();
-  filterPool.forEach(n=>{ const h=state.hotspots.find(x=>x.id===n.meta?.hotspotId); const cid=h?.chunkId; if(cid)chunkCounts.set(cid,(chunkCounts.get(cid)||0)+1); });
-  const chunkOptions=['<option value="all">All sections</option>',...[...chunkCounts.entries()].map(([id,count])=>`<option value="${escapeHtml(id)}">${escapeHtml(chunkById.get(id)?.title||'Source section')} · ${count}</option>`)].join('');
-  if(els.aggregateChunkFilter){ els.aggregateChunkFilter.innerHTML=chunkOptions; if([...els.aggregateChunkFilter.options].some(o=>o.value===aggregateChunkFilter)) els.aggregateChunkFilter.value=aggregateChunkFilter; else aggregateChunkFilter=els.aggregateChunkFilter.value='all'; }
 
   const framework=getFramework(state.frameworkId||'tracework');
   if(els.aggregateTypeFilter){
@@ -5919,14 +5969,11 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
 
 function aggregateTrace(state,{ignoreFilters=false}={}){
   const positions=currentAggregateArrangement(state);
-  const hotspotById=new Map((state.hotspots||[]).map(h=>[h.id,h]));
   let nodes=nodesForCurrentOverviewMode(state).map(n=>{ const pos=positions.get(n.id)||{x:n.x||0,y:n.y||0}; return {...n,x:pos.x,y:pos.y}; });
   if(!ignoreFilters){
     nodes=nodes.filter(n=>{
       if(!matchesAggregateScopeFilter(state,n)) return false;
-      const hotspot=hotspotById.get(n.meta?.hotspotId);
       if(aggregateHotspotFilter!=='all' && n.meta?.hotspotId!==aggregateHotspotFilter) return false;
-      if(aggregateChunkFilter!=='all' && hotspot?.chunkId!==aggregateChunkFilter) return false;
       if(aggregateTypeFilter!=='all'&&!n.meta?.artifactKind){
         const framework=getFramework(state.frameworkId||'tracework');
         if(framework.id!=='freeform' && framework.id!=='tracework'){
