@@ -1,3 +1,24 @@
+# TRACEWORK — F6.3 (29 December 2026)
+
+**F6.3: Workspace Selector & Lock Button Fix.** Built directly on F6.2 (all other F6.2 checks passed in browser testing). **F6.3 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**
+
+- **Restored separate `Workspace` dropdown & lock button listeners (`js/app.js`):** In F6.2, the closing `renderWorkspace(); });` of `#projectWorkspaceSelect`'s `change` handler and the opening `els.projectWorkspaceLockButton?.addEventListener('click',()=>{` header were accidentally dropped. Switching **Workspace** therefore toggled `projectWorkspaceLocked` (locking the dropdown on every switch), and clicking the padlock button did nothing. Restoring those 3 lines separates workspace switching from the lock button again.
+- **Exact files changed (4):** `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/ui/workspace.js`, `css/*`, `js/core/*`, `js/ui/panels.js`, `js/ui/trace-panel.js`, `js/graph/*`, `data/*`, ontology, frameworks, and all D3.1/E1–F6.2 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_F6.3_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F6.3 — Workspace Selector & Lock Button Fix`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F6.3 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open your test copy (or homepage → **Show test projects ▾** → **Site + Building · Short Test**). If **Workspace** is still locked from F6.2, click the padlock button next to **Workspace** and confirm it unlocks immediately.
+3. Switch **Workspace** between **Site Analysis**, **Building Design**, and **All workspaces** multiple times. Confirm the dropdown stays **unlocked** and the workspace updates immediately each time (no auto-locking).
+4. Click the padlock button to **lock** **Workspace**. Confirm the dropdown becomes disabled. Click the padlock button again to **unlock** it and confirm you can switch back to **Building Design** / **Site Analysis**.
+5. Confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — F6.2 (29 December 2026)
 
 **F6.2: Hotspot Addition, Brief Edit & Arrange Persistence Fixes.** Built directly on F6.1. **F6.2 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**

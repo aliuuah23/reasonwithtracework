@@ -416,6 +416,9 @@ function bindGlobalEvents(){
         if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
       }
     }
+    renderWorkspace();
+  });
+  els.projectWorkspaceLockButton?.addEventListener('click',()=>{
     const state=getState();
     const selected=effectiveProjectWorkspace(state);
     if(!state.brief||!selected)return;
