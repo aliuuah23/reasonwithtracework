@@ -123,7 +123,14 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
   if(nav){
     nav.classList.toggle('hidden',!navEnabled);
     files?.classList.toggle('hidden',!filingEnabled);
-    tools?.classList.toggle('hidden',state.briefMode!=='document');
+    tools?.classList.toggle('hidden',state.briefMode!=='document' || hotspotsDisabled);
+    if(hotspotsDisabled && adder && !adder.classList.contains('hidden')){
+      adder.classList.add('hidden');
+      addButton?.classList.remove('hidden');
+      editButton?.classList.remove('hidden');
+      adder.dataset.mode='';
+      adder.dataset.chunkId='';
+    }
     const renderFileCards=()=>{
       if(!files||!filingEnabled)return;
       files.innerHTML=state.briefChunks.map((c,idx)=>{

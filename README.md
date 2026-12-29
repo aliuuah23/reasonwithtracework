@@ -1,3 +1,32 @@
+# TRACEWORK — F6.2 (29 December 2026)
+
+**F6.2: Hotspot Addition, Brief Edit & Arrange Persistence Fixes.** Built directly on F6.1. **F6.2 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**
+
+- **Hotspot addition & brief editing fixes (`js/app.js`):**
+  - Updated `textOffsetWithin()` to use `Range.toString().length` (with `TreeWalker` fallback) so double/triple-click or boundary selections on Element nodes produce exact offsets instead of falling through to the end of the brief.
+  - Updated `manualPhrase()` to compute chunk-relative `baseOffset` accurately against `visible.brief`, listen for `mouseup` on the modal wrapper as well as `#phraseSelectionText`, check duplicates via `hotspotWorkspaceScope()`, **always stamp explicit `projectWorkspace` and `siteBriefSource`** on newly added manual hotspots (preventing Building Design Long Brief selections from being reclassified into Site Analysis), and reset `hotspotViewMode` from `'suggested'` to `'all'` so new designer-selected hotspots are immediately visible.
+  - Updated `editHotspot()` duplicate checks to use `hotspotWorkspaceScope()` and added modal-level `mouseup` listeners to `editHotspot()` and `openSitePhraseSelection()`.
+  - Added `findNearestBriefOffset()` and `computeEditedBriefSpan()` in `js/app.js`. Updated `saveSharedQuickBrief()`, `saveSharedLongBrief()`, and `editBriefChunk()` so existing hotspots re-anchor to their nearest matching occurrence, auto-detected additions are restricted strictly to non-overlapping matches inside the newly edited span, and newly added hotspots inherit the active workspace instead of being reclassified into the wrong workspace. Simplified `applyEditedBrief()` to route all Quick Brief edits through `saveSharedQuickBrief()` (preserving nodes, edges, and hotspots) and guard against `All workspaces`.
+- **Brief editing disabled in `All workspaces` (`js/app.js`, `js/ui/workspace.js`):** Hidden and disabled `#editBriefButton` (`✎`) in `All workspaces`, closed `#briefEditorWrap` if open on entry, guarded `#editBriefButton.onclick`, `addBriefChunk()`, `editBriefChunk()`, and `applyEditedBrief()`, and hid `#briefChunkTools` (resetting any open chunk adder) when `hotspotsDisabled` is true.
+- **Persistent `Arrange` map mode across switches (`js/app.js`):** Preserved per-mode/per-scope `arranged` state in `setWorkspaceMapMode()` (resolving `saved` after finalizing `aggregateScopeFilter` instead of clearing it to `null`), `applyAggregateScopeFilter()` (saving outgoing state before changing scope and restoring the destination scope's `arranged` flag), `setAggregateLayout()` (recording `rememberActiveMapView()` and queuing viewport save immediately on toggle), `projectWorkspaceSelect` / `applyBuildingSwitch()`, and `selectHotspot()`.
+- **Exact files changed (5):** `index.html`, `js/app.js`, `js/ui/workspace.js`, `README.md`, `CHANGELOG.md`. `css/*`, `js/core/*`, `js/ui/panels.js`, `js/ui/trace-panel.js`, `js/graph/*`, `data/*`, ontology, frameworks, and all D3.1/E1–F6.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_F6.2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `js/ui/workspace.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F6.2 — Hotspot Addition, Brief Edit & Arrange Persistence Fixes`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F6.2 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen a saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. **Add new hotspot (`＋ Select text from brief`):** Switch **Workspace** → **Building Design**. Click **`＋ Select text from brief`**, drag or double-click a new word/phrase in the brief, and click **Add selected text**. Confirm the exact selected words appear as a new hotspot in **Building Design** (not a different word, and not inside **Site Analysis**), and appear in **`All hotspots`** inside **Field map** / **Aggregate map**. Repeat once in **Site Analysis** and confirm it stays in **Site Analysis**.
+4. **Edit brief (`✎`) without corrupting hotspots:** In **Building Design**, click **`✎`**, add a short new phrase/sentence containing a new architectural term, and save. Confirm existing hotspots remain anchored to their exact original words and workspaces, and any newly detected hotspot is added to **Building Design** only (never shifting an existing hotspot or flagging the wrong workspace). Repeat once on a **Long Test** copy if available.
+5. **No brief editing in `All workspaces`:** Switch **Workspace** → **All workspaces**. Confirm the **`✎`** brief-edit pencil button is hidden, **`＋ Select text from brief`** is disabled, and in Long Briefs the chunk tools (`Edit current` / `＋ Chunk`) are hidden. Switch back to **Site Analysis** or **Building Design** and confirm **`✎`** returns.
+6. **`Arrange` mode persists across mode switches:** Switch to **Aggregate map** → click **`Arrange`**. Switch to **Focus map** (or **Field map** / **`Site Only`** / **`Selected Building`**), then return to **Aggregate map** (or **All workspaces**). Confirm **Aggregate map** is still in **`Arrange`** mode (not reset to **`Original`**). Repeat by toggling **`Arrange`** in **Focus map**, switching to **Site Analysis** or another building and back, and confirming **`Arrange`** persists per scope.
+7. Confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — F6.1 (29 December 2026)
 
 **F6.1: Complete Hotspot Filter Dropdown.** Built directly on F6 (all other F6 checks passed in browser testing). **F6.1 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**
