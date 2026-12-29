@@ -1,3 +1,27 @@
+# TRACEWORK — G1.2 (29 December 2026)
+
+**G1.2: Simplified Drawing Stage Modal & Workspace Node Creation.** Built directly on **G1.1**. **G1.2 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
+
+- **Simplified modal (`js/app.js`):** Trimmed **`Add drawing stage`** / **`Edit drawing stage`** down to the same 3 fields as **`Add Image / Reference`**: **Node title**, **Origin**, and **Attribution or reference**. Workspace scope, reasoning stage, and linked node are derived automatically behind the scenes (preserving existing values on edit).
+- **Workspace node creation (`js/app.js`):** Fixed the bug where adding a drawing stage only saved to `state.drawingSequence` (visible in top-nav **My Trace**) without creating a node on the **Workspace** canvas. Saving now creates/updates a linked visual source node on the canvas (`meta.drawingStageId`) **and** keeps `state.drawingSequence` in sync, calling `renderWorkspace()` and `refreshTraceDashboard()`.
+- **Exact files changed (4):** `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/*`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `js/graph/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G1.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **4 changed files** from `TRACEWORK_G1.2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G1.2 — Simplified Drawing Stage Modal & Workspace Node`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G1.2 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen a saved test copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. In **Workspace**, click **`＋ Drawing stage`** beside **`＋ Image / Reference`**. Confirm the modal shows only the drop zone, **Node title**, **Origin**, and **Attribution or reference** (matching **`Add Image / Reference`**).
+4. Upload a PNG/JPEG/WebP image, enter a **Node title** (e.g. `Ground floor massing v1`), choose an **Origin**, optionally enter **Attribution or reference**, and click **`Add drawing stage`**.
+5. Confirm the new drawing node **appears immediately on the Workspace canvas** (and links to the selected reasoning node if one was selected beforehand).
+6. Open top-nav **My Trace** and confirm the same stage appears inside **`Drawing / Event Sequence`**, the **`Drawings`** tile increments, and editing the stage updates both the sequence card and the canvas node.
+7. Confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — G1.1 (29 December 2026)
 
 **G1.1: Drawing Stage Button in Command Line.** Built directly on **G1**. **G1.1 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**

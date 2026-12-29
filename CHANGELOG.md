@@ -1,3 +1,9 @@
+## G1.2 — Simplified Drawing Stage Modal & Workspace Node (29 December 2026)
+
+- **Simplified `openDrawingStageModal()` (`js/app.js`):** Matched the **`Add Image / Reference`** modal layout with just 3 fields: **Node title**, **Origin**, and **Attribution or reference**. Automatically assigns workspace scope, reasoning stage (`consequence` default), and selected node link without cluttering the dialog. Preserves existing `scope`, `reasoningStage`, `linkedNodeId`, and `note` when editing.
+- **Created/updated Workspace canvas node alongside `state.drawingSequence` (`js/app.js`):** Fixed the issue where adding a drawing stage never placed a node on the **Workspace** canvas. Saving now creates a linked visual source node (`meta.artifactKind: 'image-reference'`, `meta.drawingStageId`) on the canvas (and updates it on edit), calls `checkpoint(...)`, `renderWorkspace()`, `refreshTraceDashboard()`, and `flushProjectSave({withViewport:false})`.
+- Bumped cache-buster to `g1-2-drawing-stage-node` in `index.html` (`js/app.js`). `css/components.css` and `js/ui/trace-panel.js` remain at `g1-drawing-event-sequence` (unchanged). Exact 4 files changed: `index.html`, `js/app.js`, `README.md`, `CHANGELOG.md`. All D3.1/E1–G1.1 saved data formats remain untouched. G1.2 is not yet deployed, browser-tested, or user-accepted; G2–G7 have not started.
+
 ## G1.1 — Drawing Stage Command Line Button (29 December 2026)
 
 - **Added **`＋ Drawing stage`** to the workspace command line (`index.html`, `js/app.js`):** Added `#drawingStageDockButton` inside `.thought-actions` directly beside `#imageReferenceDockButton` (**`＋ Image / Reference`**), wired directly to `openDrawingStageModal()` so drawing stages can be added from **Workspace** as well as top-nav **My Trace**.

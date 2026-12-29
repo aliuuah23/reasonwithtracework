@@ -3365,35 +3365,17 @@ function openDrawingStageModal({editId=null}={}){
   if(!state.brief){toast('Open a project first.');return;}
   const list=Array.isArray(state.drawingSequence)?state.drawingSequence:[];
   const existing=editId?list.find(d=>d.id===editId):null;
-  const buildings=Array.isArray(state.buildings)?state.buildings:[];
-  const nodes=Array.isArray(state.nodes)?state.nodes.filter(n=>!n.meta?.artifactKind):[];
-  const scopeOptions=[
-    {value:'project',label:'Combined / Project'},
-    {value:'site',label:'Site Analysis'},
-    ...buildings.map(b=>({value:`building:${b.id}`,label:`Building · ${b.name||'Untitled building'}`}))
-  ];
-  const stageOptions=[
-    {value:'general',label:'General stage'},
-    {value:'input',label:'Input'},
-    {value:'interpretation',label:'Interpretation'},
-    {value:'grounding',label:'Grounding'},
-    {value:'consequence',label:'Spatial consequence'},
-    {value:'evaluation',label:'Evaluation'},
-    {value:'goal',label:'Goal'},
-    {value:'note',label:'Note'}
-  ];
+  const selected=(!existing&&state.activeNodeId)?state.nodes.find(n=>n.id===state.activeNodeId&&!n.meta?.artifactKind):null;
   const defaultScope=existing?.scope||(effectiveProjectWorkspace(state)==='site'?'site':(state.activeBuildingId?`building:${state.activeBuildingId}`:'project'));
   const defaultStage=existing?.reasoningStage||'consequence';
-  const defaultNodeId=existing?.linkedNodeId||'';
-  openModal(`<div class="prop-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Associate an architectural drawing (PNG, JPEG or WebP) with a reasoning stage in sequence. Saved locally inside this project; no new ontology node type is created.</p>
-  <div class="ref-upload-drop" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop a drawing here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
+  const defaultLinkedNodeId=existing?.linkedNodeId||(selected?selected.id:'');
+  const existingCanvasNode=existing?(state.nodes||[]).find(n=>n.id===existing.canvasNodeId||n.meta?.drawingStageId===existing.id):null;
+  openModal(`<div class="prop-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Add a drawing stage (PNG, JPEG or WebP) to your Workspace and Drawing / Event Sequence. This is a visual source node, not an AI-generated proposition.</p>
+  <div class="ref-upload-drop" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
   <div class="ref-preview" id="drawingStagePreview"></div>
-  <label>Drawing title <input id="drawingStageTitle" placeholder="e.g. Ground floor massing v1" maxlength="120"></label>
-  <label>Workspace scope <select id="drawingStageScope">${scopeOptions.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===defaultScope?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}</select></label>
-  <label>Reasoning stage <select id="drawingStageRole">${stageOptions.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===defaultStage?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}</select></label>
-  <label>Linked reasoning node <span>(optional)</span> <select id="drawingStageNode"><option value="">None</option>${nodes.map(n=>`<option value="${escapeHtml(n.id)}" ${n.id===defaultNodeId?'selected':''}>${escapeHtml(nodeScopeLabel(state,n))} · ${escapeHtml(shortNodeSnippet(n.label,56))}</option>`).join('')}</select></label>
-  <label>Short note <span>(optional)</span> <textarea id="drawingStageNote" rows="2" placeholder="Optional stage description…"></textarea></label>
-  <label>Source reference <span>(optional)</span> <input id="drawingStageSource" placeholder="e.g. Rhino massing export, 29 Dec 2026" maxlength="180"></label>
+  <label>Node title <input id="drawingStageTitle" placeholder="e.g. Ground floor massing v1" maxlength="180"></label>
+  <label>Origin <select id="drawingStageOrigin"><option value="designer">Designer work</option><option value="participant">Participant-supplied (with permission)</option><option value="tutor">Tutor / reviewer</option><option value="precedent">Published precedent</option><option value="observation">Observation</option><option value="other">Other recorded source</option></select></label>
+  <label>Attribution or reference <textarea id="drawingStageSource" rows="2" placeholder="Author, context, date, source; optional"></textarea></label>
   <div class="modal-actions"><button type="button" class="primary-button" id="drawingStageSave" ${existing?.imageData?'':'disabled'}>${existing?'Save changes':'Add drawing stage'}</button><button type="button" class="secondary-button" data-close-modal>Cancel</button></div></div>`,{
     onOpen:m=>{
       let data=existing?.imageData||null;
@@ -3401,7 +3383,7 @@ function openDrawingStageModal({editId=null}={}){
       if(existing){
         if(data){const img=document.createElement('img');img.src=data;img.alt='Current drawing stage';preview.append(img);}
         m.querySelector('#drawingStageTitle').value=existing.title||'';
-        m.querySelector('#drawingStageNote').value=existing.note||'';
+        m.querySelector('#drawingStageOrigin').value=existing.origin||existingCanvasNode?.meta?.sourceLabel||'designer';
         m.querySelector('#drawingStageSource').value=existing.sourceReference||'';
       }
       const processFile=file=>{
@@ -3426,14 +3408,41 @@ function openDrawingStageModal({editId=null}={}){
         if(!data)return;
         const st=getState();
         const title=m.querySelector('#drawingStageTitle').value.trim()||`Drawing stage ${list.length+1}`;
-        const scope=m.querySelector('#drawingStageScope').value;
-        const reasoningStage=m.querySelector('#drawingStageRole').value;
-        const linkedNodeId=m.querySelector('#drawingStageNode').value||'';
-        const note=m.querySelector('#drawingStageNote').value.trim();
+        const origin=m.querySelector('#drawingStageOrigin').value||'designer';
         const sourceReference=m.querySelector('#drawingStageSource').value.trim();
+        const stageId=existing?.id||`drw-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
+        const linkedNode=defaultLinkedNodeId?st.nodes.find(n=>n.id===defaultLinkedNodeId&&!n.meta?.artifactKind):null;
+        const canvasMeta={
+          artifactKind:'image-reference',
+          drawingStageId:stageId,
+          imagePng:data,
+          sourceMode:workspaceMapMode,
+          sourceNodeIds:linkedNode?[linkedNode.id]:[],
+          sourceLabel:origin,
+          sourceReference,
+          provenance:origin==='precedent'?'other':origin==='participant'?'other':origin==='observation'?'designer':origin,
+          evidenceKind:origin==='precedent'?'precedent':origin==='observation'?'observation':'drawing',
+          generationActivity:'imported',
+          hotspotId:st.selectedHotspotId,
+          outputCreatedAt:existingCanvasNode?.meta?.outputCreatedAt||new Date().toISOString(),
+          nodeSizes:existingCanvasNode?.meta?.nodeSizes||{original:{width:340,height:320}}
+        };
+        let canvasNode=null;
+        if(!existingCanvasNode){
+          const point=nearVisiblePlacement();
+          canvasNode=createNode({type:'note',label:title,x:point.x,y:point.y,branchId:linkedNode?.branchId||st.activeBranchId,meta:canvasMeta});
+        }
         const record={
-          id:existing?.id||`drw-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
-          title,scope,reasoningStage,linkedNodeId,note,sourceReference,imageData:data,
+          id:stageId,
+          title,
+          scope:defaultScope,
+          reasoningStage:defaultStage,
+          linkedNodeId:defaultLinkedNodeId,
+          canvasNodeId:existingCanvasNode?.id||canvasNode?.id||'',
+          origin,
+          note:existing?.note||'',
+          sourceReference,
+          imageData:data,
           createdAt:existing?.createdAt||new Date().toISOString(),
           updatedAt:new Date().toISOString()
         };
@@ -3442,18 +3451,35 @@ function openDrawingStageModal({editId=null}={}){
           const arr=Array.isArray(staged.drawingSequence)?[...staged.drawingSequence]:[];
           if(existing){const i=arr.findIndex(d=>d.id===existing.id);if(i>=0)arr[i]=record;}else arr.push(record);
           staged.drawingSequence=arr;
+          if(existingCanvasNode){
+            const idx=staged.nodes.findIndex(n=>n.id===existingCanvasNode.id);
+            if(idx>=0)staged.nodes[idx]={...staged.nodes[idx],label:title,meta:{...staged.nodes[idx].meta,...canvasMeta}};
+          }else if(canvasNode){
+            staged.nodes.push(canvasNode);
+          }
           if(JSON.stringify(staged).length>3_200_000)throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');
         }catch(err){toast('Drawing stage not saved: '+err.message);return;}
+        checkpoint(existing?'edit drawing stage':'add drawing stage');
         updateState(draft=>{
           const arr=Array.isArray(draft.drawingSequence)?[...draft.drawingSequence]:[];
           if(existing){const i=arr.findIndex(d=>d.id===existing.id);if(i>=0)arr[i]=record;}else arr.push(record);
           draft.drawingSequence=arr;
+          if(existingCanvasNode){
+            const target=draft.nodes.find(n=>n.id===existingCanvasNode.id);
+            if(target){target.label=title;target.meta={...target.meta,...canvasMeta};draft.activeNodeId=target.id;}
+          }else if(canvasNode){
+            draft.nodes.push(canvasNode);
+            draft.activeNodeId=canvasNode.id;
+            if(linkedNode){const edge=createEdge(linkedNode.id,canvasNode.id,{status:'provisional'});edge.meta={artifact:true,relation:'references'};draft.edges.push(edge);}
+          }
         });
         logEvent(existing?'Drawing stage updated':'Drawing stage added',title);
+        focusPathRootId=null;
         flushProjectSave({withViewport:false});
         closeModal();
+        renderWorkspace();
         refreshTraceDashboard();
-        toast(existing?'Drawing stage updated.':'Drawing stage added to sequence.');
+        toast(existing?'Drawing stage updated.':'Drawing stage added to Workspace and sequence.');
       };
     }
   });
