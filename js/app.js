@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-workspace-saving';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -279,11 +279,11 @@ function ensureFrameworkLockButton(){
 function cacheEls(){
   ensureFrameworkLockButton();
   Object.assign(els,{
-    landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),saveProjectNowButton:$('#saveProjectNowButton'),
+    landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
-    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),siteInterpretations:$('#siteInterpretations'),
+    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),fieldMapModeButton:$('#fieldMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateControlsLabel:$('#aggregateControlsLabel'),aggregateScopeFilter:$('#aggregateScopeFilter'),aggregateToneLegend:$('#aggregateToneLegend'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
@@ -300,7 +300,7 @@ function bindGlobalEvents(){
   $('#createSiteBuildingTestButton')?.addEventListener('click',createSeparateWorkspaceTestProject);
   $('#createSharedQuickBriefTestButton')?.addEventListener('click',createSharedQuickBriefTestProject);
   $('#createSiteBuildingLongTestButton')?.addEventListener('click',createSeparateWorkspaceLongTestProject);
-  // E1.4: keep the four original on-demand examples in one collapsible strip.
+  // E7.1: keep the reusable Short and Long Site + Building test projects in one collapsible strip.
   $('#toggleExampleButtons')?.addEventListener('click',()=>{
     const strip=$('#exampleActions'),button=$('#toggleExampleButtons');
     if(!strip||!button)return;
@@ -408,8 +408,7 @@ function bindGlobalEvents(){
   for(const [element,key] of [
     [els.siteObservations,'observations'],
     [els.sitePlanningConstraints,'planningConstraints'],
-    [els.siteSourceReferences,'sourceReferences'],
-    [els.siteInterpretations,'interpretations']
+    [els.siteSourceReferences,'sourceReferences']
   ]){
     element?.addEventListener('input',event=>{
       if(effectiveProjectWorkspace(getState())!=='site')return;
@@ -469,20 +468,6 @@ function bindGlobalEvents(){
   $('#zoomInButton').onclick=()=>zoomTo(canvasZoom+.1);
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
   $('#exportJsonButton').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());toast('Project exported.');};
-  els.saveProjectNowButton?.addEventListener('click',()=>{
-    const ok=flushProjectSave({withViewport:true});
-    if(!ok){toast('Could not save to this browser. Export the project as JSON.');return;}
-    renderProjectShelf();
-    const st=getState();
-    const bCount=projectBuildings(st).length;
-    const siteCount=(st.nodes||[]).filter(n=>isSiteNode(st,n)).length;
-    const hasSite=Boolean(String(st.siteName||'').trim()||String(st.siteLocation||'').trim()||siteCount||Object.values(st.siteInformation||{}).some(v=>String(v||'').trim()));
-    if(hasSite||bCount){
-      toast(`Saved locally — ${hasSite?'Site':''}${hasSite&&bCount?' + ':''}${bCount?`${bCount} building${bCount===1?'':'s'}`:''} (${(st.nodes||[]).length} nodes).`);
-    }else{
-      toast('Project saved locally.');
-    }
-  });
   $('#exportMapButton').onclick=openMapExport;
   $('#exportMapTraceButton').onclick=()=>{showView('workspace');openMapExport();};
   $('#importJsonButton').onclick=()=>$('#importJsonFile').click();
@@ -689,7 +674,6 @@ function enterApp(autoSelect=true){
   showNodeTypes=getState().frameworkId!=='freeform';
   if(!returning)els.graphViewport.dataset.needsInitialPosition='1';else delete els.graphViewport.dataset.needsInitialPosition;
   els.landing.classList.add('hidden'); els.app.classList.remove('hidden');
-  els.saveProjectNowButton?.classList.remove('hidden');
   applyPanelVisibility();
   showView('workspace');
   renderWorkspace();
@@ -699,7 +683,6 @@ function enterApp(autoSelect=true){
 function showLanding(){
   flushProjectSave({withViewport:true,silentStatus:true});
   closeNodeContext(); document.getElementById('traceCheckPopover')?.remove(); document.getElementById('nodeSearchPopover')?.remove(); document.getElementById('nodeStatusMenu')?.remove(); document.getElementById('nodeTypeMenu')?.remove(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus';
-  els.saveProjectNowButton?.classList.add('hidden');
   els.app.classList.add('hidden'); els.landing.classList.remove('hidden'); renderProjectShelf();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='workspace'));
 }
@@ -1069,7 +1052,7 @@ function renderSiteSource(state){
   els.siteSourceEntries.innerHTML=sources.length?sources.map(([key,title])=>
     `<div class="tw-site-source-entry"><span class="tw-site-source-label">${title}</span>`+
     `<p>${escapeHtml(info[key])}</p><button type="button" class="secondary-button compact" data-trace-site-field="${key}">Select wording to trace</button></div>`).join(''):
-    '<p class="tw-site-source-empty">Open <strong>Site information</strong> above and enter an observation, constraint, source or interpretation to begin.</p>';
+    '<p class="tw-site-source-empty">Open <strong>Site information</strong> above and enter an observation, constraint or source reference to begin.</p>';
   els.siteSourceEntries.querySelectorAll('[data-trace-site-field]').forEach(btn=>btn.onclick=()=>openSitePhraseSelection(btn.dataset.traceSiteField));
   const recorded=siteHotspots(state).filter(h=>Boolean(h.siteField) && !h.siteBriefSource);
   els.siteHotspotList.innerHTML=recorded.length?recorded.map(h=>
@@ -1158,8 +1141,7 @@ function renderProjectWorkspaceSelection(){
   for(const [element,key] of [
     [els.siteObservations,'observations'],
     [els.sitePlanningConstraints,'planningConstraints'],
-    [els.siteSourceReferences,'sourceReferences'],
-    [els.siteInterpretations,'interpretations']
+    [els.siteSourceReferences,'sourceReferences']
   ]){
     if(element && document.activeElement!==element){
       element.value=String(state.siteInformation?.[key]||'');
@@ -2237,7 +2219,10 @@ function renderSavedTraceLibrary(){
     root.innerHTML=emptySubview('No traces saved yet','Your reasoning maps and project history will appear here once you start a trace. You can also import a previously exported project using Import saved JSON above.');
     wireEmptyStateActions(root);return;
   }
-  root.innerHTML=`<section class="saved-trace-library">${projects.map(p=>`<article class="project-card"><div><span class="project-card-label">${String(p.projectId||'').startsWith('tracework-test-')?'TEST PROJECT':'SAVED TRACE'}</span><h3>${escapeHtml(shelfName(p))}</h3><p>${escapeHtml((p.brief||'').slice(0,105))}${(p.brief||'').length>105?'…':''}</p></div><div class="project-card-actions"><button class="secondary-button compact-project" data-open-library-project="${escapeHtml(p.projectId)}">Open</button><button class="project-delete-button" data-delete-library-project="${escapeHtml(p.projectId)}" title="Delete trace">×</button></div></article>`).join('')}</section>`;
+  root.innerHTML=`<section class="saved-trace-library">${projects.map(p=>{
+    const wsMeta=projectWorkspaceSummary(p);
+    return `<article class="project-card"><div><span class="project-card-label">${String(p.projectId||'').startsWith('tracework-test-')?'TEST PROJECT':'SAVED TRACE'}</span><h3>${escapeHtml(shelfName(p))}</h3><p>${escapeHtml((p.brief||'').slice(0,105))}${(p.brief||'').length>105?'…':''}</p>${wsMeta?`<div class="project-workspace-meta">${escapeHtml(wsMeta)}</div>`:''}</div><div class="project-card-actions"><button class="secondary-button compact-project" data-open-library-project="${escapeHtml(p.projectId)}">Open</button><button class="project-delete-button" data-delete-library-project="${escapeHtml(p.projectId)}" title="Delete trace">×</button></div></article>`;
+  }).join('')}</section>`;
   root.querySelectorAll('[data-open-library-project]').forEach(b=>b.onclick=()=>openSavedProject(b.dataset.openLibraryProject));
   root.querySelectorAll('[data-delete-library-project]').forEach(b=>b.onclick=()=>confirmDeleteSavedProject(b.dataset.deleteLibraryProject));
 }
@@ -2775,7 +2760,6 @@ function confirmResetLocalData(){
     resetTutorialProgress();
     resetState();
     closeModal();
-    els.saveProjectNowButton?.classList.add('hidden');
     els.briefLanding.value='';
     if(els.projectNameLanding)els.projectNameLanding.value='';
     setSaveStatus('Local data reset',false);

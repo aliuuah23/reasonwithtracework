@@ -1,3 +1,33 @@
+# TRACEWORK — E7.1 (29 December 2026)
+
+**E7.1: Site panel cleanup, darker active hotspot, topbar save cleanup and tidy test projects.** Refines E7 following live browser testing. **F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
+
+- **Site information cleanup & full-width Source references:** Removed the **Interpretations** textarea from **Site information** (`index.html`, `js/app.js`) so interpretations stay in workspace reasoning nodes. Expanded **Source references** across both columns (`grid-column: 1 / -1`) below **Site observations** and **Planning constraints**. Updated the **Site information** summary label and **My Trace** field count to `X/3 site fields`. Older saved `siteInformation.interpretations` records and site-field hotspot labels remain preserved non-destructively.
+- **Darker selected hotspot contrast:** Raised CSS specificity (`#workspaceView #briefDocument.brief-document::highlight(tracework-brief-active)` and `.tw-site-view` equivalent) so active brief highlights render darker in both **Building Design** (deep violet-purple) and **Site Analysis** (deep teal), matching darker active chips inside **Interpretive hotspots** and **Site information sources**.
+- **Removed redundant topbar Save button:** Removed `#saveProjectNowButton` and `.compact-save-button` because every edit already auto-saves locally. All E7 synchronous `flushProjectSave()` calls remain active on **Export project**, **TRACEWORK** → **Return to home?** → **Go home**, **Open About**, **Start new**, switching saved projects, `pagehide`, and `visibilitychange`, alongside the **Saved locally** status indicator.
+- **Tidied Show test projects strip:** Trimmed **Show test projects ▾** down to two reusable buttons: **Site + Building · Short Test** (reuses/opens `tracework-shared-quick-brief-e6-2`) and **Site + Building · Long Test** (reuses/opens `tracework-test-site-building-long-e6-4`). All D3.1 JSON fixtures in `data/` and all existing saved browser projects remain untouched.
+- **Consistent My Trace saved library cards:** Added the subtle workspace metadata line (`Site: ... · N buildings · M nodes`) to cards in **My Trace** when no project is open, matching the homepage **Your traces** shelf.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/app.js`, `js/ui/trace-panel.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, ontology, frameworks, D3.1 fixtures, and all E1–E7 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_E7.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `js/ui/trace-panel.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`E7.1 — Site panel cleanup, darker active hotspot, topbar save cleanup and tidy test projects`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test E7.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. **Homepage check:** Confirm the topbar has **Saved locally** and `＋` only (no **Save** button). Click **Show test projects ▾** and confirm only two buttons appear: **Site + Building · Short Test** and **Site + Building · Long Test**. Confirm your existing personal project(s) under **Your traces** are untouched.
+3. **Open Short Test:** Click **Site + Building · Short Test** (or open your existing copy from **Your traces** → **Open**). Confirm no **Save** button appears in the topbar when a project is open, and **Saved locally** stays visible.
+4. **Darker selected hotspot:** In **Building Design**, click different chips under **Interpretive hotspots** (e.g. `flexible learning hall`, `courtyard view`). Confirm both the selected chip and its highlighted words inside the brief are noticeably darker and easy to distinguish from unselected hotspots. Switch **Workspace** to **Site Analysis** and repeat to confirm the darker teal active state in **Interpretive hotspots**, the brief text, and (if present) **Site information sources**.
+5. **Site information cleanup:** In **Site Analysis**, expand **Site information**. Confirm **Interpretations** is gone, the summary reads `Site details · Observations · Constraints · Sources`, and **Source references** spans the full width below **Site observations** and **Planning constraints**. Enter a test **Site name**, **Site location**, and a line in **Source references** (or keep existing test text).
+6. **My Trace (project open vs no project open):**
+   - While the project is **open**, click **My Trace** in the top navigation. Confirm **Saved workspaces** shows **Site Analysis** with `X/3 site fields`, plus each building and its actual current node count (16 total nodes on a fresh Short Test, or your current saved node count if you previously added nodes).
+   - Click **TRACEWORK** → **Go home** in **Return to home?**. Now with **no project open**, confirm homepage **Your traces** displays the workspace summary line on the test card, and clicking **My Trace** in the top navigation opens the saved trace library (showing the same workspace summary line).
+7. **Reload & Export/Import persistence:** Reload the page completely, reopen the Short Test from homepage **Your traces** → **Open** (or **My Trace** → **Open** with no project open), and confirm the **Site information** fields, both buildings, node counts, remembered hotspots, and saved viewport persist. In **My Trace**, click **Export project** to save a JSON backup; return home, click **My Trace** → **Import saved JSON**, and verify the imported copy matches.
+8. **Long Test E6.4 Test 9 regression check:** Go home → **Show test projects ▾** → **Site + Building · Long Test**. Click **Aggregate map**, then select `Building C` in the **Building** dropdown: confirm immediate switch to **Focus map**, clean framing, and matching Long Brief filing card activation/scroll. Repeat for `Building D`. Confirm zero console errors.
+
+---
+
 # TRACEWORK — E7 (29 December 2026)
 
 **E7: Workspace Saving.** Built directly on the user-accepted E6.4 baseline. **F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**

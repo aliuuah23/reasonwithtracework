@@ -13,10 +13,11 @@ export function renderTraceDashboard(state){
   const buildingNodes=nodes.filter(n=>!isSiteNode(n));
   const buildings=Array.isArray(state.buildings)?state.buildings:[];
   const siteInfo=state.siteInformation||{};
-  const filledSiteFields=['observations','planningConstraints','sourceReferences','interpretations'].filter(k=>String(siteInfo[k]||'').trim()).length;
+  const filledSiteFields=['observations','planningConstraints','sourceReferences'].filter(k=>String(siteInfo[k]||'').trim()).length;
+  const hasLegacySiteNotes=Boolean(String(siteInfo.interpretations||'').trim());
   const siteName=String(state.siteName||'').trim();
   const siteLocation=String(state.siteLocation||'').trim();
-  const hasSiteData=Boolean(siteName||siteLocation||filledSiteFields||siteNodes.length);
+  const hasSiteData=Boolean(siteName||siteLocation||filledSiteFields||hasLegacySiteNotes||siteNodes.length);
   const hasWorkspaceSummary=hasSiteData||buildings.length>0;
   if(!nodes.length && !hasWorkspaceSummary){root.innerHTML='<div class="empty-state-card">Start a trace in the workspace and its reasoning history will appear here.</div>';return;}
   const assignedBuildingIds=new Set(buildings.map(b=>b.id));
@@ -24,7 +25,7 @@ export function renderTraceDashboard(state){
   const workspaceItems=[];
   if(hasSiteData){
     const parts=[`${siteNodes.length} node${siteNodes.length===1?'':'s'}`];
-    if(filledSiteFields)parts.push(`${filledSiteFields}/4 site fields`);
+    if(filledSiteFields)parts.push(`${filledSiteFields}/3 site fields`);
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-site">Site Analysis</span><strong>${esc(siteName||'Site Analysis')}</strong>${siteLocation?`<span class="trace-workspace-meta">${esc(siteLocation)}</span>`:''}<span class="trace-workspace-meta">${esc(parts.join(' · '))}</span></div>`);
   }
   for(const b of buildings){

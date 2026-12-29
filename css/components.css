@@ -1834,14 +1834,7 @@ html.tutorial-tour-active{overflow:hidden}
   justify-content:flex-end;
 }
 
-/* E7: Workspace Saving — explicit Save button, project shelf metadata & My Trace summary */
-.compact-save-button{
-  height:26px;
-  padding:0 10px;
-  font-size:12px;
-  font-weight:600;
-  line-height:1;
-}
+/* E7: Workspace Saving — project shelf metadata & My Trace summary */
 .project-workspace-meta{
   margin-top:4px;
   font-size:11px;
@@ -1891,4 +1884,54 @@ html.tutorial-tour-active{overflow:hidden}
 .trace-workspace-meta{
   font-size:11.5px;
   color:var(--muted);
+}
+
+/* E7.1: Site information full-width Source references & darker selected hotspot contrast */
+#workspaceView .tw-site-information-fields .tw-site-field-full{
+  grid-column:1 / -1;
+}
+#workspaceView #briefDocument.brief-document::highlight(tracework-brief-active){
+  background-color:rgba(88,62,214,.58);
+  color:#191046;
+}
+#workspaceView.tw-site-view #briefDocument.brief-document::highlight(tracework-brief-active){
+  background-color:rgba(27,146,132,.56);
+  color:#09352f;
+}
+.source-panel .hotspot-list-entry:has(.hotspot-chip.active){
+  border-color:#6349d8;
+  background:#d5cef9;
+  box-shadow:0 0 0 1.5px rgba(99,73,216,.26);
+}
+.source-panel .hotspot-list-entry .hotspot-chip.active{
+  background:#d5cef9;
+  color:#221663;
+  font-weight:700;
+}
+.source-panel .hotspot-list-entry .hotspot-chip.active .hotspot-kind{
+  background:rgba(255,255,255,.82);
+  border-color:#9e8ef0;
+  color:#221663;
+}
+#workspaceView.tw-site-view .hotspot-list-entry:has(.hotspot-chip.active){
+  border-color:#1f8074;
+  background:#9adbd0;
+  box-shadow:0 0 0 1.5px rgba(31,128,116,.26);
+}
+#workspaceView.tw-site-view .hotspot-list-entry .hotspot-chip.active{
+  background:#9adbd0;
+  color:#0b3f38;
+  font-weight:700;
+}
+#workspaceView.tw-site-view .hotspot-list-entry .hotspot-chip.active .hotspot-kind{
+  background:rgba(255,255,255,.82);
+  border-color:#48a699;
+  color:#0b3f38;
+}
+#workspaceView .tw-site-hotspot.active{
+  border-color:#1f8074;
+  background:#9adbd0;
+  color:#0b3f38;
+  font-weight:700;
+  box-shadow:0 0 0 2px rgba(31,128,116,.22);
 }
