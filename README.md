@@ -1,3 +1,32 @@
+# TRACEWORK — E7 (29 December 2026)
+
+**E7: Workspace Saving.** Built directly on the user-accepted E6.4 baseline. **F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
+
+- **Per-workspace and per-building viewport memory (`scopedViews`):** Saved zoom, scroll position, selected hotspot, focused pathway, and Arrange state independently per scope (`focus:site`, `focus:building:<id>`, `workspace:site`, `workspace:building`, `aggregate`) inside `uiViewport`, alongside `lastActiveBuildingId`. Switching between **Site Analysis**, individual buildings, **Field map**, and **Aggregate map** never overwrites another workspace's saved view or active hotspot.
+- **Remembered active hotspot per scope:** Added `preferredHotspotForScope()` so returning to **Site Analysis** or a previously viewed building reopens its remembered hotspot (with E6.4 offset fallback `chunkId` resolution), falling back cleanly to the first scoped hotspot when none is remembered yet.
+- **Synchronous save flush & explicit `Save` button:** Added `flushProjectSave()` wired to the new topbar **Save** button (`#saveProjectNowButton`, shown only when a project is open), **Export project**, **Go home**, **Open About**, **Start new**, switching saved projects, `pagehide`, and `visibilitychange`. Clicking **Save** writes immediately and toasts a summary of saved workspaces and node count.
+- **My Trace workspace summary & project shelf metadata:** Added a **Saved workspaces** card to **My Trace** (`js/ui/trace-panel.js`) showing **Site Analysis** (name, location, node count, filled site fields), each building (name, node count), and any unassigned Building Design nodes — even when a project has site details and zero nodes yet. Project cards on the home shelf now display a subtle workspace summary line when site or building data exists.
+- **Shared Long Brief hotspot repair fix:** Fixed `enterApp()` so shared Long Brief documents (`briefMode === 'document'` without a separate `siteBrief`) repair Site hotspot offsets against the shared `brief` and `briefChunks` instead of skipping repair.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/app.js`, `js/ui/trace-panel.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, ontology, frameworks, D3.1 controls, and all E1–E6.4 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_E7_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `js/ui/trace-panel.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`E7 — Workspace Saving`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test E (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**. Confirm the topbar **Save** button is hidden on the homepage.
+2. Homepage → **Show test projects ▾** → click **Try Shared Quick Brief · Site + Building**. Confirm the **Save** button appears in the topbar right next to **Saved locally**.
+3. **One site + two buildings check:** In **Site Analysis**, expand **Site information**, enter a test **Site name** (e.g. `Woodlands Test Site`), **Site location** (e.g. `Singapore`), and a line in **Site observations**. Select a Site hotspot (not the default first one if you want to test hotspot memory) and zoom/pan slightly.
+4. Switch **Workspace** to **Building Design**. Select `Building A`, pick a non-default hotspot (e.g. `courtyard view`), and zoom/pan slightly. Switch **Building** to `Building B` and pick a hotspot. Switch back to **Site Analysis** and then **Building Design → `Building A`**: confirm each scope restores its own remembered hotspot and viewport without overwriting the other.
+5. Click the topbar **Save** button. Confirm a toast reports the saved workspaces and node count (e.g. `Saved locally — Site + 2 buildings (16 nodes).`).
+6. Open **My Trace**. Confirm the **Saved workspaces** card lists **Site Analysis** (`Woodlands Test Site`, `Singapore`, node count, `1/4 site fields`), **`Building A`**, and **`Building B`** with their individual node counts.
+7. Reload the page completely. On the homepage under **Your traces**, confirm the project card shows the workspace summary line (`Site: Woodlands Test Site · 2 buildings · 16 nodes`). Click **Open** and verify the Site fields, both buildings, node counts, remembered hotspots, and saved viewport persist.
+8. Click **Export project** to download the JSON backup, then click **Import project** (or **New** → import from homepage) to import the JSON as a separate copy. Open the imported copy and verify **Site Analysis**, **`Building A`**, **`Building B`**, and **My Trace → Saved workspaces** match completely.
+9. **E6.4 Test 9 regression check:** Open **Try Site + Building · Long Test** (**TRACEWORK — Site + Building Long Brief Test (E6.4)**). Click **Aggregate map**, then select **`Building C`** from the **Building** dropdown: confirm immediate switch to **Focus map**, clean framing, and matching Long Brief filing card activation/scroll. Repeat for **`Building D`**. Confirm zero console errors.
+
+---
+
 # TRACEWORK — E6.4 (28 December 2026)
 
 **E6.4: Long Brief Test Seed Fix, Defensive Node-Type Guards & Aggregate → Focus Section Sync.** Built directly on the E6.3 baseline following live browser testing. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**

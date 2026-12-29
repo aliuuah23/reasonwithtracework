@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
-import { renderTraceDashboard } from './ui/trace-panel.js';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-workspace-saving';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -79,6 +79,13 @@ let viewportSaveTimer = 0;
 let viewportRestorePending = null;
 // Separate, reversible canvas positions for each map. UI-only; does not change authored nodes.
 let mapWorkspaceViews = {focus:null,workspace:null,aggregate:null};
+// E7: Per-workspace / per-building Focus & Field viewport memory.
+let scopedMapViews = {};
+function scopedMapViewKey(state,mode=workspaceMapMode){
+  if(mode==='aggregate')return 'aggregate';
+  if(mode==='workspace')return `workspace:${effectiveProjectWorkspace(state)||'building'}`;
+  return `focus:${workspaceSelectionKey(state)||'building'}`;
+}
 function captureActiveMapView(){
   const s=getState(), vp=els.graphViewport;
   return {zoom:canvasZoom,left:vp?.scrollLeft||0,top:vp?.scrollTop||0,
@@ -86,8 +93,14 @@ function captureActiveMapView(){
     arranged:workspaceMapMode==='focus'?focusArrangeMode:aggregateArrangeBlend===100};
 }
 function rememberActiveMapView(){
-  if(!getState().brief||!els.graphViewport)return;
-  mapWorkspaceViews[workspaceMapMode]=captureActiveMapView();
+  const state=getState();
+  if(!state.brief||!els.graphViewport)return;
+  const snap=captureActiveMapView();
+  mapWorkspaceViews[workspaceMapMode]=snap;
+  scopedMapViews[scopedMapViewKey(state,workspaceMapMode)]=snap;
+}
+function savedMapViewFor(state,mode=workspaceMapMode){
+  return scopedMapViews[scopedMapViewKey(state,mode)]||(mode==='aggregate'?mapWorkspaceViews.aggregate:null);
 }
 function applySavedMapView(view){
   if(!view)return false;
@@ -97,45 +110,72 @@ function applySavedMapView(view){
   delete els.graphViewport.dataset.needsInitialPosition;
   return true;
 }
-function persistViewport(){
+function persistViewport({immediate=false}={}){
   const state=getState(),vp=els.graphViewport;
   if(!state.brief||!vp||els.app.classList.contains('hidden'))return;
   rememberActiveMapView();
   const snapshot={zoom:canvasZoom,left:vp.scrollLeft,top:vp.scrollTop,mapMode:workspaceMapMode,
     hotspotId:state.selectedHotspotId,focusRoot:focusPathRootId,focusArranged:focusArrangeMode,
-    aggregateArranged:aggregateArrangeBlend===100,workspaceViews:mapWorkspaceViews};
+    aggregateArranged:aggregateArrangeBlend===100,workspaceViews:mapWorkspaceViews,
+    scopedViews:scopedMapViews,lastActiveBuildingId};
   patchState({uiViewport:snapshot},{silent:true});
   clearTimeout(viewportSaveTimer);
-  viewportSaveTimer=setTimeout(()=>saveProject(getState()),320);
+  if(!immediate)viewportSaveTimer=setTimeout(()=>saveProject(getState()),320);
+}
+function flushProjectSave({withViewport=true,silentStatus=false}={}){
+  clearTimeout(saveTimer);
+  clearTimeout(viewportSaveTimer);
+  const state=getState();
+  if(!state.brief)return false;
+  if(withViewport && els.graphViewport && !els.app.classList.contains('hidden')){
+    persistViewport({immediate:true});
+  }
+  const saved=saveProject(getState());
+  if(!silentStatus)setSaveStatus(saved?'Saved locally':'Save failed — export your project',false);
+  return saved;
 }
 function queueViewportSave(){
   clearTimeout(viewportSaveTimer);
-  viewportSaveTimer=setTimeout(persistViewport,260);
+  viewportSaveTimer=setTimeout(()=>persistViewport(),260);
 }
 function restoreSavedViewport(project){
   const v=project?.uiViewport;
   if(!v||!Number.isFinite(Number(v.zoom)))return false;
   workspaceMapMode=['workspace','aggregate'].includes(v.mapMode)?v.mapMode:'focus';
   mapWorkspaceViews={focus:null,workspace:null,aggregate:null};
+  scopedMapViews={};
   for(const mode of ['focus','workspace','aggregate']){
     const entry=v.workspaceViews?.[mode];
     if(entry&&Number.isFinite(Number(entry.zoom)))mapWorkspaceViews[mode]={...entry};
   }
+  if(v.scopedViews && typeof v.scopedViews==='object'){
+    for(const [k,entry] of Object.entries(v.scopedViews)){
+      if(entry&&Number.isFinite(Number(entry.zoom)))scopedMapViews[k]={...entry};
+    }
+  }
+  lastActiveBuildingId=(v.lastActiveBuildingId && projectBuildings(project).some(b=>b.id===v.lastActiveBuildingId))
+    ?v.lastActiveBuildingId
+    :(project.activeBuildingId||null);
   // Backward-compatible restoration for projects saved before D2.6.
   if(!mapWorkspaceViews[workspaceMapMode])mapWorkspaceViews[workspaceMapMode]={zoom:v.zoom,left:v.left,top:v.top,hotspotId:v.hotspotId,focusRoot:v.focusRoot,arranged:workspaceMapMode==='focus'?v.focusArranged:v.aggregateArranged};
-  const fv=mapWorkspaceViews.focus;
+  const scopedActive=scopedMapViews[scopedMapViewKey(project,workspaceMapMode)];
+  const active=scopedActive||mapWorkspaceViews[workspaceMapMode];
+  const fv=scopedMapViews[scopedMapViewKey(project,'focus')]||mapWorkspaceViews.focus;
   focusPathRootId=project.nodes?.some(n=>n.id===(fv?.focusRoot||v.focusRoot))?(fv?.focusRoot||v.focusRoot):null;
   focusArrangeMode=Boolean(fv?.arranged??v.focusArranged);
-  const arranged=Boolean(mapWorkspaceViews[workspaceMapMode]?.arranged??v.aggregateArranged);
+  const arranged=Boolean(active?.arranged??v.aggregateArranged);
   if(isMultiHotspotMode()&&arranged){
     const frameworkId=project.frameworkId||'tracework';
     aggregateArrangeSession={frameworkId,before:aggregateOriginalPositions(project),target:frameworkAggregateLayout(project,frameworkId)};
     aggregateArrangeBlend=100;
   }else{aggregateArrangeSession=null;aggregateArrangeBlend=0;}
-  const active=mapWorkspaceViews[workspaceMapMode];
   canvasZoom=Math.max(.02,Math.min(1.6,Number(active.zoom)||1));
   viewportRestorePending={left:Math.max(0,Number(active.left)||0),top:Math.max(0,Number(active.top)||0)};
-  if(active.hotspotId&&project.hotspots?.some(h=>h.id===active.hotspotId)) patchState({selectedHotspotId:active.hotspotId},{silent:true});
+  if(active.hotspotId){
+    const match=project.hotspots?.find(h=>h.id===active.hotspotId);
+    const scopeOk=workspaceMapMode!=='focus'||(match && !match.archived && hotspotWorkspaceScope(project,match)===effectiveProjectWorkspace(project));
+    if(match && scopeOk) patchState({selectedHotspotId:active.hotspotId},{silent:true});
+  }
   return true;
 }
 const undoStack = [];
@@ -188,7 +228,8 @@ async function init(){
   updateUndoButton();
   bindCanvasPan(els.graphViewport);
   els.graphViewport.addEventListener('scroll',queueViewportSave,{passive:true});
-  window.addEventListener('pagehide',()=>persistViewport());
+  window.addEventListener('pagehide',()=>flushProjectSave({withViewport:true,silentStatus:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushProjectSave({withViewport:true,silentStatus:true});});
   bindWheelZoom(els.graphViewport,{getZoom:()=>canvasZoom,setZoom:zoomTo,
     getSelectedNode:()=>{
       const id=[...selectedNodeIds][0]||getState().activeNodeId;
@@ -238,7 +279,7 @@ function ensureFrameworkLockButton(){
 function cacheEls(){
   ensureFrameworkLockButton();
   Object.assign(els,{
-    landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),
+    landing:$('#landingView'),app:$('#appView'),workspace:$('#workspaceView'),pathways:$('#pathwaysView'),trace:$('#traceView'),discussion:$('#discussionView'),saveProjectNowButton:$('#saveProjectNowButton'),
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
@@ -294,8 +335,7 @@ function bindGlobalEvents(){
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
     const previous=getState();
-    const leavingMulti=(selection==='site' || selection==='building') && isMultiHotspotMode();
-    if(isMultiHotspotMode())rememberActiveMapView();
+    rememberActiveMapView();
     const fromKey=workspaceSelectionKey(previous);
     const remembered={...(previous.workspaceSelectedHotspots||{})};
     if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
@@ -306,7 +346,7 @@ function bindGlobalEvents(){
     }
     if(selection==='building' && nextBuildingId)lastActiveBuildingId=nextBuildingId;
     if(selection==='site' || selection==='building')workspaceMapMode='focus';
-    const targetPick=selection?firstHotspotForScope(previous,selection,selection==='building'?nextBuildingId:null):{hotspotId:null,chunkId:null};
+    const targetPick=selection?preferredHotspotForScope(previous,selection,selection==='building'?nextBuildingId:null):{hotspotId:null,chunkId:null};
     const nextPatch={
       projectWorkspace:selection,
       projectWorkspaceChoiceMade:true,
@@ -326,8 +366,8 @@ function bindGlobalEvents(){
     }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
       workspaceMapMode='focus';
     }
-    if(leavingMulti){
-      if(!applySavedMapView(mapWorkspaceViews.focus)){
+    if(workspaceMapMode==='focus'){
+      if(!applySavedMapView(savedMapViewFor(getState(),'focus'))){
         canvasZoom=1;
         updateZoomLabel();
         if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
@@ -428,7 +468,21 @@ function bindGlobalEvents(){
   $('#zoomOutButton').onclick=()=>zoomTo(canvasZoom-.1);
   $('#zoomInButton').onclick=()=>zoomTo(canvasZoom+.1);
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
-  $('#exportJsonButton').onclick=()=>{exportProject(getState());toast('Project exported.');};
+  $('#exportJsonButton').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());toast('Project exported.');};
+  els.saveProjectNowButton?.addEventListener('click',()=>{
+    const ok=flushProjectSave({withViewport:true});
+    if(!ok){toast('Could not save to this browser. Export the project as JSON.');return;}
+    renderProjectShelf();
+    const st=getState();
+    const bCount=projectBuildings(st).length;
+    const siteCount=(st.nodes||[]).filter(n=>isSiteNode(st,n)).length;
+    const hasSite=Boolean(String(st.siteName||'').trim()||String(st.siteLocation||'').trim()||siteCount||Object.values(st.siteInformation||{}).some(v=>String(v||'').trim()));
+    if(hasSite||bCount){
+      toast(`Saved locally — ${hasSite?'Site':''}${hasSite&&bCount?' + ':''}${bCount?`${bCount} building${bCount===1?'':'s'}`:''} (${(st.nodes||[]).length} nodes).`);
+    }else{
+      toast('Project saved locally.');
+    }
+  });
   $('#exportMapButton').onclick=openMapExport;
   $('#exportMapTraceButton').onclick=()=>{showView('workspace');openMapExport();};
   $('#importJsonButton').onclick=()=>$('#importJsonFile').click();
@@ -608,7 +662,7 @@ async function startFromBrief(raw,{mode=landingBriefMode,fileName=pendingBriefFi
 }
 
 function enterApp(autoSelect=true){
-  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; lastActiveBuildingId=getState().activeBuildingId||null; mapWorkspaceViews={focus:null,workspace:null,aggregate:null}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
+  canvasZoom=1; selectedEdgeId=null; selectedNodeIds.clear(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus'; focusArrangeMode=false; lastActiveBuildingId=getState().activeBuildingId||null; mapWorkspaceViews={focus:null,workspace:null,aggregate:null}; scopedMapViews={}; viewportRestorePending=null; aggregateArrangeSession=null; aggregateArrangeBlend=0; resetAggregateFilters({render:false}); undoStack.length=0; updateUndoButton(); updateZoomLabel();
   const entering=getState();
   if(entering.brief && entering.hotspots?.length){
     // E4.4: D3.1 and Site Analysis use DIFFERENT source texts. Never repair
@@ -617,9 +671,15 @@ function enterApp(autoSelect=true){
     const building=entering.hotspots.filter(h=>h.projectWorkspace!=='site');
     const siteBrief=entering.hotspots.filter(h=>h.projectWorkspace==='site'&&h.siteBriefSource);
     const repairedBuilding=attachChunksToHotspots(repairHotspotRanges(entering.brief,building),entering.briefChunks||[]);
-    const siteSource=entering.sharedQuickBrief && entering.briefMode==='quick'?entering.brief:entering.siteBrief;
+    const isSharedDoc=entering.briefMode==='document' && !entering.siteBrief;
+    const siteSource=(entering.sharedQuickBrief && entering.briefMode==='quick') || isSharedDoc
+      ?entering.brief
+      :entering.siteBrief;
+    const siteChunks=(entering.sharedQuickBrief && entering.briefMode==='quick')
+      ?[]
+      :(isSharedDoc?(entering.briefChunks||[]):(entering.siteBriefChunks||[]));
     const repairedSite=siteSource
-      ?attachChunksToHotspots(repairHotspotRanges(siteSource,siteBrief),entering.sharedQuickBrief?[]:(entering.siteBriefChunks||[])):siteBrief;
+      ?attachChunksToHotspots(repairHotspotRanges(siteSource,siteBrief),siteChunks):siteBrief;
     const byId=new Map([...repairedBuilding,...repairedSite].map(h=>[h.id,h]));
     const repaired=entering.hotspots.map(h=>byId.get(h.id)||h);
     const changed=repaired.some((h,i)=>h.start!==entering.hotspots[i]?.start || h.end!==entering.hotspots[i]?.end || h.text!==entering.hotspots[i]?.text || h.chunkId!==entering.hotspots[i]?.chunkId);
@@ -629,6 +689,7 @@ function enterApp(autoSelect=true){
   showNodeTypes=getState().frameworkId!=='freeform';
   if(!returning)els.graphViewport.dataset.needsInitialPosition='1';else delete els.graphViewport.dataset.needsInitialPosition;
   els.landing.classList.add('hidden'); els.app.classList.remove('hidden');
+  els.saveProjectNowButton?.classList.remove('hidden');
   applyPanelVisibility();
   showView('workspace');
   renderWorkspace();
@@ -636,8 +697,9 @@ function enterApp(autoSelect=true){
 }
 
 function showLanding(){
-  persistViewport();
+  flushProjectSave({withViewport:true,silentStatus:true});
   closeNodeContext(); document.getElementById('traceCheckPopover')?.remove(); document.getElementById('nodeSearchPopover')?.remove(); document.getElementById('nodeStatusMenu')?.remove(); document.getElementById('nodeTypeMenu')?.remove(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus';
+  els.saveProjectNowButton?.classList.add('hidden');
   els.app.classList.add('hidden'); els.landing.classList.remove('hidden'); renderProjectShelf();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='workspace'));
 }
@@ -807,6 +869,21 @@ function firstHotspotForScope(state,workspace,buildingId=null){
       ?(state.briefChunks.find(c=>Number(chosen.start)>=Number(c.start)&&Number(chosen.start)<Number(c.end))?.id||null)
       :null);
   return {hotspotId:chosen?.id||null,chunkId:resolvedChunkId};
+}
+function preferredHotspotForScope(state,workspace,buildingId=null){
+  const key=workspace==='site'?'site':(buildingId?`building:${buildingId}`:'building');
+  const rememberedId=state?.workspaceSelectedHotspots?.[key];
+  if(rememberedId){
+    const match=(state.hotspots||[]).find(h=>h&&h.id===rememberedId&&!h.archived&&hotspotWorkspaceScope(state,h)===workspace);
+    if(match){
+      const resolvedChunkId=match.chunkId
+        ||(Array.isArray(state.briefChunks)
+          ?(state.briefChunks.find(c=>Number(match.start)>=Number(c.start)&&Number(match.start)<Number(c.end))?.id||null)
+          :null);
+      return {hotspotId:match.id,chunkId:resolvedChunkId};
+    }
+  }
+  return firstHotspotForScope(state,workspace,buildingId);
 }
 function nodeRenderScope(state,node){
   if(isSiteNode(state,node))return {isSite:true,tone:'site',label:'Site',buildingId:''};
@@ -1104,17 +1181,16 @@ function activeBuilding(state){
 }
 function applyBuildingSwitch(nextBuildingId,extraPatch={},{switchToFocus=false}={}){
   const previous=getState();
-  const leavingMulti=switchToFocus && Boolean(nextBuildingId) && isMultiHotspotMode();
+  rememberActiveMapView();
   if(nextBuildingId)lastActiveBuildingId=nextBuildingId;
   if(switchToFocus && nextBuildingId){
-    if(isMultiHotspotMode())rememberActiveMapView();
     workspaceMapMode='focus';
   }
   const fromKey=workspaceSelectionKey(previous);
   const remembered={...(previous.workspaceSelectedHotspots||{})};
   if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
   const previewState={...previous,...extraPatch,activeBuildingId:nextBuildingId||null};
-  const targetPick=firstHotspotForScope(previewState,'building',nextBuildingId||null);
+  const targetPick=preferredHotspotForScope(previewState,'building',nextBuildingId||null);
   const nextPatch={
     ...extraPatch,
     activeBuildingId:nextBuildingId||null,
@@ -1132,8 +1208,8 @@ function applyBuildingSwitch(nextBuildingId,extraPatch={},{switchToFocus=false}=
   }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
     workspaceMapMode='focus';
   }
-  if(leavingMulti){
-    if(!applySavedMapView(mapWorkspaceViews.focus)){
+  if(workspaceMapMode==='focus'){
+    if(!applySavedMapView(savedMapViewFor(getState(),'focus'))){
       canvasZoom=1;
       updateZoomLabel();
       if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
@@ -2683,12 +2759,12 @@ function confirmRejectBranch(branchId,node){
 }
 
 function confirmReturnHome(){
-  persistViewport();saveProject(getState());
+  flushProjectSave({withViewport:true});
   openModal(`<h2 id="modalTitle">Return to home?</h2><p>Your current trace is saved in this browser. Going home closes the active workspace session. Pathway Bank, My Trace and Discussion stay accessible, and the project can be reopened from Your traces.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Stay here</button><button class="primary-button compact" id="confirmHome">Go home</button></div>`,{onOpen:m=>m.querySelector('#confirmHome').onclick=()=>{closeModal();resetState();selectedEdgeId=null;selectedNodeIds.clear();traceIssueNodeIds.clear();showLanding();}});
 }
 
 function confirmLeaveForAbout(){
-  persistViewport();saveProject(getState());
+  flushProjectSave({withViewport:true});
   openModal(`<h2 id="modalTitle">Open About?</h2><p>Your current trace is saved locally before you leave the workspace.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Stay here</button><button class="primary-button compact" id="confirmAbout">Open About</button></div>`,{onOpen:m=>m.querySelector('#confirmAbout').onclick=()=>{window.location.href='about.html';}});
 }
 
@@ -2699,6 +2775,7 @@ function confirmResetLocalData(){
     resetTutorialProgress();
     resetState();
     closeModal();
+    els.saveProjectNowButton?.classList.add('hidden');
     els.briefLanding.value='';
     if(els.projectNameLanding)els.projectNameLanding.value='';
     setSaveStatus('Local data reset',false);
@@ -2801,7 +2878,7 @@ async function handleProjectImport(e){
     closeModal();renderProjectShelf();toast('Project imported as a new local trace.');
   }});
 }
-function confirmNewProject(){ openModal(`<h2 id="modalTitle">Start a new trace?</h2><p>Your current trace stays saved in this browser. You can reopen it from the project shelf.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Keep working</button><button class="secondary-button" id="exportBeforeNew">Export first</button><button class="primary-button compact" id="confirmNew">Start new</button></div>`,{onOpen:m=>{m.querySelector('#exportBeforeNew').onclick=()=>exportProject(getState());m.querySelector('#confirmNew').onclick=()=>{saveProject(getState());resetState();closeModal();els.briefLanding.value='';if(els.projectNameLanding)els.projectNameLanding.value='';showLanding();};}}); }
+function confirmNewProject(){ openModal(`<h2 id="modalTitle">Start a new trace?</h2><p>Your current trace stays saved in this browser. You can reopen it from the project shelf.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Keep working</button><button class="secondary-button" id="exportBeforeNew">Export first</button><button class="primary-button compact" id="confirmNew">Start new</button></div>`,{onOpen:m=>{m.querySelector('#exportBeforeNew').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());};m.querySelector('#confirmNew').onclick=()=>{flushProjectSave({withViewport:true});resetState();closeModal();els.briefLanding.value='';if(els.projectNameLanding)els.projectNameLanding.value='';showLanding();};}}); }
 
 
 // Deliberately user-invoked restoration. A previously deleted sample remains
@@ -3212,13 +3289,33 @@ function confirmCleanTestProjects(){
     });
 }
 
+function projectWorkspaceSummary(p){
+  const siteName=String(p?.siteName||'').trim();
+  const siteLocation=String(p?.siteLocation||'').trim();
+  const buildings=Array.isArray(p?.buildings)?p.buildings:[];
+  const info=p?.siteInformation||{};
+  const hasSiteInfo=Object.values(info).some(v=>String(v||'').trim());
+  const nodes=Array.isArray(p?.nodes)?p.nodes:[];
+  const hasSiteNodes=nodes.some(n=>isSiteNode(p,n));
+  if(!siteName && !siteLocation && !buildings.length && !hasSiteInfo && !hasSiteNodes)return '';
+  const parts=[];
+  if(siteName)parts.push(`Site: ${siteName}`);
+  else if(siteLocation)parts.push(`Site: ${siteLocation}`);
+  else if(hasSiteInfo||hasSiteNodes)parts.push('Site Analysis');
+  if(buildings.length)parts.push(`${buildings.length} building${buildings.length===1?'':'s'}`);
+  if(nodes.length)parts.push(`${nodes.length} node${nodes.length===1?'':'s'}`);
+  return parts.join(' · ');
+}
 function renderProjectShelf(){
   const wrap=$('#projectShelfWrap'),root=$('#projectShelf');
   if(!wrap||!root)return;
   const allProjects=listProjects();
   const projects=allProjects;
   wrap.classList.toggle('hidden',!projects.length);
-  root.innerHTML=projects.map(p=>`<article class="project-card"><label class="project-select-label"><input type="checkbox" data-merge-project="${escapeHtml(p.projectId)}" ${projectMergeSelection.has(p.projectId)?'checked':''} aria-label="Select ${escapeHtml(shelfName(p))} for combining"></label><div class="project-description"><span class="project-card-label">${String(p.projectId||'').startsWith('tracework-test-')?'TEST PROJECT':'SAVED TRACE'}</span><h3>${escapeHtml(shelfName(p))}</h3><p>${escapeHtml((p.brief||'').slice(0,105))}${(p.brief||'').length>105?'…':''}</p></div><div class="project-card-actions"><button class="secondary-button compact-project" data-open-project="${escapeHtml(p.projectId)}">Open</button><button class="project-delete-button" data-delete-project="${escapeHtml(p.projectId)}" aria-label="Delete ${escapeHtml(p.projectName||'trace')}" title="Delete trace">×</button></div></article>`).join('');
+  root.innerHTML=projects.map(p=>{
+    const wsMeta=projectWorkspaceSummary(p);
+    return `<article class="project-card"><label class="project-select-label"><input type="checkbox" data-merge-project="${escapeHtml(p.projectId)}" ${projectMergeSelection.has(p.projectId)?'checked':''} aria-label="Select ${escapeHtml(shelfName(p))} for combining"></label><div class="project-description"><span class="project-card-label">${String(p.projectId||'').startsWith('tracework-test-')?'TEST PROJECT':'SAVED TRACE'}</span><h3>${escapeHtml(shelfName(p))}</h3><p>${escapeHtml((p.brief||'').slice(0,105))}${(p.brief||'').length>105?'…':''}</p>${wsMeta?`<div class="project-workspace-meta">${escapeHtml(wsMeta)}</div>`:''}</div><div class="project-card-actions"><button class="secondary-button compact-project" data-open-project="${escapeHtml(p.projectId)}">Open</button><button class="project-delete-button" data-delete-project="${escapeHtml(p.projectId)}" aria-label="Delete ${escapeHtml(p.projectName||'trace')}" title="Delete trace">×</button></div></article>`;
+  }).join('');
   const combineButton=$('#combineProjectsButton');
   if(combineButton){
     combineButton.disabled=projectMergeSelection.size<2;
@@ -3287,7 +3384,7 @@ function combineProjectCopies(parts,title){
 }
 
 function openSavedProject(id){
-  if(getState().brief)persistViewport();
+  if(getState().brief)flushProjectSave({withViewport:true,silentStatus:true});
   let project=loadProject(id);
   if(!project)return;
   // E4.4: only the dedicated fictional Quick Test gets its missing sample.
@@ -4349,7 +4446,7 @@ function setWorkspaceMapMode(mode='focus'){
   const previous=workspaceMapMode;
   // Capture the outgoing canvas *before* changing its layout or viewport.
   rememberActiveMapView();
-  const saved=mapWorkspaceViews[next];
+  let saved=savedMapViewFor(getState(),next);
   // E6.3: Leaving Focus map into Field/Aggregate map resets the Building dropdown to "Select building".
   if(isMultiHotspotMode(next)){
     const st=getState();
@@ -4360,6 +4457,7 @@ function setWorkspaceMapMode(mode='focus'){
       if(fromKey)remembered[fromKey]=st.selectedHotspotId||null;
       patchState({activeBuildingId:null,workspaceSelectedHotspots:remembered},{silent:true});
     }
+    saved=savedMapViewFor(getState(),next);
   }
   if(next==='focus'){
     let state=getState();
@@ -4372,6 +4470,7 @@ function setWorkspaceMapMode(mode='focus'){
         state=getState();
       }
     }
+    saved=savedMapViewFor(state,'focus');
     const scopedHotspots=selectedWorkspaceHotspots(state);
     const activeBldgId=activeBuildingIdForWorkspace(state);
     const nodeMatchesScope=n=>ws==='site'?isSiteNode(state,n):(!isSiteNode(state,n)&&(activeBldgId?n.meta?.buildingId===activeBldgId:!n.meta?.buildingId));
@@ -4380,7 +4479,7 @@ function setWorkspaceMapMode(mode='focus'){
       :null;
     let chunkId=hotspotId?(scopedHotspots.find(h=>h.id===hotspotId)?.chunkId||null):null;
     if(!hotspotId){
-      const picked=firstHotspotForScope(state,ws,activeBldgId);
+      const picked=preferredHotspotForScope(state,ws,activeBldgId);
       hotspotId=picked.hotspotId;
       chunkId=picked.chunkId;
     }

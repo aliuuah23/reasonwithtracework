@@ -1833,3 +1833,62 @@ html.tutorial-tour-active{overflow:hidden}
 #workspaceView .inspector-panel-actions{
   justify-content:flex-end;
 }
+
+/* E7: Workspace Saving — explicit Save button, project shelf metadata & My Trace summary */
+.compact-save-button{
+  height:26px;
+  padding:0 10px;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+}
+.project-workspace-meta{
+  margin-top:4px;
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+}
+.trace-workspace-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:10px;
+  margin-top:10px;
+}
+.trace-workspace-item{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--surface,#fff);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.trace-workspace-item strong{
+  font-size:12.5px;
+  line-height:1.3;
+}
+.trace-workspace-badge{
+  display:inline-flex;
+  align-self:flex-start;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  background:rgba(100,116,139,.12);
+  color:#334155;
+}
+.trace-workspace-badge.is-site{
+  background:rgba(72,198,182,.2);
+  color:#0f5e56;
+}
+.trace-workspace-badge.is-building{
+  background:rgba(118,92,232,.14);
+  color:#4c2fc4;
+}
+.trace-workspace-meta{
+  font-size:11.5px;
+  color:var(--muted);
+}
