@@ -284,7 +284,7 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
       if(!id)return;
       setWireHover(id);
       if(e.shiftKey) onEdgeQuickDisconnect?.(id);
-      else onEdgeClick?.(id);
+      else onEdgeClick?.(id,{forceOpen:true});
     });
     label.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
   });

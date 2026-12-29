@@ -1,3 +1,35 @@
+# TRACEWORK — F3.1 (29 December 2026)
+
+**F3.1: Auto-open Guidance on cross-map pills and All workspaces button.** Refines F3 following live browser testing (Tests 5 and 6). **F3/F3.1 is not yet user-accepted. F4–F6 (Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
+
+- **Auto-open Guidance panel on cross-map pills & wires (Test 5 fix):** Added `ensureInspectorOpen()` in `js/app.js`. Clicking any on-card cross-map pill (`⇄ N site link(s)` / `⇄ N building link(s)`) in **Focus map**, **Field map**, or **Aggregate map** now automatically re-opens the right-hand **Guidance** panel if it was collapsed and scrolls directly to `.cross-map-section`. Clicking a teal cross-map wire midpoint pill (`⇄ <note>`) passes `{forceOpen:true}` so it always re-opens **Guidance** (instead of toggling the wire off when **Guidance** was hidden) and scrolls to **Preserved Site Provenance**.
+- **Removed `Select workspace` and added **`All workspaces`** button (Test 6 fix):** Removed the empty `<option value="">Select workspace</option>` entry from `#projectWorkspaceSelect` (leaving only **Site Analysis** and **Building Design**, with open projects defaulting cleanly to **Building Design** without mutating saved data) and cleared the `"Choose a workspace to continue."` note. Added a top-bar **`All workspaces`** button (`#allWorkspacesButton`) beside the workspace lock that jumps directly to **Aggregate map** with **`All workspaces (Site + all buildings)`** selected and auto-fitted, highlights active when that view is shown, and stays synced with `#aggregateScopeFilter` (widened to display full option labels clearly). Updated **Show all** (`resetAggregateFilters`) to also refresh **Arrange** layout and auto-fit when used from a combined view.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/core/storage.js`, `js/graph/map-export.js`, `js/ui/panels.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F3 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_F3.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F3.1 — Auto-open Guidance on cross-map pills and All workspaces button`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F3.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. **Topbar `Workspace` & `All workspaces` check:** Open the **Workspace** dropdown and confirm **only** **Site Analysis** and **Building Design** appear (no **Select workspace** option). Confirm the teal-tinted **All workspaces** button sits right beside the workspace lock button.
+4. **Test 5 — Auto-open `Guidance` on cross-map pills across all map types:**
+   - Ensure at least one `Building A` node has a cross-map link to a Site node with a **Relationship note**.
+   - **Collapse** the right-hand **Guidance** panel using `◧`/`◨`.
+   - In **Focus map**, click the **`⇄ N site link(s)`** pill on the linked `Building A` node card. Confirm **Guidance** automatically re-opens and scrolls straight to **Cross-map site links**.
+   - Collapse **Guidance** again, click **Field map**, and click the **`⇄ N site link(s)`** pill on the node card. Confirm **Guidance** re-opens and scrolls to **Cross-map site links**.
+   - Collapse **Guidance** again, click **Aggregate map**, and click the teal **`⇄ <note>`** midpoint pill on the cross-map wire. Confirm **Guidance** re-opens and scrolls straight to **Preserved Site Provenance**. Repeat once with the midpoint pill already selected (collapse **Guidance**, click the same midpoint pill again) and confirm it **re-opens** rather than deselecting.
+5. **Test 6 — `All workspaces` button & `Arrange` alignment:**
+   - While inside `Site + Building A` in **Aggregate map**, confirm the scope dropdown inside the filter bar reads cleanly without harsh truncation.
+   - Click the top-bar **All workspaces** button. Confirm it lights up solid teal, the scope dropdown reads **`All workspaces (Site + all buildings)`**, all three stacked zones appear (**Site Analysis**, **`Building A`**, **`Building B`**), and the map auto-fits cleanly.
+   - Click **Arrange** and confirm each band aligns into framework columns vertically without pulling Building nodes up into the Site band. Switch back to **Original**.
+   - Click **Focus map** (in **Building Design**), then click the top-bar **All workspaces** button again. Confirm it jumps directly to **Aggregate map** showing **Site Analysis**, **`Building A`**, and **`Building B`** (not just `Site + Building A`).
+6. **Persistence & regression check:** Reload the page, reopen the Short Test from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open** with no project open), confirm **All workspaces** and **Guidance** auto-open work as above, and confirm **zero console errors**.
+
+---
+
 # TRACEWORK — F3 (29 December 2026)
 
 **F3: Combined Project Map.** Built directly on the user-accepted F2.1 baseline. **F3 is not yet browser-tested or user-accepted. F4–F6 (Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**

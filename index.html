@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=f3-combined-project-map">
+  <link rel="stylesheet" href="css/components.css?v=f3-1-pill-guidance-all-workspaces">
   <link rel="stylesheet" href="css/graph.css?v=f3-combined-project-map">
   <link rel="stylesheet" href="css/responsive.css?v=e6-3-field-switch-ribbon-tones">
 </head>
@@ -164,11 +164,11 @@
                 <div class="tw-project-workspace-row">
                   <label for="projectWorkspaceSelect">Workspace</label>
                   <select id="projectWorkspaceSelect" aria-label="Select project workspace">
-                    <option value="">Select workspace</option>
                     <option value="site">Site Analysis</option>
                     <option value="building">Building Design</option>
                   </select>
                   <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
+                  <button class="secondary-button compact tw-all-workspaces-btn" id="allWorkspacesButton" type="button" aria-pressed="false" title="Show Site Analysis and all Buildings together in Aggregate map">All workspaces</button>
                   <div class="tw-building-selector-group hidden" id="buildingSelectorGroup" aria-label="Building selection">
                     <label for="projectBuildingSelect">Building</label>
                     <select id="projectBuildingSelect" aria-label="Select building">
@@ -177,7 +177,7 @@
                     <button class="secondary-button compact tw-building-add-btn" id="addBuildingButton" type="button" title="Add a building to this site project" aria-label="Add building">＋ Building</button>
                     <button class="icon-button small tw-building-edit-btn" id="renameBuildingButton" type="button" title="Rename or remove selected building" aria-label="Rename selected building" disabled>✎</button>
                   </div>
-                  <span class="tw-project-workspace-note" id="projectWorkspaceNote">Choose a workspace to continue.</span>
+                  <span class="tw-project-workspace-note" id="projectWorkspaceNote"></span>
                 </div>
               </div>
               <!-- E3.2: Site details and the four site notes share one optional panel;
@@ -458,6 +458,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=f3-combined-project-map"></script>
+  <script type="module" src="js/app.js?v=f3-1-pill-guidance-all-workspaces"></script>
 </body>
 </html>

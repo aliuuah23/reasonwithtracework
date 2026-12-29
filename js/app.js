@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=f3-combined-project-map';
+import { renderGraph } from './graph/graph-renderer.js?v=f3-1-pill-guidance-all-workspaces';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -206,6 +206,13 @@ function togglePanelVisibility(side){
   try{localStorage.setItem(PANEL_PREF_KEY,JSON.stringify(panelVisibility));}catch(_){}
   applyPanelVisibility();
 }
+function ensureInspectorOpen(){
+  if(panelVisibility.inspector)return false;
+  panelVisibility.inspector=true;
+  try{localStorage.setItem(PANEL_PREF_KEY,JSON.stringify(panelVisibility));}catch(_){}
+  applyPanelVisibility();
+  return true;
+}
 
 
 async function init(){
@@ -283,7 +290,7 @@ function cacheEls(){
     briefLanding:$('#landingBrief'),projectNameLanding:$('#landingProjectName'),briefEditor:$('#briefEditor'),briefFileInput:$('#briefFileInput'),briefFileStatus:$('#briefFileStatus'),briefChunkPreview:$('#briefChunkPreview'),documentBriefTools:$('#documentBriefTools'),hotspotViewSelect:$('#hotspotViewSelect'),graphViewport:$('#graphViewport'),graphStage:$('#graphStage'),graphSurface:$('#graphSurface'),graphNodes:$('#graphNodes'),graphEdges:$('#graphEdges'),canvasEmpty:$('#canvasEmpty'),
     siteSourcePanel:$('#siteSourcePanel'),siteSourceEntries:$('#siteSourceEntries'),siteHotspotList:$('#siteHotspotList'),sourcePanelTitle:$('#sourcePanelTitle'),
     siteBriefTools:$('#siteBriefTools'),siteBriefHint:$('#siteBriefHint'),siteBriefFileInput:$('#siteBriefFileInput'),siteBriefFileStatus:$('#siteBriefFileStatus'),
-    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),
+    projectWorkspaceSelect:$('#projectWorkspaceSelect'),projectWorkspaceLockButton:$('#projectWorkspaceLockButton'),allWorkspacesButton:$('#allWorkspacesButton'),buildingSelectorGroup:$('#buildingSelectorGroup'),projectBuildingSelect:$('#projectBuildingSelect'),addBuildingButton:$('#addBuildingButton'),renameBuildingButton:$('#renameBuildingButton'),siteProjectDetails:$('#siteProjectDetails'),siteProjectName:$('#siteProjectName'),siteProjectLocation:$('#siteProjectLocation'),siteInformationDetails:$('#siteInformationDetails'),siteObservations:$('#siteObservations'),sitePlanningConstraints:$('#sitePlanningConstraints'),siteSourceReferences:$('#siteSourceReferences'),
     thoughtDock:$('#thoughtDock'),freeThoughtInput:$('#freeThoughtInput'),thoughtTypeSelect:$('#thoughtTypeSelect'),thoughtReason:$('#thoughtReason'),thoughtMatches:$('#thoughtMatches'),addFreeThoughtButton:$('#addFreeThoughtButton'),addLooseNoteButton:$('#addLooseNoteButton'),toggleHotspotsButton:$('#toggleHotspotsButton'),traceCheckButton:$('#traceCheckButton'),toggleNodeTypesButton:$('#toggleNodeTypesButton'),toggleWireSignalsButton:$('#toggleWireSignalsButton'),undoButton:$('#undoButton'),findNodeButton:$('#findNodeButton'),focusPathButton:$('#focusPathButton'),focusMapModeButton:$('#focusMapModeButton'),fieldMapModeButton:$('#fieldMapModeButton'),aggregateMapModeButton:$('#aggregateMapModeButton'),aggregateControls:$('#aggregateControls'),aggregateControlsLabel:$('#aggregateControlsLabel'),aggregateScopeFilter:$('#aggregateScopeFilter'),aggregateToneLegend:$('#aggregateToneLegend'),aggregateHotspotFilter:$('#aggregateHotspotFilter'),aggregateChunkFilter:$('#aggregateChunkFilter'),aggregateTypeFilter:$('#aggregateTypeFilter'),aggregateStatusFilter:$('#aggregateStatusFilter'),resetAggregateFiltersButton:$('#resetAggregateFiltersButton'),arrangeAggregateButton:$('#arrangeAggregateButton'),originalAggregateButton:$('#originalAggregateButton'),reflowArrangeButton:$('#reflowArrangeButton'),frameworkSelect:$('#frameworkSelect'),suggestFrameworkButton:$('#suggestFrameworkButton'),frameworkLockButton:$('#frameworkLockButton'),workspaceTutorialButton:$('#workspaceTutorialButton'),thoughtReadingLabel:$('#thoughtReadingLabel'),thoughtProvenanceSelect:$('#thoughtProvenanceSelect'),thoughtGenerationActivity:$('#thoughtGenerationActivity'),thoughtEvidenceKind:$('#thoughtEvidenceKind'),thoughtAttributionName:$('#thoughtAttributionName'),thoughtActivityDetails:$('#thoughtActivityDetails'),thoughtRecordTitle:$('#thoughtRecordTitle'),thoughtSourceReference:$('#thoughtSourceReference')
   });
 }
@@ -333,7 +340,7 @@ function bindGlobalEvents(){
   els.projectWorkspaceSelect?.addEventListener('change', event=>{
     if(getState().projectWorkspaceLocked)return;
     const selection=event.target.value;
-    if(!['site','building',''].includes(selection))return;
+    if(!['site','building'].includes(selection))return;
     const previous=getState();
     rememberActiveMapView();
     const fromKey=workspaceSelectionKey(previous);
@@ -392,6 +399,7 @@ function bindGlobalEvents(){
     applyBuildingSwitch(nextId,{},{switchToFocus:Boolean(nextId)});
     renderWorkspace();
   });
+  els.allWorkspacesButton?.addEventListener('click',showAllWorkspacesAggregate);
   els.addBuildingButton?.addEventListener('click',openAddBuildingModal);
   els.renameBuildingButton?.addEventListener('click',openEditBuildingModal);
   // E2: Site details are only written when typed. Never migrate or rewrite older projects.
@@ -780,15 +788,8 @@ function renderReferenceInspector(node){
 }
 
 function effectiveProjectWorkspace(state){
-  // E1 selections were only visual: for older projects, leave the original
-  // D3.1 brief/hotspots/graph under Building Design by default, with NO write.
-  // An explicit E1.2 choice overrides the display default for this project.
-  if(state?.projectWorkspaceChoiceMade){
-    return ['site','building'].includes(state.projectWorkspace)?state.projectWorkspace:'';
-  }
-  if(state?.isSiteBuildingTestProject){
-    return ['site','building'].includes(state.projectWorkspace)?state.projectWorkspace:'';
-  }
+  if(state?.projectWorkspace==='site')return 'site';
+  if(state?.projectWorkspace==='building')return 'building';
   return state?.brief?'building':'';
 }
 
@@ -1564,7 +1565,7 @@ function renderProjectWorkspaceSelection(){
   const state=getState();
   const selected=effectiveProjectWorkspace(state);
   const locked=Boolean(state.projectWorkspaceLocked)&&!!selected;
-  els.projectWorkspaceSelect.value=selected;
+  els.projectWorkspaceSelect.value=selected||'building';
   els.projectWorkspaceSelect.disabled=locked;
   els.projectWorkspaceSelect.setAttribute('aria-disabled',String(locked));
   const button=els.projectWorkspaceLockButton;
@@ -1830,13 +1831,14 @@ function renderGraphState(){
       selectedNodeIds.clear();
       selectedNodeIds.add(id);
       patchState({activeNodeId:id},{silent:true});
+      ensureInspectorOpen();
       renderWorkspace();
       requestAnimationFrame(()=>{
         document.querySelector('#inspectorContent .cross-map-section')?.scrollIntoView({behavior:'smooth',block:'nearest'});
       });
     },
     onNodeBuildingChange:(id,bid)=>assignNodeBuilding(id,bid),
-    onEdgeClick:id=>selectEdge(id),
+    onEdgeClick:(id,opts)=>selectEdge(id,opts),
     onEdgeQuickDisconnect:id=>disconnectEdge(id),
     onNodeContext:(id,e)=>openNodeContext(id,e.clientX,e.clientY),
     onNodeStatusClick:(id,e)=>openNodeStatusMenu(id,e.clientX,e.clientY),
@@ -2320,13 +2322,23 @@ function selectNode(id,event){
   }
   renderWorkspace();
 }
-function selectEdge(id){
+function selectEdge(id,{forceOpen=false}={}){
   // Selection is non-modal: let the designer inspect a relationship while
   // keeping the entire reasoning map visible and interactive.
   clearNewNodeHalo();
-  if(selectedEdgeId===id){ selectedEdgeId=null; }
-  else { selectedEdgeId=id; selectedNodeIds.clear(); }
+  if(selectedEdgeId===id && !forceOpen && panelVisibility.inspector){
+    selectedEdgeId=null;
+  }else{
+    selectedEdgeId=id;
+    selectedNodeIds.clear();
+    ensureInspectorOpen();
+  }
   renderWorkspace();
+  if(selectedEdgeId===id){
+    requestAnimationFrame(()=>{
+      (document.querySelector('#inspectorContent .cross-map-provenance')||document.querySelector('#inspectorContent .inspector-head'))?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  }
 }
 
 function renderConnectionInspector(id){
@@ -5091,9 +5103,9 @@ function toggleFrameworkLock(){
 }
 
 
-function setWorkspaceMapMode(mode='focus'){
+function setWorkspaceMapMode(mode='focus',{forceScope=null}={}){
   const next=['workspace','aggregate'].includes(mode)?mode:'focus';
-  if(next===workspaceMapMode)return;
+  if(next===workspaceMapMode && !(next==='aggregate' && forceScope && aggregateScopeFilter!==forceScope))return;
   const previous=workspaceMapMode;
   // Capture the outgoing canvas *before* changing its layout or viewport.
   rememberActiveMapView();
@@ -5144,7 +5156,11 @@ function setWorkspaceMapMode(mode='focus'){
   }
   workspaceMapMode=next;
   if(next==='aggregate'){
-    if(enteringBuildingId && projectBuildings(getState()).length>1){
+    if(forceScope){
+      aggregateScopeFilter=forceScope;
+      if(els.aggregateScopeFilter)els.aggregateScopeFilter.value=forceScope;
+      saved=null;
+    }else if(enteringBuildingId && projectBuildings(getState()).length>1){
       aggregateScopeFilter=`combined:${enteringBuildingId}`;
       if(els.aggregateScopeFilter)els.aggregateScopeFilter.value=aggregateScopeFilter;
       saved=null;
@@ -5187,6 +5203,30 @@ function setWorkspaceMapMode(mode='focus'){
   setTimeout(()=>queueViewportSave(),80);
 }
 
+function showAllWorkspacesAggregate(){
+  if(!(getState().nodes||[]).length)return;
+  if(workspaceMapMode!=='aggregate'){
+    setWorkspaceMapMode('aggregate',{forceScope:'all'});
+    return;
+  }
+  aggregateScopeFilter='all';
+  if(els.aggregateScopeFilter)els.aggregateScopeFilter.value='all';
+  focusPathRootId=null; selectedEdgeId=null;
+  if(aggregateArrangeBlend===100){
+    const state=getState(),frameworkId=state.frameworkId||'tracework';
+    aggregateArrangeSession={frameworkId,before:aggregateOriginalPositions(state),target:frameworkAggregateLayout(state,frameworkId)};
+  }else{
+    aggregateArrangeSession=null;
+  }
+  renderWorkspace();
+  setTimeout(()=>{
+    if(workspaceMapMode!=='aggregate')return;
+    canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
+    updateZoomLabel();
+    queueViewportSave();
+  },40);
+}
+
 function updateMapModeControls(state){
   if(els.focusMapModeButton) els.focusMapModeButton.classList.toggle('active',workspaceMapMode==='focus');
   if(els.fieldMapModeButton){
@@ -5196,6 +5236,12 @@ function updateMapModeControls(state){
   if(els.aggregateMapModeButton){
     els.aggregateMapModeButton.classList.toggle('active',workspaceMapMode==='aggregate');
     els.aggregateMapModeButton.disabled=!(state.nodes||[]).length;
+  }
+  if(els.allWorkspacesButton){
+    const allActive=workspaceMapMode==='aggregate' && aggregateScopeFilter==='all';
+    els.allWorkspacesButton.classList.toggle('is-active',allActive);
+    els.allWorkspacesButton.setAttribute('aria-pressed',String(allActive));
+    els.allWorkspacesButton.disabled=!(state.nodes||[]).length;
   }
   if(els.aggregateControls) els.aggregateControls.classList.toggle('hidden',!isMultiHotspotMode());
 }
@@ -5208,7 +5254,21 @@ function resetAggregateFilters({render=true}={}){
   if(els.aggregateTypeFilter) els.aggregateTypeFilter.value='all';
   if(els.aggregateStatusFilter) els.aggregateStatusFilter.value='all';
   focusPathRootId=null; selectedEdgeId=null;
-  if(render && isMultiHotspotMode()) renderWorkspace();
+  if(render && isMultiHotspotMode()){
+    if(aggregateArrangeBlend===100){
+      const state=getState(),frameworkId=state.frameworkId||'tracework';
+      aggregateArrangeSession={frameworkId,before:aggregateOriginalPositions(state),target:frameworkAggregateLayout(state,frameworkId)};
+    }else{
+      aggregateArrangeSession=null;
+    }
+    renderWorkspace();
+    setTimeout(()=>{
+      if(!isMultiHotspotMode())return;
+      canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
+      updateZoomLabel();
+      queueViewportSave();
+    },40);
+  }
 }
 
 function updateAggregateControls(state){
