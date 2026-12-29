@@ -121,7 +121,7 @@ export async function renderHotspotInspector(hotspot,state,handlers){
 export async function renderNodeInspector(node,state,handlers){
   const request=++inspectorRequest;
   const crossMapLinks=handlers?.getCrossMapLinks?handlers.getCrossMapLinks(node,state):[];
-  const crossMapKey=crossMapLinks.map(item=>`${item.edge.id}:${item.direction}:${item.otherScopeLabel}:${item.relationNote||''}`).join(',');
+  const crossMapKey=crossMapLinks.map(item=>`${item.edge.id}:${item.direction}:${item.otherScopeLabel}:${item.relationNote||''}:${item.preserved?.sourceText||''}:${item.preserved?.sourceReference||''}:${item.preserved?.interpretationText||''}:${item.preserved?.siteEditedSinceLink?'1':'0'}`).join(',');
   const hasSiteFlag=handlers?.hasSiteNodes?.(state)?'1':'0';
   const key=`${state?.projectId||'project'}:node:${node.id}:${state?.frameworkId||'tracework'}:${frameworkRoleForNode(node,state?.frameworkId||'tracework')?.id||'unknown'}:${node.status||'active'}:${node.label}:${node.updatedAt||''}:${crossMapKey}:${hasSiteFlag}`;
   const root=document.getElementById('inspectorContent');
@@ -207,6 +207,25 @@ function crossMapSectionMarkup(node,state,links=[],handlers={}){
         const scopeClass=isSite?'is-building':'is-site';
         const otherType=typeLabels[item.other?.type]||item.other?.type||'Node';
         const jumpLabel=isSite?`View in ${item.otherScopeLabel}`:'View in Site';
+        const p=item.preserved||{};
+        const provRows=[];
+        if(p.sourceText||p.sourceReference){
+          if(p.sourceText){
+            provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Original source</span>${p.sourceOrigin?` <span class="cross-map-origin-badge">${esc(p.sourceOrigin)}</span>`:''} <span>“${esc(p.sourceText)}”</span></div>`);
+          }
+          if(p.sourceReference){
+            provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Ref</span> <span>${esc(p.sourceReference)}</span></div>`);
+          }
+        }
+        if(p.interpretationText&&p.interpretationText!==item.other?.label){
+          provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Site interpretation</span> <span>“${esc(p.interpretationText)}”</span></div>`);
+        }
+        const driftNote=p.siteEditedSinceLink
+          ? `<div class="cross-map-drift-note">Original when linked: “${esc(p.siteNodeLabelAtLink)}”</div>`
+          : '';
+        const provBlock=(provRows.length||driftNote)
+          ? `<div class="cross-map-provenance">${provRows.join('')}${driftNote}</div>`
+          : '';
         return `<div class="cross-map-link-item">
           <div class="cross-map-link-head">
             <span class="cross-map-dir">${dirText}</span>
@@ -214,9 +233,11 @@ function crossMapSectionMarkup(node,state,links=[],handlers={}){
             <span class="cross-map-type-tag">${esc(otherType)}</span>
           </div>
           <p class="cross-map-link-label">${esc(item.other?.label||'')}</p>
+          ${provBlock}
           ${item.relationNote?`<small class="cross-map-note">Relation: ${esc(item.relationNote)}</small>`:''}
           <div class="cross-map-link-actions">
             <button type="button" class="secondary-button compact" data-jump-node="${attr(item.other?.id||'')}">${esc(jumpLabel)}</button>
+            <button type="button" class="secondary-button compact" data-edit-cross-note="${attr(item.edge?.id||'')}">Edit note</button>
             <button type="button" class="secondary-button compact danger-subtle" data-unlink-edge="${attr(item.edge?.id||'')}">Unlink</button>
           </div>
         </div>`;
@@ -235,6 +256,10 @@ function bindCrossMapSection(root,node,handlers){
   root.querySelectorAll('[data-jump-node]').forEach(btn=>btn.addEventListener('click',()=>{
     const targetId=btn.dataset.jumpNode;
     if(targetId)handlers?.onJumpToNode?.(targetId);
+  }));
+  root.querySelectorAll('[data-edit-cross-note]').forEach(btn=>btn.addEventListener('click',()=>{
+    const edgeId=btn.dataset.editCrossNote;
+    if(edgeId)handlers?.onEditCrossMapNote?.(edgeId);
   }));
   root.querySelectorAll('[data-unlink-edge]').forEach(btn=>btn.addEventListener('click',()=>{
     const edgeId=btn.dataset.unlinkEdge;

@@ -2047,3 +2047,83 @@ html.tutorial-tour-active{overflow:hidden}
 .link-guide-modal .field-input-note {
   margin-top: 4px;
 }
+
+/* F2: Source preservation, drift indicator, inline note editor & modal preview */
+.cross-map-provenance,
+.link-provenance-preview {
+  display: grid;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f2f8f7;
+  border: 1px solid #c5e2dd;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.link-provenance-preview {
+  margin-top: 7px;
+  text-align: left;
+}
+.cross-map-prov-row {
+  overflow-wrap: anywhere;
+}
+.cross-map-prov-label {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #0f5f56;
+  margin-right: 4px;
+}
+.cross-map-origin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 760;
+  color: #0f5f56;
+  background: #dff2ef;
+  border: 1px solid #7fc6bc;
+  margin-right: 2px;
+}
+.cross-map-prov-empty {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cross-map-drift-note {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #7a4b09;
+  background: #fff6e5;
+  border: 1px solid #e7c680;
+  border-radius: 6px;
+  padding: 4px 7px;
+  overflow-wrap: anywhere;
+}
+.cross-map-provenance-section {
+  display: grid;
+  gap: 9px;
+}
+.cross-map-note-editor {
+  display: grid;
+  gap: 4px;
+}
+.cross-map-note-editor-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cross-map-note-editor-row .field-input-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.cross-map-note-editor-row .secondary-button.compact {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

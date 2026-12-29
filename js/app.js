@@ -34,7 +34,7 @@ import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
-import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f1-cross-map-relationships';
+import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-source-preservation';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
@@ -888,6 +888,158 @@ function nodeScopeLabel(state,node){
   }
   return 'Building Design (Unassigned)';
 }
+function provenanceDisplayName(node){
+  if(!node)return '';
+  const id=inferLegacyProvenance(node);
+  const base=provenanceOptions.find(p=>p.id===id)?.label
+    ||(id==='brief'?'Source brief':id==='precedent'?'Pathway / Precedent':'Designer');
+  const named=String(node.meta?.attributionName||'').trim();
+  return named?`${base} · ${named}`:base;
+}
+function resolveSiteNodeProvenance(state,siteNode){
+  if(!state||!siteNode){
+    return {
+      sourceText:'',sourceOrigin:'',sourceReference:'',recordTitle:'',attribution:'',
+      interpretationText:'',interpretationNodeId:null,
+      siteNodeId:'',siteNodeType:'',siteNodeLabel:'',siteName:'',siteLocation:''
+    };
+  }
+  const nodes=state.nodes||[];
+  const edges=state.edges||[];
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const visited=new Set([siteNode.id]);
+  const queue=[siteNode];
+  let sourceNode=siteNode.type==='input'?siteNode:null;
+  let interpretationNode=siteNode.type==='interpretation'?siteNode:null;
+  while(queue.length&&(!sourceNode||!interpretationNode)){
+    const cur=queue.shift();
+    for(const e of edges){
+      if(e.target!==cur.id)continue;
+      if(visited.has(e.source))continue;
+      const src=byId.get(e.source);
+      if(!src||!isSiteNode(state,src))continue;
+      visited.add(src.id);
+      if(!sourceNode&&src.type==='input')sourceNode=src;
+      if(!interpretationNode&&src.type==='interpretation')interpretationNode=src;
+      queue.push(src);
+    }
+  }
+  const hotspotId=sourceNode?.meta?.hotspotId||siteNode.meta?.hotspotId||null;
+  const hotspot=hotspotId?(state.hotspots||[]).find(h=>h&&h.id===hotspotId):null;
+  let sourceOrigin='';
+  if(hotspot?.siteField&&SITE_FIELD_LABELS[hotspot.siteField]){
+    sourceOrigin=SITE_FIELD_LABELS[hotspot.siteField];
+  }else if(hotspot?.chunkId&&Array.isArray(state.briefChunks)){
+    const chunk=state.briefChunks.find(c=>c.id===hotspot.chunkId);
+    sourceOrigin=chunk?.title?`Brief · ${chunk.title}`:'Brief';
+  }else if(hotspot||sourceNode?.meta?.source==='brief'){
+    sourceOrigin='Brief';
+  }else if(siteNode.meta?.recordTitle){
+    sourceOrigin='Supporting record';
+  }
+  const sourceText=String(hotspot?.text||sourceNode?.label||siteNode.meta?.sourceText||'').trim();
+  const sourceReference=String(siteNode.meta?.sourceReference||sourceNode?.meta?.sourceReference||hotspot?.sourceReference||state.siteInformation?.sourceReferences||'').trim();
+  const recordTitle=String(siteNode.meta?.recordTitle||sourceNode?.meta?.recordTitle||hotspot?.sourceFileName||'').trim();
+  const attribution=provenanceDisplayName(siteNode);
+  const interpretationText=String(interpretationNode?.label||'').trim();
+  return {
+    sourceText,
+    sourceOrigin,
+    sourceReference,
+    recordTitle,
+    attribution,
+    interpretationText,
+    interpretationNodeId:interpretationNode?.id||null,
+    siteNodeId:siteNode.id,
+    siteNodeType:siteNode.type,
+    siteNodeLabel:siteNode.label,
+    siteName:String(state.siteName||'').trim(),
+    siteLocation:String(state.siteLocation||'').trim()
+  };
+}
+function preservedCrossMapData(state,edge,info){
+  const live=resolveSiteNodeProvenance(state,info.siteNode);
+  const snap=edge?.meta?.preservedSource||null;
+  return {
+    hasSnapshot:Boolean(snap),
+    capturedAt:snap?.capturedAt||'',
+    sourceText:snap?.sourceText||live.sourceText,
+    sourceOrigin:snap?.sourceOrigin||live.sourceOrigin,
+    sourceReference:snap?.sourceReference||live.sourceReference,
+    recordTitle:snap?.recordTitle||live.recordTitle,
+    attribution:snap?.attribution||live.attribution,
+    interpretationText:snap?.interpretationText||live.interpretationText,
+    siteNodeLabelAtLink:snap?.siteNodeLabel||info.siteNode.label,
+    siteEditedSinceLink:Boolean(snap?.siteNodeLabel&&snap.siteNodeLabel.trim()!==String(info.siteNode.label||'').trim()),
+    sourceEditedSinceLink:Boolean(snap?.sourceText&&live.sourceText&&snap.sourceText.trim()!==live.sourceText.trim()),
+    interpretationEditedSinceLink:Boolean(snap?.interpretationText&&live.interpretationText&&snap.interpretationText.trim()!==live.interpretationText.trim()),
+    siteName:snap?.siteName||live.siteName,
+    siteLocation:snap?.siteLocation||live.siteLocation
+  };
+}
+function siteProvenancePreviewHtml(prov){
+  if(!prov)return '';
+  const hasAny=Boolean(prov.sourceText||prov.sourceReference||prov.interpretationText);
+  if(!hasAny){
+    return `<div class="link-provenance-preview"><span class="cross-map-prov-label">Preserved on link</span><p class="cross-map-prov-empty">No brief/site source attached yet — node text and attribution will be preserved.</p></div>`;
+  }
+  const originBadge=prov.sourceOrigin?` <span class="cross-map-origin-badge">${escapeHtml(prov.sourceOrigin)}</span>`:'';
+  const rows=[];
+  if(prov.sourceText){
+    rows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Original source</span>${originBadge} <span>“${escapeHtml(prov.sourceText)}”</span></div>`);
+  }
+  if(prov.sourceReference){
+    rows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Source ref</span> <span>${escapeHtml(prov.sourceReference)}</span></div>`);
+  }
+  if(prov.interpretationText&&prov.interpretationText!==prov.siteNodeLabel){
+    rows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Site interpretation</span> <span>“${escapeHtml(prov.interpretationText)}”</span></div>`);
+  }
+  return `<div class="link-provenance-preview">${rows.join('')}</div>`;
+}
+function updateCrossMapRelationNote(edgeId,nextNote){
+  const state=getState();
+  const edge=(state.edges||[]).find(e=>e.id===edgeId);
+  if(!edge)return;
+  const trimmed=String(nextNote||'').trim();
+  const prev=String(edge.meta?.relationNote||'').trim();
+  if(trimmed===prev)return;
+  checkpoint('edit cross-map relationship note');
+  updateState(s=>{
+    const e=s.edges.find(x=>x.id===edgeId);
+    if(!e)return;
+    const nextMeta={...(e.meta||{})};
+    if(trimmed)nextMeta.relationNote=trimmed;
+    else delete nextMeta.relationNote;
+    e.meta=nextMeta;
+  });
+  logEvent('Cross-map relationship note updated',trimmed||'Note cleared');
+  renderWorkspace();
+  toast(trimmed?'Relationship note saved.':'Relationship note cleared.');
+}
+function openEditRelationNoteModal(edgeId){
+  const state=getState();
+  const edge=(state.edges||[]).find(e=>e.id===edgeId);
+  if(!edge)return;
+  const cross=crossMapEdgeInfo(state,edge);
+  if(!cross)return;
+  const currentNote=edge.meta?.relationNote||'';
+  openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Edit relationship note</h2>
+    <p>Update the brief explanation of how these Site Analysis and Building Design nodes connect.</p>
+    <div class="link-endpoint"><span>FROM · <em class="link-scope-pill ${isSiteNode(state,cross.source)?'is-site':'is-building'}">${escapeHtml(cross.sourceScope)}</em></span><strong>${escapeHtml(cross.source.label)}</strong><small>${escapeHtml(typeLabels[cross.source.type]||cross.source.type)}</small></div>
+    <div class="link-direction-symbol">↓ develops or informs ↓</div>
+    <div class="link-endpoint"><span>TO · <em class="link-scope-pill ${isSiteNode(state,cross.target)?'is-site':'is-building'}">${escapeHtml(cross.targetScope)}</em></span><strong>${escapeHtml(cross.target.label)}</strong><small>${escapeHtml(typeLabels[cross.target.type]||cross.target.type)}</small></div>
+    <label class="field-label" for="editCrossMapRelationNote">Relationship note <span>optional</span></label>
+    <input class="field-input field-input-note" id="editCrossMapRelationNote" type="text" maxlength="140" value="${escapeHtml(currentNote)}" placeholder="Optional: e.g. constrains west facade, informs circulation">
+    <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="saveCrossMapRelationNote">Save note</button></div></div>`,{onOpen:modal=>{
+    const input=modal.querySelector('#editCrossMapRelationNote');
+    setTimeout(()=>input?.focus(),20);
+    modal.querySelector('#saveCrossMapRelationNote').onclick=()=>{
+      const val=input?.value||'';
+      closeModal();
+      updateCrossMapRelationNote(edgeId,val);
+    };
+  }});
+}
 function crossMapEdgeInfo(state,edge){
   if(!state||!edge)return null;
   const source=(state.nodes||[]).find(n=>n.id===edge.source);
@@ -896,7 +1048,7 @@ function crossMapEdgeInfo(state,edge){
   const srcSite=isSiteNode(state,source);
   const tgtSite=isSiteNode(state,target);
   if(srcSite===tgtSite)return null;
-  return {
+  const baseInfo={
     isCrossMap:true,
     direction:srcSite?'site-to-building':'building-to-site',
     source,
@@ -907,6 +1059,7 @@ function crossMapEdgeInfo(state,edge){
     targetScope:nodeScopeLabel(state,target),
     relationNote:edge.meta?.relationNote||''
   };
+  return {...baseInfo,preserved:preservedCrossMapData(state,edge,baseInfo)};
 }
 function crossMapLinksForNode(state,node){
   if(!state||!node)return [];
@@ -921,8 +1074,12 @@ function crossMapLinksForNode(state,node){
       edge,
       other,
       direction,
+      crossMapDirection:info.direction,
+      siteNode:info.siteNode,
+      buildingNode:info.buildingNode,
       otherScopeLabel:nodeScopeLabel(state,other),
-      relationNote:info.relationNote
+      relationNote:info.relationNote,
+      preserved:info.preserved
     });
   }
   return out;
@@ -1012,7 +1169,8 @@ function openSiteLinkModal(buildingNodeId){
     const updatePreview=()=>{
       const siteNode=getState().nodes.find(n=>n.id===picker.value);
       if(!siteNode)return;
-      preview.innerHTML=`<span>SITE NODE · <em class="link-scope-pill is-site">Site Analysis</em></span><strong>${escapeHtml(siteNode.label)}</strong><small>${escapeHtml(typeLabels[siteNode.type]||siteNode.type)}</small>`;
+      const siteProv=resolveSiteNodeProvenance(getState(),siteNode);
+      preview.innerHTML=`<span>SITE NODE · <em class="link-scope-pill is-site">Site Analysis</em></span><strong>${escapeHtml(siteNode.label)}</strong><small>${escapeHtml(typeLabels[siteNode.type]||siteNode.type)}</small>${siteProvenancePreviewHtml(siteProv)}`;
       const from=direction.value==='out'?buildingNode:siteNode;
       const to=direction.value==='out'?siteNode:buildingNode;
       const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
@@ -1512,7 +1670,12 @@ function renderGraphState(){
     const dims=n.meta?.nodeSizes?.[sizeScope]||n.meta?.nodeSizes?.original||null;
     const renderScope=nodeRenderScope(state,n);
     const crossLinks=crossMapLinksForNode(state,n);
-    const crossSummary=crossLinks.map(l=>`${l.otherScopeLabel}: ${l.other.label}`).join(' · ');
+    const crossSummary=crossLinks.map(l=>{
+      const parts=[`${l.otherScopeLabel}: ${l.other.label}`];
+      if(l.preserved?.sourceText&&l.preserved.sourceText!==l.other.label)parts.push(`Source: "${l.preserved.sourceText.slice(0,60)}"`);
+      if(l.relationNote)parts.push(`Relation: ${l.relationNote}`);
+      return parts.join(' · ');
+    }).join(' | ');
     const base=dims?{...n,_renderScope:renderScope,meta:{...n.meta,cardWidth:dims.width,cardHeight:dims.height}}:{...n,_renderScope:renderScope};
     return {...base,_crossMapCount:crossLinks.length,_crossMapSummary:crossSummary};
   });
@@ -2045,13 +2208,66 @@ function renderConnectionInspector(id){
   const relationNoteBlock=edge.meta?.relationNote
     ? `<div class="cross-map-inspector-note"><strong>Relationship note:</strong> ${escapeHtml(edge.meta.relationNote)}</div>`
     : '';
+  let preservedSection='';
+  if(cross){
+    const p=cross.preserved||{};
+    const provRows=[];
+    if(p.sourceText){
+      provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Original source</span>${p.sourceOrigin?` <span class="cross-map-origin-badge">${escapeHtml(p.sourceOrigin)}</span>`:''} <span>“${escapeHtml(p.sourceText)}”</span></div>`);
+    }
+    if(p.sourceReference){
+      provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Source ref</span> <span>${escapeHtml(p.sourceReference)}</span></div>`);
+    }
+    if(p.recordTitle){
+      provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Record</span> <span>${escapeHtml(p.recordTitle)}</span></div>`);
+    }
+    if(p.attribution){
+      provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Attribution</span> <span>${escapeHtml(p.attribution)}</span></div>`);
+    }
+    if(p.interpretationText){
+      provRows.push(`<div class="cross-map-prov-row"><span class="cross-map-prov-label">Site interpretation</span> <span>“${escapeHtml(p.interpretationText)}”</span></div>`);
+    }
+    if(!provRows.length){
+      provRows.push(`<p class="cross-map-prov-empty">No brief/site source attached yet — node text and attribution stay preserved.</p>`);
+    }
+    const driftBlock=p.siteEditedSinceLink
+      ? `<div class="cross-map-drift-note">Original site wording when linked: “${escapeHtml(p.siteNodeLabelAtLink)}”</div>`
+      : '';
+    const buildingScope=nodeScopeLabel(state,cross.buildingNode);
+    preservedSection=`<section class="inspector-section cross-map-provenance-section" aria-label="Preserved Site Provenance">
+      <h4>Preserved Site Provenance</h4>
+      <div class="cross-map-provenance">${provRows.join('')}${driftBlock}</div>
+      <div class="cross-map-note-editor">
+        <label class="field-label" for="wireRelationNoteInput">Relationship note</label>
+        <div class="cross-map-note-editor-row">
+          <input class="field-input field-input-note" id="wireRelationNoteInput" type="text" maxlength="140" value="${escapeHtml(edge.meta?.relationNote||'')}" placeholder="Optional: e.g. constrains west facade">
+          <button type="button" class="secondary-button compact" id="saveWireRelationNote">Save note</button>
+        </div>
+      </div>
+      <div class="cross-map-link-actions">
+        <button type="button" class="secondary-button compact" id="jumpWireSite">View in Site</button>
+        <button type="button" class="secondary-button compact" id="jumpWireBuilding">View in ${escapeHtml(buildingScope)}</button>
+      </div>
+    </section>`;
+  }
   const root=document.getElementById('inspectorContent');
   root.dataset.inspectorKey=`wire:${id}`;
   root.innerHTML=`<div class="inspector-head connection-inspector-head"><span class="inspector-type">${cross?'Cross-Map Connection':'Selected Connection'} · ${escapeHtml(status)}</span><h3>Reasoning Relationship</h3><p>Click another node or wire to continue tracing. No pop-up interrupts the map.</p></div>
     <div class="inspector-section connection-ends"><span class="field-label">FROM · ${escapeHtml(srcScope)} · ${escapeHtml(typeLabels[source.type]||source.type)}</span><p>${escapeHtml(source.label)}</p><span class="connection-arrow" aria-hidden="true">↓ develops or informs ↓</span><span class="field-label">TO · ${escapeHtml(tgtScope)} · ${escapeHtml(typeLabels[target.type]||target.type)}</span><p>${escapeHtml(target.label)}</p>${relationNoteBlock}</div>
+    ${preservedSection}
     <details class="inspector-section connection-inspector-guidance"><summary>Explain This · Why might these thoughts connect?</summary><p>${escapeHtml(explanation.reason)}</p><p><strong>What could be tested next?</strong> ${escapeHtml(explanation.next)}</p><small>This is a context-sensitive question about the actual node text, not proof that the connection is correct or that any omitted reasoning occurred.</small></details>
     ${provenanceMarkup}
     <div class="inspector-section"><p class="trace-provenance-note">${escapeHtml(status)} relationship. ${showWireSignals?'Wire strength is a visual summary of prior category patterns, not evidence this particular link is correct.':'Wire styling is hidden; the map uses neutral solid connections.'}</p><button type="button" class="secondary-button compact" id="clearSelectedConnection">Deselect Connection</button><button type="button" class="secondary-button compact danger-subtle" id="deleteSelectedConnection">Disconnect Wire</button></div>`;
+  if(cross){
+    root.querySelector('#saveWireRelationNote')?.addEventListener('click',()=>{
+      const input=root.querySelector('#wireRelationNoteInput');
+      updateCrossMapRelationNote(id,input?.value||'');
+      selectedEdgeId=id;
+      renderConnectionInspector(id);
+    });
+    root.querySelector('#jumpWireSite')?.addEventListener('click',()=>jumpToLinkedNode(cross.siteNode.id));
+    root.querySelector('#jumpWireBuilding')?.addEventListener('click',()=>jumpToLinkedNode(cross.buildingNode.id));
+  }
   root.querySelector('#clearSelectedConnection').onclick=()=>{selectedEdgeId=null;renderWorkspace();};
   root.querySelector('#deleteSelectedConnection').onclick=()=>{
     if(window.confirm('Disconnect this reasoning relationship? The nodes remain in your project, and Ctrl+Z can restore the wire.'))disconnectEdge(id);
@@ -2110,6 +2326,7 @@ function nodeHandlers(){
     getCrossMapLinks:(n,st)=>crossMapLinksForNode(st,n),
     onOpenSiteLink:id=>openSiteLinkModal(id),
     onJumpToNode:id=>jumpToLinkedNode(id),
+    onEditCrossMapNote:id=>openEditRelationNoteModal(id),
     onDisconnectEdge:id=>disconnectEdge(id)
   };
 }
@@ -3872,6 +4089,33 @@ function connectNodes(source,target,result,extraMeta={}){
   const isCrossMap=srcSite!==tgtSite;
   const crossMapDirection=isCrossMap?(srcSite?'site-to-building':'building-to-site'):null;
   const relationNote=extraMeta?.relationNote?String(extraMeta.relationNote).trim():'';
+  let preservedSource=null;
+  if(isCrossMap){
+    const siteNode=srcSite?source:target;
+    const buildingNode=srcSite?target:source;
+    const prov=resolveSiteNodeProvenance(currentBefore,siteNode);
+    preservedSource={
+      capturedAt:new Date().toISOString(),
+      siteNodeId:siteNode.id,
+      siteNodeType:siteNode.type,
+      siteNodeLabel:siteNode.label,
+      siteScope:'Site Analysis',
+      sourceText:prov.sourceText,
+      sourceOrigin:prov.sourceOrigin,
+      sourceReference:prov.sourceReference,
+      recordTitle:prov.recordTitle,
+      attribution:prov.attribution,
+      interpretationText:prov.interpretationText,
+      interpretationNodeId:prov.interpretationNodeId,
+      buildingNodeId:buildingNode.id,
+      buildingNodeType:buildingNode.type,
+      buildingNodeLabel:buildingNode.label,
+      buildingScope:nodeScopeLabel(currentBefore,buildingNode),
+      direction:crossMapDirection,
+      siteName:prov.siteName,
+      siteLocation:prov.siteLocation
+    };
+  }
   checkpoint(isCrossMap?'connect cross-map reasoning':'connect reasoning');
   let created=null;
   updateState(s=>{
@@ -3880,7 +4124,7 @@ function connectNodes(source,target,result,extraMeta={}){
     created.meta={
       ...(created.meta||{}),
       pilotSignal:result?.signal||null,
-      ...(isCrossMap?{crossMap:true,crossMapDirection}:{}),
+      ...(isCrossMap?{crossMap:true,crossMapDirection,preservedSource}:{}),
       ...(relationNote?{relationNote}:{})
     };
     s.edges.push(created);
@@ -4249,11 +4493,17 @@ function openNodeQuickLink(id){
     <div class="link-endpoint link-target-preview" id="linkTargetPreview"></div>
     <label class="field-label" for="quickLinkDirection">Which thought leads to which?</label>
     <select class="field-input" id="quickLinkDirection"><option value="out">This node → other node (a next move)</option><option value="in">Other node → this node (what led here)</option></select>
+    <div id="quickLinkRelationNoteWrap" class="hidden">
+      <label class="field-label" for="quickLinkRelationNote">Relationship note <span>optional</span></label>
+      <input class="field-input field-input-note" id="quickLinkRelationNote" type="text" maxlength="140" placeholder="Optional: e.g. constrains west facade, informs circulation">
+    </div>
     <p class="guided-validation" id="quickLinkValidation" role="status"></p>
     <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmQuickLink">Create connection →</button></div></div>`,{onOpen:modal=>{
     const picker=modal.querySelector('#quickLinkTarget');
     const preview=modal.querySelector('#linkTargetPreview');
     const direction=modal.querySelector('#quickLinkDirection');
+    const noteWrap=modal.querySelector('#quickLinkRelationNoteWrap');
+    const noteInput=modal.querySelector('#quickLinkRelationNote');
     let userPickedDirection=false;
     const updatePreview=()=>{
       const liveState=getState();
@@ -4265,7 +4515,9 @@ function openNodeQuickLink(id){
       if(!userPickedDirection && !sourceIsSite && targetIsSite){
         direction.value='in';
       }
-      preview.innerHTML=`<span>SELECTED DESTINATION · <em class="link-scope-pill ${targetIsSite?'is-site':'is-building'}">${escapeHtml(targetScope)}</em></span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(typeLabels[target.type]||target.type)}</small>${isCross?'<span class="link-cross-map-note">⇄ Cross-map link (Site Analysis ↔ Building Design)</span>':''}`;
+      noteWrap?.classList.toggle('hidden',!isCross);
+      const provHtml=isCross?siteProvenancePreviewHtml(resolveSiteNodeProvenance(liveState,sourceIsSite?source:target)):'';
+      preview.innerHTML=`<span>SELECTED DESTINATION · <em class="link-scope-pill ${targetIsSite?'is-site':'is-building'}">${escapeHtml(targetScope)}</em></span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(typeLabels[target.type]||target.type)}</small>${isCross?'<span class="link-cross-map-note">⇄ Cross-map link (Site Analysis ↔ Building Design)</span>':''}${provHtml}`;
       const from=direction.value==='out'?source:target;
       const to=direction.value==='out'?target:source;
       const result=connectionCheck(from,to,liveState.edges,pilotEvidence,{frameworkId:liveState.frameworkId||'tracework'});
@@ -4284,7 +4536,8 @@ function openNodeQuickLink(id){
       const to=direction.value==='out'?target:source;
       const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
       if(!result.ok){modal.querySelector('#quickLinkValidation').textContent=result.reason;return;}
-      closeModal();connectNodes(from,to,result);
+      const relationNote=(noteInput?.value||'').trim();
+      closeModal();connectNodes(from,to,result,relationNote?{relationNote}:{});
     };
   }});
 }

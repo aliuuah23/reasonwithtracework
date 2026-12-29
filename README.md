@@ -1,3 +1,30 @@
+# TRACEWORK — F2 (29 December 2026)
+
+**F2: Source Preservation.** Built directly on the user-accepted F1 baseline. **F3–F6 (Combined Project Map, Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
+
+- **Preserved site provenance snapshots:** When creating any cross-map link (Building ↔ Site), TRACEWORK runs an upstream cycle-safe walk on the **Site Analysis** side to resolve the original brief/site-field hotspot (`sourceText`, `sourceOrigin`), `sourceReference`, `recordTitle`, `attribution`, and nearest `interpretationText`, saving a non-destructive `edge.meta.preservedSource` snapshot alongside `meta.crossMap`, `meta.crossMapDirection`, and optional `meta.relationNote`. Pre-F2 cross-map edges without a snapshot automatically resolve live provenance with zero migration.
+- **Link-time provenance preview & quick-link note:** Both **＋ Link to site node** and **↗ Connect to…** (when a cross-map pair is selected) preview the exact Site provenance that will be preserved before confirming. **↗ Connect to…** now also reveals an optional **Relationship note** field for cross-map links.
+- **Guidance panel provenance, drift indicator & inline editing:** **Cross-map site links** and **Linked building reasoning** display preserved **Original source** (with origin badge), **Ref**, **Site interpretation**, and an amber drift notice (`Original when linked: “…”`) if the Site node wording is edited later. Added **Edit note** beside **View in Site** / **View in `<Building name>`** and **Unlink**.
+- **Wire inspector provenance & editing:** Clicking a cross-map wire shows a **Preserved Site Provenance** section with source details, drift indicator, an inline **Relationship note** input + **Save note** button, and two-way **View in Site** / **View in `<Building name>`** jump buttons. Canvas cross-map pill tooltips also include the preserved source snippet and relationship note.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/panels.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, `js/graph/graph-renderer.js`, `css/graph.css`, ontology, frameworks, D3.1 fixtures, and all E1–F1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_F2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/panels.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F2 — Source Preservation`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F2 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test**. Confirm `Building A` opens in **Building Design** → **Focus map**.
+3. **Preview provenance in `＋ Link to site node`:** Select a `Building A` node (e.g. `Single column-free hall supporting lectures, crits, and group studio`). In **Guidance**, under **Cross-map site links**, click **＋ Link to site node**. Pick a **Site Analysis node** that traces back to a brief hotspot or interpretation (e.g. `Continuous spine linking the forecourt to both learning buildings`). Confirm the destination preview shows the **Original source** / origin badge / **Site interpretation** box before linking. Enter an optional **Relationship note** (e.g. `Aligns hall entry with shaded spine`) and click **Link to site node →**.
+4. **Preview provenance & note in `↗ Connect to…`:** Click **`↗ Connect to…`** on another `Building A` node. Confirm the **Relationship note** field stays hidden when another `Building A` node is selected, then pick a node under **`Site Analysis (cross-map)`**. Confirm the provenance preview box and the **Relationship note** input both appear. Create the link.
+5. **Inspect preserved provenance in Guidance:** On the linked `Building A` node, confirm **Cross-map site links** displays **Original source** (with origin badge), **Site interpretation** (when different from the linked node label), and your **Relation:** note.
+6. **Edit note inline (Guidance & Wire inspector):** Click **Edit note** inside **Cross-map site links**, update the note, and click **Save note**. Click **Aggregate map**, click the teal cross-map wire, and confirm **Preserved Site Provenance** shows the updated **Relationship note**, source metadata, **View in Site**, and **View in Building A**. Change the note in the wire inspector and click **Save note**; confirm it saves without losing selection.
+7. **Drift preservation test:** Click **View in Site** to jump to the linked Site node. Double-click the Site node, slightly edit its wording, and click **Save Changes**. Click **View in Building A** (or inspect the teal wire in **Aggregate map**) and confirm the amber notice **`Original when linked: “…”`** (or **`Original site wording when linked: “…”`**) displays the original text captured at link time.
+8. **Backward compatibility & persistence:** Verify any pre-F2 cross-map links still show live provenance with zero errors. Reload the page completely, reopen the Short Test from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open** with no project open), and verify the preserved source snapshot, drift notice, and edited **Relationship note** persist. Confirm zero console errors.
+
+---
+
 # TRACEWORK — F1 (29 December 2026)
 
 **F1: Cross-Map Relationships.** Built directly on the user-accepted E7.1 baseline. **F2–F6 (Source Preservation, Combined Project Map, Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
