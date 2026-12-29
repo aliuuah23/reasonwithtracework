@@ -511,3 +511,62 @@
 }
 .graph-node.locked .node-head-row,
 .graph-node.grouped .node-head-row { padding-top: 10px; }
+
+/* F1: Cross-map relationships (distinct teal-indigo wire + compact node link pills). */
+.graph-surface .trace-edge.wire-cross-map:not(.selected):not(.wire-hover) {
+  stroke: #0f766e;
+  stroke-width: 2.6;
+  opacity: .95;
+}
+.graph-surface .trace-edge.wire-cross-map.wire-hover:not(.selected) {
+  stroke: #0d9488 !important;
+  stroke-width: 3.4px !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px rgba(13,148,136,.32));
+}
+.graph-surface .trace-edge.wire-cross-map.wire-rejected:not(.selected):not(.wire-hover) {
+  opacity: .42 !important;
+}
+.node-cross-map-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+.node-cross-map-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.node-cross-map-pill.is-building-target {
+  background: #e6f6f3;
+  border: 1px solid #59b3a6;
+  color: #0f5f56;
+}
+.node-cross-map-pill.is-building-target:hover,
+.node-cross-map-pill.is-building-target:focus-visible {
+  background: #cceee8;
+  border-color: #0f766e;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(15,118,110,.18);
+}
+.node-cross-map-pill.is-site-target {
+  background: #efeafd;
+  border: 1px solid #9e8ef0;
+  color: #362285;
+}
+.node-cross-map-pill.is-site-target:hover,
+.node-cross-map-pill.is-site-target:focus-visible {
+  background: #dfd6fb;
+  border-color: #6349d8;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(99,73,216,.18);
+}

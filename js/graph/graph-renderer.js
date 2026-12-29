@@ -9,7 +9,7 @@ const CANVAS_ORIGIN_Y=680;
 let lastNodeActivation={id:null,time:0};
 
 export function renderGraph({nodes,edges,activeNodeId},els,{
-  onNodeClick,onNodeDoubleClick,onNodePreviewToggle,onNodeQuickLink,onNodeCaseStudy,onNodeDragStart,onNodeMove,onNodeResize,onNodeBuildingChange,onNodeContext,onNodeStatusClick,onNodeTypeClick,onEdgeClick,onEdgeQuickDisconnect,onConnect,canConnect,getScale=()=>1,
+  onNodeClick,onNodeDoubleClick,onNodePreviewToggle,onNodeQuickLink,onNodeCaseStudy,onNodeCrossMapClick,onNodeDragStart,onNodeMove,onNodeResize,onNodeBuildingChange,onNodeContext,onNodeStatusClick,onNodeTypeClick,onEdgeClick,onEdgeQuickDisconnect,onConnect,canConnect,getScale=()=>1,
   selectedEdgeId=null,selectedNodeIds=[],issueNodeIds=[],showNodeTypes=true,showWireSignals=true,pilotEvidence=null,frameworkId='tracework',buildings=[]
 }){
   const world=autoLayout(nodes);
@@ -195,7 +195,7 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
 
   els.nodes.querySelectorAll('.graph-node').forEach(el=>{
     el.addEventListener('click',e=>{
-      if(e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle,.node-building-select'))return;
+      if(e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.node-cross-map-pill,.spatial-preview,.node-resize-handle,.node-building-select'))return;
       if(el.classList.contains('dragging'))return;
       const now=Date.now(),id=el.dataset.id;
       if(lastNodeActivation.id===id && now-lastNodeActivation.time<360){
@@ -228,6 +228,10 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
     el.querySelector('.node-preview-toggle')?.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
       onNodePreviewToggle?.(el.dataset.id,e);
+    });
+    el.querySelector('.node-cross-map-pill')?.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      onNodeCrossMapClick?.(el.dataset.id,e);
     });
     const buildingSelect=el.querySelector('.node-building-select');
     if(buildingSelect){
@@ -294,6 +298,14 @@ function scopeControlMarkup(scope,buildings=[]){
   }
   return '';
 }
+function crossMapPillMarkup(n){
+  const count=Number(n._crossMapCount)||0;
+  if(count<=0)return '';
+  const isSite=Boolean(n._renderScope?.isSite);
+  const label=isSite?`⇄ ${count} building ${count===1?'link':'links'}`:`⇄ ${count} site ${count===1?'link':'links'}`;
+  const title=escapeHtml(n._crossMapSummary||(isSite?'Linked to Building Design reasoning — click to inspect':'Linked to Site Analysis reasoning — click to inspect'));
+  return `<div class="node-cross-map-row"><button type="button" class="node-cross-map-pill ${isSite?'is-site-target':'is-building-target'}" title="${title}">${label}</button></div>`;
+}
 function artifactNodeMarkup(n,selected,issue,buildings=[]){
   const kind=n.meta?.artifactKind;
   const visual=kind==='architectural-proposition'||kind==='image-reference';
@@ -310,7 +322,7 @@ function artifactNodeMarkup(n,selected,issue,buildings=[]){
     `<p class="node-artifact-excerpt">${escapeHtml((n.meta?.markdownDigest||'').replace(/^#+\s*/gm,'').slice(0,220))}</p>`;
   return `<article class="graph-node graph-artifact ${selected?'selected artifact-halo':''} ${rejected?'rejected':''} ${issue?'trace-open':''}" data-id="${n.id}" data-type="note" data-artifact="${kind}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="false" style="left:${n.x}px;top:${n.y}px;--base-node-color:#5b9a9d;--node-color:#5b9a9d;${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
   <button class="node-port port-in" type="button" aria-label="Connect supporting reasoning"></button><button class="node-port port-out" type="button" aria-label="Connect this output"></button>
-  <div class="node-accent"></div><div class="node-body"><div class="node-head-row"><div class="node-type"><i></i>${title}</div>${scopeControl}</div><div class="node-label">${escapeHtml(n.label)}</div>${preview}
+  <div class="node-accent"></div><div class="node-body"><div class="node-head-row"><div class="node-type"><i></i>${title}</div>${scopeControl}</div><div class="node-label">${escapeHtml(n.label)}</div>${preview}${crossMapPillMarkup(n)}
   <div class="node-foot"><span class="node-provenance">${kind==='image-reference'?escapeHtml(readableOrigin):'System-generated · '+escapeHtml((n.meta?.sourceMode||'').replaceAll('-',' '))}</span><button type="button" class="node-preview-toggle">${kind==='image-reference'?'Open reference ↗':visual?'Open proposition ↗':'Read summary ↗'}</button></div></div><span class="node-resize-handle" title="Drag to resize this node" aria-label="Resize node"></span></article>`;
 }
 function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,buildings=[]){
@@ -366,6 +378,7 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,
       <div class="node-head-row"><div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${safeType==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>${scopeControl}</div>
       <div class="node-label ${n.meta?.deliberateBlank&&!safeLabel?'tw-blank-placeholder':''}">${escapeHtml(safeLabel||(n.meta?.deliberateBlank?'Write a thought or leave this gap unresolved…':''))}</div>
       ${preview}
+      ${crossMapPillMarkup(n)}
       <div class="node-quick-actions"><button type="button" class="node-quick-action node-quick-link" title="Choose a second node and preview the relationship" aria-label="Connect this reasoning node to another thought">↗ Connect to…</button><button type="button" class="node-quick-action node-quick-case" title="See separately listed built-project references in the right inspector; feature examples are in Spatial read">⌕ Case study</button></div>
       <div class="node-foot"><button type="button" class="node-status has-help" data-help="${escapeHtml(statusHelp)}">${escapeHtml(meta)}${safeType!=='note'&&n.status!=='rejected'?' ▾':''}</button>${provenanceChip}${activityChip}${recordChip}${previewButton}</div>
     </div><span class="node-resize-handle" title="Drag to resize this node" aria-label="Resize node"></span></article>`;
@@ -433,9 +446,10 @@ function edgeMarkup(e,activeNodeId,edges,selectedEdgeId,nodesById,showWireSignal
   const authorStatus=(e.status==='rejected'||source?.status==='rejected'||target?.status==='rejected')?'rejected':
     ((e.status==='provisional'||source?.meta?.provisional||target?.meta?.provisional)?'provisional':'active');
   const statusClass=`wire-${authorStatus}`;
+  const isCrossMap=Boolean(e.meta?.crossMap||(source?._renderScope&&target?._renderScope&&Boolean(source._renderScope.isSite)!==Boolean(target._renderScope.isSite)));
   const isSelected=e.id===selectedEdgeId;
   const halo=isSelected?`<path data-edge-id="${e.id}" class="trace-edge-selection" vector-effect="non-scaling-stroke" d=""/>`:'';
-  const visible=`<path data-edge-id="${e.id}" class="trace-edge ${active&&!selectedEdgeId?'active':''} ${isSelected?'selected':''} ${muted?'edge-muted':''} ${signalClass} ${statusClass}" vector-effect="non-scaling-stroke" d=""/>`;
+  const visible=`<path data-edge-id="${e.id}" class="trace-edge ${active&&!selectedEdgeId?'active':''} ${isSelected?'selected':''} ${muted?'edge-muted':''} ${signalClass} ${statusClass} ${isCrossMap?'wire-cross-map':''}" vector-effect="non-scaling-stroke" d=""/>`;
   const hit=`<path data-edge-id="${e.id}" class="trace-edge-hit" vector-effect="non-scaling-stroke" d=""/>`;
   return halo+visible+hit;
 }
@@ -457,7 +471,7 @@ function isOnActivePath(edge,activeNodeId,edges){
 function bindDrag(el,{bounds,onLiveMove,onDragStart,onMove,getScale,locked=false,getDragIds=()=>[el.dataset.id],nodesRoot,positions,onGuides,onClearGuides}){
   let start=null,origins=null,moved=false;
   el.addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.spatial-preview,.node-resize-handle,.node-building-select'))return;
+    if(e.button!==0||e.target.closest('.node-port,.node-status,.node-type,.node-preview-toggle,.node-quick-action,.node-cross-map-pill,.spatial-preview,.node-resize-handle,.node-building-select'))return;
     if(locked)return;
     e.stopPropagation();
     // A text field can remain focused after the user clicks a non-focusable graph

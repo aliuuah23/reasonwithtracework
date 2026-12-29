@@ -1935,3 +1935,115 @@ html.tutorial-tour-active{overflow:hidden}
   font-weight:700;
   box-shadow:0 0 0 2px rgba(31,128,116,.22);
 }
+
+/* F1: Cross-map relationship inspector section and link modal cues. */
+.cross-map-section {
+  border-top: 1px solid var(--border);
+}
+.cross-map-link-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cross-map-link-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft, #f7f8fb);
+  padding: 9px 10px;
+  display: grid;
+  gap: 5px;
+}
+.cross-map-link-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+.cross-map-dir {
+  font-weight: 800;
+  color: var(--muted);
+}
+.cross-map-scope-tag,
+.link-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 780;
+  letter-spacing: .03em;
+  line-height: 1.2;
+}
+.cross-map-scope-tag.is-site,
+.link-scope-pill.is-site {
+  background: #e6f6f3;
+  color: #0f5f56;
+  border: 1px solid #6bc0b4;
+}
+.cross-map-scope-tag.is-building,
+.link-scope-pill.is-building {
+  background: #efeafd;
+  color: #362285;
+  border: 1px solid #a899f1;
+}
+.cross-map-type-tag {
+  font-size: 9px;
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted-2);
+}
+.cross-map-link-label {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text);
+}
+.cross-map-note,
+.cross-map-inspector-note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #0f5f56;
+  background: #edf8f6;
+  border: 1px solid #bce2dc;
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+.cross-map-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cross-map-empty {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cross-map-section-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.cross-map-hint {
+  font-size: 10px;
+  color: var(--muted-2);
+}
+.link-guide-modal .link-cross-map-note {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f5f56;
+  background: #e6f6f3;
+  border: 1px solid #6bc0b4;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.link-guide-modal .field-input-note {
+  margin-top: 4px;
+}

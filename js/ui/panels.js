@@ -120,7 +120,10 @@ export async function renderHotspotInspector(hotspot,state,handlers){
 
 export async function renderNodeInspector(node,state,handlers){
   const request=++inspectorRequest;
-  const key=`${state?.projectId||'project'}:node:${node.id}:${state?.frameworkId||'tracework'}:${frameworkRoleForNode(node,state?.frameworkId||'tracework')?.id||'unknown'}:${node.status||'active'}:${node.label}:${node.updatedAt||''}`;
+  const crossMapLinks=handlers?.getCrossMapLinks?handlers.getCrossMapLinks(node,state):[];
+  const crossMapKey=crossMapLinks.map(item=>`${item.edge.id}:${item.direction}:${item.otherScopeLabel}:${item.relationNote||''}`).join(',');
+  const hasSiteFlag=handlers?.hasSiteNodes?.(state)?'1':'0';
+  const key=`${state?.projectId||'project'}:node:${node.id}:${state?.frameworkId||'tracework'}:${frameworkRoleForNode(node,state?.frameworkId||'tracework')?.id||'unknown'}:${node.status||'active'}:${node.label}:${node.updatedAt||''}:${crossMapKey}:${hasSiteFlag}`;
   const root=document.getElementById('inspectorContent');
   const draftKey=node.type==='input'&&node.meta?.hotspotId
     ?`${state?.projectId||'project'}:hotspot:${node.meta.hotspotId}:${state?.frameworkId||'tracework'}`
@@ -134,6 +137,7 @@ export async function renderNodeInspector(node,state,handlers){
     root.innerHTML=`
       <div class="inspector-head" style="--node-color:${colors.note}"><span class="inspector-type"><i></i>Loose note</span><h3>${esc(node.label)}</h3><p>Unclassified on purpose. Keep it loose, or convert it when its role becomes clearer.</p></div>
       <div class="inspector-section"><h4>Optional classification</h4><span class="classification-chip" style="--node-color:${colors[suggestion]||colors.note}"><i></i>${esc(typeLabels[suggestion]||suggestion)}</span><p style="color:var(--muted);font-size:11px;line-height:1.5;margin:9px 0 0">${esc(node.meta?.classificationReason||'The wording resembles this reasoning role.')}</p><div class="inspector-actions"><button class="primary-button compact" id="convertNote">Convert to ${esc(typeLabels[suggestion]||suggestion)}</button></div></div>
+      ${crossMapSectionMarkup(node,state,crossMapLinks,handlers)}
       ${roleExplanationMarkup(node,alternativeFramework,alternativeRole,state)}
       ${spatialMiniMarkup(node.label,'note')}
       ${operationalMarkup(node.label,'note','Freeform')}
@@ -142,6 +146,7 @@ export async function renderNodeInspector(node,state,handlers){
       <div class="inspector-section"><h4>Note actions</h4><div class="inspector-actions"><button class="secondary-button" id="editNode">Edit</button></div></div>`;
     restoreInspectorDraft(root,key);
     root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=node.label;b.dataset.spatialType='note';});
+    bindCrossMapSection(root,node,handlers);
     root.querySelector('#convertNote')?.addEventListener('click',()=>handlers.onConvertNote?.(node,suggestion));
     root.querySelector('#editNode')?.addEventListener('click',()=>handlers.onEdit(node));
     root.querySelectorAll('[data-case-study]').forEach(b=>b.onclick=()=>handlers.onCaseStudy?.(b.dataset.caseStudy));
@@ -170,6 +175,7 @@ export async function renderNodeInspector(node,state,handlers){
   root.innerHTML=`
     <div class="inspector-head" style="--node-color:${roleColor}"><span class="inspector-type"><i></i>${esc(roleLabel)}</span><h3>${esc(node.label)}</h3><p>${statusText(node)}</p><div class="stage-progress">${progress}</div></div>
     ${metaMarkup(node,framework,frameworkRole)}
+    ${crossMapSectionMarkup(node,state,crossMapLinks,handlers)}
     ${roleExplanationMarkup(node,framework,frameworkRole)}
     ${next}
     ${spatialMiniMarkup(node.label,node.type)}
@@ -178,6 +184,7 @@ export async function renderNodeInspector(node,state,handlers){
     ${researchMarkup(node.label,{compact:true})}
     <div class="inspector-section"><h4>Path actions</h4><div class="inspector-actions">${node.type==='interpretation'?'<button class="secondary-button action-help" id="branchFromNode" data-help="Alternative reading = create another interpretation of the same source language. Use this when the wording itself could plausibly mean something else.">Alternative reading</button>':''}${node.type!=='goal'?'<button class="secondary-button action-help" id="forkFromNode" data-help="Fork next step = keep this node, but create another possible downstream move from it. The current reading stays the same; what happens next changes.">Fork next step</button>':''}${node.type==='input' && node.meta?.hotspotId?'<button class="secondary-button action-help" id="editInputHotspot">✎ Edit source selection</button>':''}<button class="secondary-button action-help" id="editNode" data-help="Edit the wording or reasoning role of this node. You can also double-click the node on the canvas.">Edit</button>${node.type!=='input'?(node.status==='rejected'?'<button class="secondary-button action-help" id="restoreBranch" data-help="Bring this retained reasoning route back into active consideration.">Restore path</button>':'<button class="secondary-button action-help" id="rejectBranch" data-help="Keep this route visible as reasoning history, but stop treating it as part of the active design direction.">Reject path</button>'):''}</div></div>`;
   root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=node.label;b.dataset.spatialType=node.type;});
+  bindCrossMapSection(root,node,handlers);
   if(framework.id!=='tracework'&&framework.id!=='freeform') bindFrameworkNext(root,node,framework,frameworkRole,guide,(text,roleId,extra)=>handlers.onFrameworkNext?.(node,text,roleId,extra));
   else bindNext(root,node,handlers);
   root.querySelector('#branchFromNode')?.addEventListener('click',()=>handlers.onBranch(node.id));
@@ -190,6 +197,51 @@ export async function renderNodeInspector(node,state,handlers){
   root.querySelectorAll('[data-case-study]').forEach(b=>b.onclick=()=>handlers.onCaseStudy?.(b.dataset.caseStudy));
 }
 
+function crossMapSectionMarkup(node,state,links=[],handlers={}){
+  const isSite=Boolean(handlers?.isSiteNode?.(state,node));
+  const hasSiteNodes=Boolean(handlers?.hasSiteNodes?.(state));
+  const heading=isSite?'Linked building reasoning':'Cross-map site links';
+  const list=links.length
+    ? `<div class="cross-map-link-list">${links.map(item=>{
+        const dirText=item.direction==='in'?'← From':'→ To';
+        const scopeClass=isSite?'is-building':'is-site';
+        const otherType=typeLabels[item.other?.type]||item.other?.type||'Node';
+        const jumpLabel=isSite?`View in ${item.otherScopeLabel}`:'View in Site';
+        return `<div class="cross-map-link-item">
+          <div class="cross-map-link-head">
+            <span class="cross-map-dir">${dirText}</span>
+            <span class="cross-map-scope-tag ${scopeClass}">${esc(item.otherScopeLabel)}</span>
+            <span class="cross-map-type-tag">${esc(otherType)}</span>
+          </div>
+          <p class="cross-map-link-label">${esc(item.other?.label||'')}</p>
+          ${item.relationNote?`<small class="cross-map-note">Relation: ${esc(item.relationNote)}</small>`:''}
+          <div class="cross-map-link-actions">
+            <button type="button" class="secondary-button compact" data-jump-node="${attr(item.other?.id||'')}">${esc(jumpLabel)}</button>
+            <button type="button" class="secondary-button compact danger-subtle" data-unlink-edge="${attr(item.edge?.id||'')}">Unlink</button>
+          </div>
+        </div>`;
+      }).join('')}</div>`
+    : `<p class="cross-map-empty">${isSite?'Not yet referenced by any Building Design node.':'No site reasoning nodes linked yet.'}</p>`;
+  const action=isSite
+    ? ''
+    : `<div class="cross-map-section-action">
+        <button type="button" class="secondary-button compact" id="openSiteLinkButton" ${hasSiteNodes?'':'disabled'}>＋ Link to site node</button>
+        ${hasSiteNodes?'':'<small class="cross-map-hint">Add at least one node in Site Analysis first.</small>'}
+      </div>`;
+  return `<section class="inspector-section cross-map-section" aria-label="${esc(heading)}"><h4>${esc(heading)}</h4>${list}${action}</section>`;
+}
+function bindCrossMapSection(root,node,handlers){
+  root.querySelector('#openSiteLinkButton')?.addEventListener('click',()=>handlers?.onOpenSiteLink?.(node.id));
+  root.querySelectorAll('[data-jump-node]').forEach(btn=>btn.addEventListener('click',()=>{
+    const targetId=btn.dataset.jumpNode;
+    if(targetId)handlers?.onJumpToNode?.(targetId);
+  }));
+  root.querySelectorAll('[data-unlink-edge]').forEach(btn=>btn.addEventListener('click',()=>{
+    const edgeId=btn.dataset.unlinkEdge;
+    if(!edgeId)return;
+    if(window.confirm('Disconnect this cross-map relationship? Both nodes remain intact in their workspaces, and Ctrl+Z can restore the link.'))handlers?.onDisconnectEdge?.(edgeId);
+  }));
+}
 function operationalMarkup(text,type,frameworkLabel){
   const s=operationalSuggestions(text,type,frameworkLabel);
   return `<section class="inspector-section operational-reading" aria-label="Spatial translation suggestions">

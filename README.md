@@ -1,3 +1,33 @@
+# TRACEWORK — F1 (29 December 2026)
+
+**F1: Cross-Map Relationships.** Built directly on the user-accepted E7.1 baseline. **F2–F6 (Source Preservation, Combined Project Map, Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
+
+- **Cross-map relationship creation (Building ↔ Site):** Link any **Building Design** node directly to any **Site Analysis** node from three places:
+  1. Right-hand **Guidance** inspector → **Cross-map site links** → **＋ Link to site node** (with direction selector defaulting to `Site node → this building node (informs decision)` and an optional **Relationship note**).
+  2. Node **↗ Connect to…** modal, now grouped by scope (`<Current scope>`, `Site Analysis (cross-map)`, or `<Building name> (cross-map)`) with scope pills on both endpoints and automatic `Other node → this node` direction defaulting when linking a Building node to a Site node.
+  3. Right-click context menu on a Building Design node → **⇄ Link to site node…**.
+- **Edge & node metadata preservation:** Cross-map edges are stamped non-destructively with `meta.crossMap = true`, `meta.crossMapDirection` (`'site-to-building'` or `'building-to-site'`), and optional `meta.relationNote`. Both linked nodes stay inside their own workspaces with their original sources and metadata intact.
+- **On-canvas pills & distinct cross-map wires:** Linked nodes display a compact clickable pill (`⇄ N site link(s)` on Building nodes, `⇄ N building link(s)` on Site nodes) that selects the node and scrolls the **Guidance** panel to its cross-map section. Cross-map wires render in distinct teal (`#0f766e` idle, `#0d9488` hover) in **Aggregate map**, preserving **Hide wire signals**, **Provisional**, **Rejected**, and **Selected** wire states.
+- **Two-way inspector navigation & unlink:** **Guidance** shows **Cross-map site links** on Building nodes (with **View in Site** and **Unlink**) and **Linked building reasoning** on Site nodes (with **View in `<Building name>`** and **Unlink**). Clicking **View in Site** / **View in `<Building name>`** switches workspace, building, active hotspot/section, and focuses the linked node. Selecting a cross-map wire shows `Cross-Map Connection · <Status>`, both endpoint scopes, and any recorded **Relationship note**.
+- **Exact files changed (8):** `index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/ui/panels.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, ontology, frameworks, D3.1 fixtures, and all E1–E7.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **8 changed files** from `TRACEWORK_F1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/ui/panels.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F1 — Cross-Map Relationships`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test**. Confirm `Building A` opens in **Building Design** → **Focus map**.
+3. **Link from Guidance panel:** Click a node in `Building A` (e.g. `Single column-free hall supporting lectures, crits, and group studio`). In the right **Guidance** panel, find **Cross-map site links** → click **＋ Link to site node**. Pick a **Site Analysis node** (e.g. `Continuous spine linking the forecourt to both learning buildings`), confirm direction defaults to `Site node → this building node (informs decision)`, enter a **Relationship note** (e.g. `Aligns hall entry with shaded spine`), and click **Link to site node →**. Confirm the toast confirms the cross-map link and the card now displays the **`⇄ 1 site link`** pill.
+4. **Link via `↗ Connect to…`:** Click **`↗ Connect to…`** on another `Building A` node (e.g. `Visual link from the learning hall into the shaded central courtyard`). Confirm the dropdown groups choices under `Building A`, **`Site Analysis (cross-map)`**, and `Building B`. Pick a node under `Site Analysis (cross-map)` and confirm direction defaults to `Other node → this node (what led here)` with the `⇄ Cross-map link (Site Analysis ↔ Building Design)` badge. Click **Create connection →**.
+5. **Jump between workspaces (`View in Site` ↔ `View in Building A`):** Click the **`⇄ 1 site link`** pill on the first `Building A` node; confirm **Guidance** scrolls to **Cross-map site links** showing the linked Site node and your **Relationship note**. Click **View in Site**: confirm it switches to **Site Analysis**, selects the linked Site node, and shows **Linked building reasoning** with **View in Building A**. Click **View in Building A** and confirm it returns directly to `Building A`.
+6. **Right-click context menu:** Right-click a `Building A` node and confirm **⇄ Link to site node…** appears (and does **not** appear when right-clicking a Site Analysis node).
+7. **Aggregate map wire styling & wire inspector:** Click **Aggregate map**. Confirm cross-map wires appear in **teal** distinct from normal grey wires. Click a teal cross-map wire and confirm **Guidance** shows **`Cross-Map Connection · Active`**, both endpoint scopes (`FROM · Site Analysis · ...` and `TO · Building A · ...`), and your **Relationship note**. Toggle **Hide wire signals** on and back off to confirm wires switch cleanly to neutral solid and back to teal.
+8. **Persistence & Unlink:** Reload the page completely, reopen the Short Test from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open** with no project open), and verify the pills, inspector lists, relationship note, and teal wires in **Aggregate map** persist. Click **Unlink** on one link in **Guidance**, confirm removal, and press **Ctrl + Z** to verify Undo restores it. Confirm zero console errors.
+
+---
+
 # TRACEWORK — E7.1 (29 December 2026)
 
 **E7.1: Site panel cleanup, darker active hotspot, topbar save cleanup and tidy test projects.** Refines E7 following live browser testing. **F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**

@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=e6-4-long-seed-type-guard';
+import { renderGraph } from './graph/graph-renderer.js?v=f1-cross-map-relationships';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -34,7 +34,7 @@ import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
-import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
+import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f1-cross-map-relationships';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
@@ -878,6 +878,166 @@ function nodeRenderScope(state,node){
   }
   return {isSite:false,tone:'unassigned',label:'Unassigned',buildingId:''};
 }
+function nodeScopeLabel(state,node){
+  if(!node)return '';
+  if(isSiteNode(state,node))return 'Site Analysis';
+  const buildingId=node.meta?.buildingId||'';
+  if(buildingId){
+    const match=projectBuildings(state).find(b=>b.id===buildingId);
+    if(match)return match.name;
+  }
+  return 'Building Design (Unassigned)';
+}
+function crossMapEdgeInfo(state,edge){
+  if(!state||!edge)return null;
+  const source=(state.nodes||[]).find(n=>n.id===edge.source);
+  const target=(state.nodes||[]).find(n=>n.id===edge.target);
+  if(!source||!target)return null;
+  const srcSite=isSiteNode(state,source);
+  const tgtSite=isSiteNode(state,target);
+  if(srcSite===tgtSite)return null;
+  return {
+    isCrossMap:true,
+    direction:srcSite?'site-to-building':'building-to-site',
+    source,
+    target,
+    siteNode:srcSite?source:target,
+    buildingNode:srcSite?target:source,
+    sourceScope:nodeScopeLabel(state,source),
+    targetScope:nodeScopeLabel(state,target),
+    relationNote:edge.meta?.relationNote||''
+  };
+}
+function crossMapLinksForNode(state,node){
+  if(!state||!node)return [];
+  const out=[];
+  for(const edge of (state.edges||[])){
+    if(edge.source!==node.id&&edge.target!==node.id)continue;
+    const info=crossMapEdgeInfo(state,edge);
+    if(!info)continue;
+    const direction=edge.source===node.id?'out':'in';
+    const other=direction==='out'?info.target:info.source;
+    out.push({
+      edge,
+      other,
+      direction,
+      otherScopeLabel:nodeScopeLabel(state,other),
+      relationNote:info.relationNote
+    });
+  }
+  return out;
+}
+function jumpToLinkedNode(targetNodeId){
+  const previous=getState();
+  const target=(previous.nodes||[]).find(n=>n.id===targetNodeId);
+  if(!target)return;
+  rememberActiveMapView();
+  const fromKey=workspaceSelectionKey(previous);
+  const remembered={...(previous.workspaceSelectedHotspots||{})};
+  if(fromKey)remembered[fromKey]=previous.selectedHotspotId||null;
+  const targetWorkspace=isSiteNode(previous,target)?'site':'building';
+  const targetBuildingId=targetWorkspace==='building'?(target.meta?.buildingId||null):null;
+  const candidateHotspotId=target.meta?.hotspotId||null;
+  const matchedHotspot=candidateHotspotId
+    ?(previous.hotspots||[]).find(h=>h&&h.id===candidateHotspotId&&!h.archived&&hotspotWorkspaceScope(previous,h)===targetWorkspace)
+    :null;
+  const targetHotspotId=matchedHotspot?.id||null;
+  const targetChunkId=matchedHotspot?.chunkId
+    ||(matchedHotspot&&Array.isArray(previous.briefChunks)
+      ?(previous.briefChunks.find(c=>Number(matchedHotspot.start)>=Number(c.start)&&Number(matchedHotspot.start)<Number(c.end))?.id||null)
+      :null);
+  workspaceMapMode=targetHotspotId?'focus':'workspace';
+  if(targetBuildingId)lastActiveBuildingId=targetBuildingId;
+  const nextPatch={
+    projectWorkspace:targetWorkspace,
+    projectWorkspaceChoiceMade:true,
+    workspaceSelectedHotspots:remembered,
+    activeNodeId:target.id
+  };
+  if(targetWorkspace==='building')nextPatch.activeBuildingId=targetBuildingId;
+  if(targetHotspotId)nextPatch.selectedHotspotId=targetHotspotId;
+  if(previous.briefMode==='document'&&targetChunkId)nextPatch.activeBriefChunkId=targetChunkId;
+  patchState(nextPatch);
+  selectedEdgeId=null;
+  focusPathRootId=null;
+  selectedNodeIds.clear();
+  selectedNodeIds.add(target.id);
+  traceIssueNodeIds.clear();
+  aggregateArrangeSession=null;
+  aggregateArrangeBlend=0;
+  focusArrangeMode=false;
+  resetAggregateFilters({render:false});
+  toggleBriefEditor(false,workspaceBriefState(getState()));
+  renderWorkspace();
+  setTimeout(()=>{
+    canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
+    updateZoomLabel();
+    queueViewportSave();
+  },40);
+  toast(`Switched to ${nodeScopeLabel(getState(),target)}.`);
+}
+function openSiteLinkModal(buildingNodeId){
+  const state=getState();
+  const buildingNode=(state.nodes||[]).find(n=>n.id===buildingNodeId);
+  if(!buildingNode||isSiteNode(state,buildingNode))return;
+  const siteNodes=(state.nodes||[]).filter(n=>isSiteNode(state,n));
+  if(!siteNodes.length){toast('Add at least one node in Site Analysis first.');return;}
+  const existingPairs=new Set((state.edges||[]).flatMap(e=>[`${e.source}->${e.target}`,`${e.target}->${e.source}`]));
+  const optionHtml=siteNodes.map(n=>{
+    const already=existingPairs.has(`${n.id}->${buildingNode.id}`)||existingPairs.has(`${buildingNode.id}->${n.id}`);
+    const label=`${typeLabels[n.type]||n.type} — ${(n.label||'').slice(0,95)}${already?' (already linked)':''}`;
+    return `<option value="${escapeHtml(n.id)}">${escapeHtml(label)}</option>`;
+  }).join('');
+  const buildingScope=nodeScopeLabel(state,buildingNode);
+  openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Link to Site Analysis node</h2>
+    <p>Connect a documented site condition or reasoning node directly to this building decision. Both nodes stay inside their own workspaces and keep their original sources.</p>
+    <div class="link-endpoint"><span>BUILDING NODE · <em class="link-scope-pill is-building">${escapeHtml(buildingScope)}</em></span><strong>${escapeHtml(buildingNode.label)}</strong><small>${escapeHtml(typeLabels[buildingNode.type]||buildingNode.type)}</small></div>
+    <div class="link-direction-symbol">⇅ cross-map relationship ⇅</div>
+    <label class="field-label" for="siteLinkTarget">Site Analysis node</label>
+    <select class="field-input" id="siteLinkTarget">${optionHtml}</select>
+    <div class="link-endpoint link-target-preview" id="siteLinkTargetPreview"></div>
+    <label class="field-label" for="siteLinkDirection">Relationship direction</label>
+    <select class="field-input" id="siteLinkDirection">
+      <option value="in" selected>Site node → this building node (informs decision)</option>
+      <option value="out">This building node → site node (responds to or tests site)</option>
+    </select>
+    <label class="field-label" for="siteLinkRelationNote">Relationship note <span>optional</span></label>
+    <input class="field-input field-input-note" id="siteLinkRelationNote" type="text" maxlength="140" placeholder="Optional: e.g. constrains west facade, informs circulation">
+    <p class="guided-validation" id="siteLinkValidation" role="status"></p>
+    <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmSiteLink">Link to site node →</button></div></div>`,{onOpen:modal=>{
+    const picker=modal.querySelector('#siteLinkTarget');
+    const preview=modal.querySelector('#siteLinkTargetPreview');
+    const direction=modal.querySelector('#siteLinkDirection');
+    const noteInput=modal.querySelector('#siteLinkRelationNote');
+    const updatePreview=()=>{
+      const siteNode=getState().nodes.find(n=>n.id===picker.value);
+      if(!siteNode)return;
+      preview.innerHTML=`<span>SITE NODE · <em class="link-scope-pill is-site">Site Analysis</em></span><strong>${escapeHtml(siteNode.label)}</strong><small>${escapeHtml(typeLabels[siteNode.type]||siteNode.type)}</small>`;
+      const from=direction.value==='out'?buildingNode:siteNode;
+      const to=direction.value==='out'?siteNode:buildingNode;
+      const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
+      const provenanceGap=provenanceConnectionCheck(from,to);
+      const valEl=modal.querySelector('#siteLinkValidation');
+      valEl.textContent=(result.ok?`${result.gap?'Gap in Reasoning: '+result.gap.reason+' '+result.gap.next+' | ':''}Cross-map link ready: ${result.reason} ${result.detail||''}`:`Cannot connect: ${result.reason} ${result.detail||''}`)+(provenanceGap.flagged?` | Provenance Gap: ${provenanceGap.reason} ${provenanceGap.next}`:'');
+      valEl.classList.toggle('provenance-review',provenanceGap.flagged);
+      modal.querySelector('#confirmSiteLink').disabled=!result.ok;
+    };
+    picker.onchange=updatePreview;
+    direction.onchange=updatePreview;
+    updatePreview();
+    modal.querySelector('#confirmSiteLink').onclick=()=>{
+      const siteNode=getState().nodes.find(n=>n.id===picker.value);
+      if(!siteNode)return;
+      const from=direction.value==='out'?buildingNode:siteNode;
+      const to=direction.value==='out'?siteNode:buildingNode;
+      const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
+      if(!result.ok){modal.querySelector('#siteLinkValidation').textContent=result.reason;return;}
+      const relationNote=(noteInput?.value||'').trim();
+      closeModal();
+      connectNodes(from,to,result,{relationNote});
+    };
+  }});
+}
 function assignNodeBuilding(nodeId,nextBuildingId){
   const state=getState();
   const node=(state.nodes||[]).find(n=>n.id===nodeId);
@@ -1351,7 +1511,10 @@ function renderGraphState(){
   const sizedNodes=scoped.nodes.map(n=>{
     const dims=n.meta?.nodeSizes?.[sizeScope]||n.meta?.nodeSizes?.original||null;
     const renderScope=nodeRenderScope(state,n);
-    return dims?{...n,_renderScope:renderScope,meta:{...n.meta,cardWidth:dims.width,cardHeight:dims.height}}:{...n,_renderScope:renderScope};
+    const crossLinks=crossMapLinksForNode(state,n);
+    const crossSummary=crossLinks.map(l=>`${l.otherScopeLabel}: ${l.other.label}`).join(' · ');
+    const base=dims?{...n,_renderScope:renderScope,meta:{...n.meta,cardWidth:dims.width,cardHeight:dims.height}}:{...n,_renderScope:renderScope};
+    return {...base,_crossMapCount:crossLinks.length,_crossMapSummary:crossSummary};
   });
   renderGraph({...state,nodes:sizedNodes,edges:scoped.edges},{surface:els.graphSurface,svg:els.graphEdges,nodes:els.graphNodes},{
     onNodeClick:(id,e)=>selectNode(id,e),
@@ -1359,6 +1522,16 @@ function renderGraphState(){
     onNodePreviewToggle:id=>{const node=getState().nodes.find(n=>n.id===id);if(node?.meta?.artifactKind)openSavedArtifact(node);else showSpatialReadForNode(id);},
     onNodeQuickLink:id=>openNodeQuickLink(id),
     onNodeCaseStudy:id=>showNodeCaseStudy(id),
+    onNodeCrossMapClick:id=>{
+      selectedEdgeId=null;
+      selectedNodeIds.clear();
+      selectedNodeIds.add(id);
+      patchState({activeNodeId:id},{silent:true});
+      renderWorkspace();
+      requestAnimationFrame(()=>{
+        document.querySelector('#inspectorContent .cross-map-section')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+      });
+    },
     onNodeBuildingChange:(id,bid)=>assignNodeBuilding(id,bid),
     onEdgeClick:id=>selectEdge(id),
     onEdgeQuickDisconnect:id=>disconnectEdge(id),
@@ -1866,10 +2039,16 @@ function renderConnectionInspector(id){
     : `<details class="inspector-section provenance-gap-guidance"><summary>Provenance Check · No mismatch detected</summary><p>${escapeHtml(provenanceGap.reason)}</p><small>A valid source attribution does not prove the reasoning claim. Record evidence for consequential decisions when available.</small></details>`;
   const status=(edge.status==='rejected'||source.status==='rejected'||target.status==='rejected')?'Rejected':
     (edge.status==='provisional'||source.meta?.provisional||target.meta?.provisional)?'Provisional':'Active';
+  const cross=crossMapEdgeInfo(state,edge);
+  const srcScope=nodeScopeLabel(state,source);
+  const tgtScope=nodeScopeLabel(state,target);
+  const relationNoteBlock=edge.meta?.relationNote
+    ? `<div class="cross-map-inspector-note"><strong>Relationship note:</strong> ${escapeHtml(edge.meta.relationNote)}</div>`
+    : '';
   const root=document.getElementById('inspectorContent');
   root.dataset.inspectorKey=`wire:${id}`;
-  root.innerHTML=`<div class="inspector-head connection-inspector-head"><span class="inspector-type">Selected Connection · ${escapeHtml(status)}</span><h3>Reasoning Relationship</h3><p>Click another node or wire to continue tracing. No pop-up interrupts the map.</p></div>
-    <div class="inspector-section connection-ends"><span class="field-label">FROM · ${escapeHtml(typeLabels[source.type]||source.type)}</span><p>${escapeHtml(source.label)}</p><span class="connection-arrow" aria-hidden="true">↓ develops or informs ↓</span><span class="field-label">TO · ${escapeHtml(typeLabels[target.type]||target.type)}</span><p>${escapeHtml(target.label)}</p></div>
+  root.innerHTML=`<div class="inspector-head connection-inspector-head"><span class="inspector-type">${cross?'Cross-Map Connection':'Selected Connection'} · ${escapeHtml(status)}</span><h3>Reasoning Relationship</h3><p>Click another node or wire to continue tracing. No pop-up interrupts the map.</p></div>
+    <div class="inspector-section connection-ends"><span class="field-label">FROM · ${escapeHtml(srcScope)} · ${escapeHtml(typeLabels[source.type]||source.type)}</span><p>${escapeHtml(source.label)}</p><span class="connection-arrow" aria-hidden="true">↓ develops or informs ↓</span><span class="field-label">TO · ${escapeHtml(tgtScope)} · ${escapeHtml(typeLabels[target.type]||target.type)}</span><p>${escapeHtml(target.label)}</p>${relationNoteBlock}</div>
     <details class="inspector-section connection-inspector-guidance"><summary>Explain This · Why might these thoughts connect?</summary><p>${escapeHtml(explanation.reason)}</p><p><strong>What could be tested next?</strong> ${escapeHtml(explanation.next)}</p><small>This is a context-sensitive question about the actual node text, not proof that the connection is correct or that any omitted reasoning occurred.</small></details>
     ${provenanceMarkup}
     <div class="inspector-section"><p class="trace-provenance-note">${escapeHtml(status)} relationship. ${showWireSignals?'Wire strength is a visual summary of prior category patterns, not evidence this particular link is correct.':'Wire styling is hidden; the map uses neutral solid connections.'}</p><button type="button" class="secondary-button compact" id="clearSelectedConnection">Deselect Connection</button><button type="button" class="secondary-button compact danger-subtle" id="deleteSelectedConnection">Disconnect Wire</button></div>`;
@@ -1925,7 +2104,13 @@ function nodeHandlers(){
       renderWorkspace(); toast('Path restored.');
     },
     onConvertNote:(node,type)=>convertNote(node,type),
-    onCaseStudy:id=>inspectCaseStudy(id)
+    onCaseStudy:id=>inspectCaseStudy(id),
+    isSiteNode:(st,n)=>isSiteNode(st,n),
+    hasSiteNodes:st=>(st.nodes||[]).some(n=>isSiteNode(st,n)),
+    getCrossMapLinks:(n,st)=>crossMapLinksForNode(st,n),
+    onOpenSiteLink:id=>openSiteLinkModal(id),
+    onJumpToNode:id=>jumpToLinkedNode(id),
+    onDisconnectEdge:id=>disconnectEdge(id)
   };
 }
 
@@ -3669,7 +3854,7 @@ function convertNote(node,type){
   logEvent('Note classified',`${typeLabels[type]||type} · ${node.label}`); renderWorkspace(); toast(`Converted to ${typeLabels[type]||type}.`);
 }
 
-function connectNodes(source,target,result){
+function connectNodes(source,target,result,extraMeta={}){
   if(!source || !target){
     coach('Gap in Reasoning','The wire needs to land on another node. A TRACEWORK connection states an explicit reasoning dependency, so leave the thought floating if the relationship is not clear yet.',{duration:6500,pinnable:true});
     return;
@@ -3681,12 +3866,23 @@ function connectNodes(source,target,result){
     if(provenanceGap.flagged)coach('Provenance Gap',`${provenanceGap.reason} ${provenanceGap.next}`,{duration:9500,pinnable:true});
     return;
   }
-  checkpoint('connect reasoning');
+  const currentBefore=getState();
+  const srcSite=isSiteNode(currentBefore,source);
+  const tgtSite=isSiteNode(currentBefore,target);
+  const isCrossMap=srcSite!==tgtSite;
+  const crossMapDirection=isCrossMap?(srcSite?'site-to-building':'building-to-site'):null;
+  const relationNote=extraMeta?.relationNote?String(extraMeta.relationNote).trim():'';
+  checkpoint(isCrossMap?'connect cross-map reasoning':'connect reasoning');
   let created=null;
   updateState(s=>{
     if(s.edges.some(e=>e.source===source.id&&e.target===target.id))return;
     created=createEdge(source.id,target.id,{status:(source.meta?.provisional||target.meta?.provisional)?'provisional':'active'});
-    created.meta={...(created.meta||{}),pilotSignal:result?.signal||null};
+    created.meta={
+      ...(created.meta||{}),
+      pilotSignal:result?.signal||null,
+      ...(isCrossMap?{crossMap:true,crossMapDirection}:{}),
+      ...(relationNote?{relationNote}:{})
+    };
     s.edges.push(created);
     s.activeNodeId=target.id;
   });
@@ -3695,12 +3891,17 @@ function connectNodes(source,target,result){
   selectedNodeIds.clear(); selectedNodeIds.add(target.id);
   traceIssueNodeIds.clear();
   clearNewNodeHalo();
-  logEvent('Reasoning connected',`${typeLabels[source.type]||source.type} → ${typeLabels[target.type]||target.type}`);
+  const afterState=getState();
+  const srcScope=nodeScopeLabel(afterState,source);
+  const tgtScope=nodeScopeLabel(afterState,target);
+  logEvent(isCrossMap?'Cross-map relationship connected':'Reasoning connected',isCrossMap?`${srcScope} → ${tgtScope}`:`${typeLabels[source.type]||source.type} → ${typeLabels[target.type]||target.type}`);
   renderWorkspace();
   // Both advisories can apply to the same link; each remains pinnable independently.
   if(result?.gap)coach('Gap in Reasoning',`${result.gap.reason} ${result.gap.next} Connection was saved; the warning is advisory.`,{duration:8500,pinnable:true});
   if(provenanceGap.flagged)coach('Provenance Gap',`${provenanceGap.reason} ${provenanceGap.next} Connection saved for review, not confirmed evidence.`,{duration:9500,pinnable:true});
-  if(!result?.gap&&!provenanceGap.flagged)toast('Reasoning moves connected.');
+  if(!result?.gap&&!provenanceGap.flagged){
+    toast(isCrossMap?`Cross-map link created: ${srcScope} → ${tgtScope}.`:'Reasoning moves connected.');
+  }
 }
 
 function isTextEditingContext(e){
@@ -3870,12 +4071,15 @@ function openNodeContext(id,x,y){
   }).join('');
   const groupAction=canGroup?`<button type="button" data-node-action="group">${sameGroup?'Ungroup selected':'Group selected'} (${selected.length})</button>`:(groupMembers.length>1?`<button type="button" data-node-action="ungroup">Ungroup this group (${groupMembers.length})</button>`:'');
   const multiDelete=selected.length>1?`<button type="button" data-node-action="delete-selected">Delete selected (${selected.length})</button>`:'';
-  menu.innerHTML=`<button type="button" data-node-action="lock">${locked?'Unlock position':'Lock position'}</button>${groupAction}<button type="button" data-node-action="focus">${focusPathRootId===id?'Show full pathway field':'Focus this pathway'}</button><button type="button" data-node-action="disconnect">Disconnect all wires</button>${wireActions?`<div class="node-context-divider"></div>${wireActions}`:''}${multiDelete}<button type="button" data-node-action="delete" ${protectedSource?'disabled':''}>Delete node</button><small>${protectedSource?'Brief-source Inputs are protected.':'Shift-click selects several nodes · Delete/Backspace removes the selection · Ctrl+G groups · Ctrl+F finds.'}</small>`;
+  const canLinkSite=!isSiteNode(state,node)&&state.nodes.some(n=>isSiteNode(state,n));
+  const linkSiteAction=canLinkSite?`<button type="button" data-node-action="link-site">⇄ Link to site node…</button>`:'';
+  menu.innerHTML=`<button type="button" data-node-action="lock">${locked?'Unlock position':'Lock position'}</button>${linkSiteAction}${groupAction}<button type="button" data-node-action="focus">${focusPathRootId===id?'Show full pathway field':'Focus this pathway'}</button><button type="button" data-node-action="disconnect">Disconnect all wires</button>${wireActions?`<div class="node-context-divider"></div>${wireActions}`:''}${multiDelete}<button type="button" data-node-action="delete" ${protectedSource?'disabled':''}>Delete node</button><small>${protectedSource?'Brief-source Inputs are protected.':'Shift-click selects several nodes · Delete/Backspace removes the selection · Ctrl+G groups · Ctrl+F finds.'}</small>`;
   document.body.appendChild(menu);
   const rect=menu.getBoundingClientRect();
   menu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;
   menu.style.top=`${Math.max(8,Math.min(y,window.innerHeight-rect.height-8))}px`;
   menu.querySelector('[data-node-action="lock"]').onclick=()=>{toggleNodeLock(id);closeNodeContext();};
+  menu.querySelector('[data-node-action="link-site"]')?.addEventListener('click',()=>{closeNodeContext();openSiteLinkModal(id);});
   menu.querySelector('[data-node-action="focus"]').onclick=()=>{
     focusPathRootId=focusPathRootId===id?null:id;
     patchState({activeNodeId:id},{silent:true});
@@ -4001,14 +4205,44 @@ function showNodeCaseStudy(id){
   requestAnimationFrame(focus);
 }
 function openNodeQuickLink(id){
-  const source=getState().nodes.find(n=>n.id===id);
+  const state=getState();
+  const source=state.nodes.find(n=>n.id===id);
   if(!source)return;
-  const choices=getState().nodes.filter(n=>n.id!==id);
+  const choices=state.nodes.filter(n=>n.id!==id);
   if(!choices.length){toast('Add a second reasoning node, then connect these two thoughts.');return;}
-  const optionHtml=choices.map(n=>`<option value="${escapeHtml(n.id)}">${escapeHtml((typeLabels[n.type]||n.type)+' — '+n.label.slice(0,100))}</option>`).join('');
+  const sourceIsSite=isSiteNode(state,source);
+  const sourceScope=nodeScopeLabel(state,source);
+  const makeOption=n=>`<option value="${escapeHtml(n.id)}">${escapeHtml((typeLabels[n.type]||n.type)+' — '+n.label.slice(0,100))}</option>`;
+  const groupEntries=[];
+  const sameGroup=choices.filter(n=>nodeScopeLabel(state,n)===sourceScope);
+  if(sameGroup.length)groupEntries.push(`<optgroup label="${escapeHtml(sourceScope)}">${sameGroup.map(makeOption).join('')}</optgroup>`);
+  if(sourceIsSite){
+    const byBldg=new Map();
+    choices.filter(n=>!isSiteNode(state,n)).forEach(n=>{
+      const lbl=nodeScopeLabel(state,n);
+      if(!byBldg.has(lbl))byBldg.set(lbl,[]);
+      byBldg.get(lbl).push(n);
+    });
+    byBldg.forEach((items,lbl)=>{
+      groupEntries.push(`<optgroup label="${escapeHtml(lbl+' (cross-map)')}">${items.map(makeOption).join('')}</optgroup>`);
+    });
+  }else{
+    const siteGroup=choices.filter(n=>isSiteNode(state,n));
+    if(siteGroup.length)groupEntries.push(`<optgroup label="Site Analysis (cross-map)">${siteGroup.map(makeOption).join('')}</optgroup>`);
+    const otherBldgs=new Map();
+    choices.filter(n=>!isSiteNode(state,n)&&nodeScopeLabel(state,n)!==sourceScope).forEach(n=>{
+      const lbl=nodeScopeLabel(state,n);
+      if(!otherBldgs.has(lbl))otherBldgs.set(lbl,[]);
+      otherBldgs.get(lbl).push(n);
+    });
+    otherBldgs.forEach((items,lbl)=>{
+      groupEntries.push(`<optgroup label="${escapeHtml(lbl)}">${items.map(makeOption).join('')}</optgroup>`);
+    });
+  }
+  const optionHtml=groupEntries.join('');
   openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Connect two reasoning nodes</h2>
     <p>A link is a relationship between two thoughts. The starting node is already chosen; now choose which other node it connects to.</p>
-    <div class="link-endpoint"><span>1 · THIS NODE (START)</span><strong>${escapeHtml(source.label)}</strong><small>${escapeHtml(typeLabels[source.type]||source.type)}</small></div>
+    <div class="link-endpoint"><span>1 · THIS NODE (START) · <em class="link-scope-pill ${sourceIsSite?'is-site':'is-building'}">${escapeHtml(sourceScope)}</em></span><strong>${escapeHtml(source.label)}</strong><small>${escapeHtml(typeLabels[source.type]||source.type)}</small></div>
     <div class="link-direction-symbol">↓ relationship direction ↓</div>
     <label class="field-label" for="quickLinkTarget">2 · CHOOSE THE OTHER NODE (DESTINATION)</label>
     <select class="field-input" id="quickLinkTarget">${optionHtml}</select>
@@ -4020,19 +4254,29 @@ function openNodeQuickLink(id){
     const picker=modal.querySelector('#quickLinkTarget');
     const preview=modal.querySelector('#linkTargetPreview');
     const direction=modal.querySelector('#quickLinkDirection');
+    let userPickedDirection=false;
     const updatePreview=()=>{
-      const target=getState().nodes.find(n=>n.id===picker.value);
+      const liveState=getState();
+      const target=liveState.nodes.find(n=>n.id===picker.value);
       if(!target)return;
-      preview.innerHTML=`<span>SELECTED DESTINATION</span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(typeLabels[target.type]||target.type)}</small>`;
+      const targetIsSite=isSiteNode(liveState,target);
+      const targetScope=nodeScopeLabel(liveState,target);
+      const isCross=sourceIsSite!==targetIsSite;
+      if(!userPickedDirection && !sourceIsSite && targetIsSite){
+        direction.value='in';
+      }
+      preview.innerHTML=`<span>SELECTED DESTINATION · <em class="link-scope-pill ${targetIsSite?'is-site':'is-building'}">${escapeHtml(targetScope)}</em></span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(typeLabels[target.type]||target.type)}</small>${isCross?'<span class="link-cross-map-note">⇄ Cross-map link (Site Analysis ↔ Building Design)</span>':''}`;
       const from=direction.value==='out'?source:target;
       const to=direction.value==='out'?target:source;
-      const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
+      const result=connectionCheck(from,to,liveState.edges,pilotEvidence,{frameworkId:liveState.frameworkId||'tracework'});
       const provenanceGap=provenanceConnectionCheck(from,to);
-      modal.querySelector('#quickLinkValidation').textContent=(result.ok?`${result.gap?'Gap in Reasoning: '+result.gap.reason+' '+result.gap.next+' | ':''}Possible connection: ${result.reason} ${result.detail||''}`:`Cannot connect: ${result.reason} ${result.detail||''}`)+(provenanceGap.flagged?` | Provenance Gap: ${provenanceGap.reason} ${provenanceGap.next}`:'');
+      modal.querySelector('#quickLinkValidation').textContent=(result.ok?`${result.gap?'Gap in Reasoning: '+result.gap.reason+' '+result.gap.next+' | ':''}${isCross?'Cross-map link: ':'Possible connection: '}${result.reason} ${result.detail||''}`:`Cannot connect: ${result.reason} ${result.detail||''}`)+(provenanceGap.flagged?` | Provenance Gap: ${provenanceGap.reason} ${provenanceGap.next}`:'');
       modal.querySelector('#quickLinkValidation').classList.toggle('provenance-review',provenanceGap.flagged);
       modal.querySelector('#confirmQuickLink').disabled=!result.ok;
     };
-    picker.onchange=updatePreview;direction.onchange=updatePreview;updatePreview();
+    picker.onchange=updatePreview;
+    direction.onchange=()=>{userPickedDirection=true;updatePreview();};
+    updatePreview();
     modal.querySelector('#confirmQuickLink').onclick=()=>{
       const target=getState().nodes.find(n=>n.id===picker.value);
       if(!target)return;
