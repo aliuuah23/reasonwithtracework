@@ -1,3 +1,32 @@
+# TRACEWORK — F4 (29 December 2026)
+
+**F4: Map Filters (`Site Only`, `Selected Building`, `Combined`) and `Workspace` dropdown cleanup.** Built directly on the F3.1 baseline after live browser testing (F3.1 pill auto-open test passed). **F4 is not yet browser-tested or user-accepted. F5–F6 (Existing Map Controls & Saving Relationships audit) have not started.**
+
+- **Decluttered top ribbon (`All workspaces` inside `Workspace` dropdown):** Removed the standalone top-bar **All workspaces** button (`#allWorkspacesButton`) and placed **All workspaces** as an option inside the **Workspace** dropdown (`#projectWorkspaceSelect`) beside **Site Analysis** and **Building Design** (disabled if a project has zero nodes; saved `state.projectWorkspace` is never mutated). Picking **All workspaces** opens **Aggregate map** showing Site Analysis and every Building together and hides the **Building** selector until you switch back to **Building Design**.
+- **Explicit F4 Map Filters (`Site Only` · `Selected Building` · `Combined`):** Replaced the long 7-option unlabeled scope dropdown in **Aggregate map** with three explicit segmented filter pills inside `#aggregateControls`:
+  - **Site Only** — shows only Site Analysis nodes (hides the secondary dropdown).
+  - **Selected Building** — shows the active building's nodes, with a contextual dropdown to switch between individual buildings (plus **All buildings** when 2+ buildings exist and **Unassigned** when legacy unassigned nodes exist).
+  - **Combined** — shows Site Analysis + either a selected building (`Site + <Building name>`) or **All workspaces (Site + all)**, with teal cross-map wires and preserved counts.
+- **Synced titles, legend & `Arrange`:** Canvas titles, filter label, and tone legend chips now show only the scopes currently visible (`Site Analysis — Site Only`, `<Building> — Selected Building`, `Site + <Building> — Combined map`, `Project — Combined map`). Switching any filter while in **Arrange** rebuilds the layout and auto-fits cleanly. **Focus map** and **Field map** remain unchanged.
+- **Exact files changed (5):** `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/core/storage.js`, `js/graph/map-export.js`, `js/ui/panels.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F3.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_F4_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F4 — Map Filters (Site Only, Selected Building, Combined) and Workspace dropdown cleanup`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F4 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. **`Workspace` dropdown cleanup:** Confirm there is **no** separate **All workspaces** button in the top ribbon. Open **Workspace** and confirm the 3 options are **Site Analysis**, **Building Design**, and **All workspaces**.
+4. **Select `All workspaces` from `Workspace`:** Confirm it jumps directly to **Aggregate map**, hides the **Building** selector, shows title **`Project — Combined map`**, lights up **`Combined`**, and displays **Site Analysis**, **`Building A`**, and **`Building B`** together.
+5. **Test `Site Only`:** In the filter bar under the toolbar, click **`Site Only`**. Confirm only the **Site Analysis** band is shown, the title reads **`Site Analysis — Site Only`**, the secondary building dropdown **hides**, and the legend shows only **`Site (dark)`**.
+6. **Test `Selected Building`:** Click **`Selected Building`**. Confirm the pill turns violet, the contextual dropdown lists **`Building A`**, **`Building B`**, and **`All buildings`** (no `Site +` entries), and switching between **`Building A`** and **`Building B`** updates the canvas, title, and legend chip cleanly.
+7. **Test `Combined` & `Arrange`:** Click **`Combined`**. Confirm it shows **`Site + <Building>`** (or switch the contextual dropdown to **`All workspaces (Site + all)`**), cross-map teal wires reappear, and **Workspace** syncs to **`All workspaces`** when all scopes are shown. Click **`Arrange`**, switch between **`Site Only`**, **`Selected Building`**, and **`Combined`**, and confirm each aligns cleanly without overlap. Click **`Original`**, then click **`Show all`** and confirm all scopes return.
+8. **Return to `Building Design` & reload:** Open **Workspace** → **Building Design**. Confirm **Building** selector reappears and **Focus map** opens. Reload the page, reopen the test project from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open**), and confirm **zero console errors**.
+
+---
+
 # TRACEWORK — F3.1 (29 December 2026)
 
 **F3.1: Auto-open Guidance on cross-map pills and All workspaces button.** Refines F3 following live browser testing (Tests 5 and 6). **F3/F3.1 is not yet user-accepted. F4–F6 (Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**

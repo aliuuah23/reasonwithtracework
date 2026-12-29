@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=f3-1-pill-guidance-all-workspaces">
+  <link rel="stylesheet" href="css/components.css?v=f4-map-filters">
   <link rel="stylesheet" href="css/graph.css?v=f3-combined-project-map">
   <link rel="stylesheet" href="css/responsive.css?v=e6-3-field-switch-ribbon-tones">
 </head>
@@ -166,9 +166,9 @@
                   <select id="projectWorkspaceSelect" aria-label="Select project workspace">
                     <option value="site">Site Analysis</option>
                     <option value="building">Building Design</option>
+                    <option value="all">All workspaces</option>
                   </select>
                   <button class="framework-lock-button tw-workspace-lock" id="projectWorkspaceLockButton" type="button" aria-pressed="false" aria-label="Lock workspace" title="Lock workspace selection" disabled><span class="framework-lock-glyph" aria-hidden="true"></span></button>
-                  <button class="secondary-button compact tw-all-workspaces-btn" id="allWorkspacesButton" type="button" aria-pressed="false" title="Show Site Analysis and all Buildings together in Aggregate map">All workspaces</button>
                   <div class="tw-building-selector-group hidden" id="buildingSelectorGroup" aria-label="Building selection">
                     <label for="projectBuildingSelect">Building</label>
                     <select id="projectBuildingSelect" aria-label="Select building">
@@ -276,6 +276,11 @@
             </div>
             <div class="aggregate-controls hidden" id="aggregateControls" aria-label="Aggregate map filters">
               <span class="aggregate-label" id="aggregateControlsLabel">ALL PROJECT REASONING</span>
+              <div class="aggregate-view-pills hidden" id="aggregateViewFilterBar" role="group" aria-label="Map view filter">
+                <button class="aggregate-view-pill" id="filterSiteOnlyButton" data-map-filter="site" type="button" aria-pressed="false">Site Only</button>
+                <button class="aggregate-view-pill" id="filterSelectedBuildingButton" data-map-filter="building" type="button" aria-pressed="false">Selected Building</button>
+                <button class="aggregate-view-pill" id="filterCombinedButton" data-map-filter="combined" type="button" aria-pressed="false">Combined</button>
+              </div>
               <select id="aggregateScopeFilter" class="hidden" aria-label="Filter map by workspace or building"><option value="all">All</option></select>
               <select id="aggregateHotspotFilter" aria-label="Filter aggregate map by hotspot"><option value="all">All hotspots</option></select>
               <select id="aggregateChunkFilter" aria-label="Filter aggregate map by source section"><option value="all">All sections</option></select>
@@ -458,6 +463,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=f3-1-pill-guidance-all-workspaces"></script>
+  <script type="module" src="js/app.js?v=f4-map-filters"></script>
 </body>
 </html>

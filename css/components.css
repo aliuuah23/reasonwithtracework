@@ -1642,10 +1642,6 @@ html.tutorial-tour-active{overflow:hidden}
 #workspaceView .tw-project-workspace-row{margin:0;gap:4px 6px;align-items:center}
 #workspaceView #projectWorkspaceSelect{height:24px;min-height:24px;padding:1px 7px;font-size:11px;line-height:1.2;border-radius:7px;max-width:168px}
 #workspaceView .tw-workspace-lock{width:24px;min-width:24px;height:24px;min-height:24px;flex-basis:24px;border-radius:7px;padding:0}
-#workspaceView .tw-all-workspaces-btn{height:24px;min-height:24px;padding:0 9px;font-size:11px;line-height:1;border-radius:7px;white-space:nowrap;border-color:rgba(15,118,110,.34);color:#0f5f56;background:#f0fdfa}
-#workspaceView .tw-all-workspaces-btn:hover:not(:disabled){background:#ddf6f1;border-color:#0f766e}
-#workspaceView .tw-all-workspaces-btn.is-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 1px 4px rgba(15,118,110,.24)}
-#workspaceView .tw-all-workspaces-btn:disabled{opacity:.45;cursor:not-allowed}
 #workspaceView .tw-site-information{margin-bottom:3px}
 #workspaceView .tw-site-information summary{padding:4px 8px;font-size:11px;line-height:1.25}
 #workspaceView .canvas-toolbar{padding:6px 10px 5px;gap:3px}
@@ -1835,8 +1831,8 @@ html.tutorial-tour-active{overflow:hidden}
   font-size:9.5px;
 }
 #workspaceView #aggregateScopeFilter{
-  flex:0 1 220px;
-  max-width:240px;
+  flex:0 1 200px;
+  max-width:220px;
 }
 #workspaceView .inspector-panel-actions{
   justify-content:flex-end;
@@ -2169,4 +2165,55 @@ html.tutorial-tour-active{overflow:hidden}
   border-radius: 2px;
   flex: 0 0 14px;
   background: #0f766e;
+}
+
+/* F4: Explicit Site Only / Selected Building / Combined view filter pills */
+#workspaceView .aggregate-view-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  flex: 0 0 auto;
+}
+#workspaceView .aggregate-view-pills.hidden {
+  display: none !important;
+}
+#workspaceView .aggregate-view-pill {
+  height: 18px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+#workspaceView .aggregate-view-pill:hover:not(.active):not(:disabled) {
+  color: var(--text);
+  background: rgba(255,255,255,.75);
+}
+#workspaceView .aggregate-view-pill.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(15,118,110,.22);
+}
+#workspaceView .aggregate-view-pill[data-map-filter="building"].active {
+  background: #6d54de;
+  border-color: #6d54de;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(109,84,222,.22);
+}
+#workspaceView .aggregate-view-pill:disabled {
+  opacity: .42;
+  cursor: not-allowed;
 }
