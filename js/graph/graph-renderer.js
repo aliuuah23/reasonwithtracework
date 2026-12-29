@@ -315,25 +315,32 @@ function artifactNodeMarkup(n,selected,issue,buildings=[]){
 }
 function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,buildings=[]){
   if(n.meta?.artifactKind) return artifactNodeMarkup(n,selected,issue,buildings);
+  const rawType=n.type;
+  const isKnownType=Boolean(rawType && Object.prototype.hasOwnProperty.call(typeLabels,rawType));
+  const safeType=isKnownType?rawType:'note';
+  const safeLabel=(n.label!==undefined&&n.label!==null&&String(n.label).length>0)
+    ?String(n.label)
+    :(!isKnownType&&typeof rawType==='string'?rawType:'');
+  const safeNode=isKnownType&&safeLabel===n.label?n:{...n,type:safeType,label:safeLabel};
   const scope=n._renderScope||{isSite:false,tone:'unassigned',label:'',buildingId:''};
   const scopeControl=scopeControlMarkup(scope,buildings);
   const locked=Boolean(n.meta?.locked);
   const grouped=Boolean(n.meta?.groupId);
-  const meta=n.type==='note'?'Loose note':n.meta?.provisional?'Provisional':n.status==='rejected'?'Rejected':'Active';
-  const statusHelp=n.type==='note'
+  const meta=safeType==='note'?'Loose note':n.meta?.provisional?'Provisional':n.status==='rejected'?'Rejected':'Active';
+  const statusHelp=safeType==='note'
     ? 'Loose note = intentionally uncategorised. Convert it only when its reasoning role becomes clear.'
     : n.status==='rejected'
       ? 'Rejected = retained as reasoning history, but no longer treated as an active route.'
       : n.meta?.provisional
         ? 'Provisional = kept open for testing, revision or comparison rather than treated as settled.'
         : 'Active = currently retained as part of the working reasoning network.';
-  const sourceInput=n.type==='input' && n.meta?.source==='brief';
+  const sourceInput=safeType==='input' && n.meta?.source==='brief';
   const framework=getFramework(frameworkId);
-  const frameworkRole=frameworkRoleForNode(n,frameworkId);
-  const visibleRole=framework.id==='freeform'?(typeLabels[n.type]||n.type):(frameworkRole?.label||typeLabels[n.type]||n.type);
-  const roleColor=frameworkRole?.color||canonicalFallbackColor(n.type);
+  const frameworkRole=frameworkRoleForNode(safeNode,frameworkId);
+  const visibleRole=framework.id==='freeform'?(typeLabels[safeType]||safeType):(frameworkRole?.label||typeLabels[safeType]||safeType);
+  const roleColor=frameworkRole?.color||canonicalFallbackColor(safeType);
   const baseHelp=framework.id==='tracework'||framework.id==='freeform'
-    ? (nodeGuidance[n.type]?.use||'')
+    ? (nodeGuidance[safeType]?.use||'')
     : `${frameworkRole?.description||'This is how the current thought is being read through this framework.'} Lens: ${framework.label}${framework.source?` · ${framework.source}`:''}.`;
   const help=sourceInput&&framework.id==='tracework'
     ? `${baseHelp} Source Inputs stay tied to the brief.`
@@ -342,7 +349,7 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,
   const previewOpen=Boolean(n.meta?.spatialPreviewOpen);
   const previewButton=`<button type="button" class="node-preview-toggle" title="Open an expanded term-specific spatial read with annotated plan and section">Spatial read ↗</button>`;
   const preview=''; // No misleading generic drawings inside cards: open the detailed spatial learning studio.
-  const provenanceId=inferLegacyProvenance(n);
+  const provenanceId=inferLegacyProvenance(safeNode);
   const provenance=provenanceLabel(provenanceId);
   const activityLabel=({authored:'Authored or Recorded',interpreted:'Interpreted or Analysed',observed:'Observed or Documented',revised:'Revised or Edited',generated:'Software Generated',imported:'Imported from Source'})[n.meta?.generationActivity];
   const evidenceId=n.meta?.evidenceKind;
@@ -354,13 +361,13 @@ function nodeMarkup(n,selected,issue,frameworkId='tracework',showNodeTypes=true,
   const buildingToneVars=scope.tone==='building'
     ? `--scope-mix:${scope.mixPct??100}%;--scope-bg-pct:${scope.bgPct??7}%;--scope-border-pct:${scope.borderPct??42}%;--scope-accent-w:${scope.accentWidth??3}px;--scope-grey:${scope.greyHex||'#8a919e'};`
     : '';
-  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${n.type==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${n.type}" data-framework-role="${escapeHtml(frameworkRole?.id||n.type)}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--base-node-color:${roleColor};${buildingToneVars}${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
+  return `<article class="graph-node ${n.meta?.cardHeight?'resized':''} ${safeType==='note' && frameworkRole?.underlyingUnclassified && showNodeTypes?'inferred-reading':''} ${selected?'selected':''} ${issue?'trace-open':''} ${locked?'locked':''} ${grouped?'grouped':''} ${previewOpen?'preview-open':''} ${n.status==='rejected'?'rejected':''}" data-id="${n.id}" data-type="${safeType}" data-framework-role="${escapeHtml(frameworkRole?.id||safeType)}" data-scope-tone="${escapeHtml(scope.tone||'unassigned')}" data-locked="${locked?'true':'false'}" style="left:${n.x}px;top:${n.y}px;--base-node-color:${roleColor};${buildingToneVars}${n.meta?.cardWidth?`width:${n.meta.cardWidth}px;`:``}${n.meta?.cardHeight?`height:${n.meta.cardHeight}px;`:``}">
     ${ports}<div class="node-accent"></div>${locked?'<span class="node-lock-pill" title="Position locked">LOCKED</span>':''}${grouped?'<span class="node-group-pill" title="Moves with its group">GROUP</span>':''}<div class="node-body">
-      <div class="node-head-row"><div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${n.type==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>${scopeControl}</div>
-      <div class="node-label ${n.meta?.deliberateBlank&&!n.label?'tw-blank-placeholder':''}">${escapeHtml(n.label||(n.meta?.deliberateBlank?'Write a thought or leave this gap unresolved…':''))}</div>
+      <div class="node-head-row"><div class="node-type has-help" data-help="${escapeHtml(help)}"><i></i>${escapeHtml(visibleRole)}${safeType==='note'&&frameworkRole?.underlyingUnclassified?' · inferred':''}</div>${scopeControl}</div>
+      <div class="node-label ${n.meta?.deliberateBlank&&!safeLabel?'tw-blank-placeholder':''}">${escapeHtml(safeLabel||(n.meta?.deliberateBlank?'Write a thought or leave this gap unresolved…':''))}</div>
       ${preview}
       <div class="node-quick-actions"><button type="button" class="node-quick-action node-quick-link" title="Choose a second node and preview the relationship" aria-label="Connect this reasoning node to another thought">↗ Connect to…</button><button type="button" class="node-quick-action node-quick-case" title="See separately listed built-project references in the right inspector; feature examples are in Spatial read">⌕ Case study</button></div>
-      <div class="node-foot"><button type="button" class="node-status has-help" data-help="${escapeHtml(statusHelp)}">${escapeHtml(meta)}${n.type!=='note'&&n.status!=='rejected'?' ▾':''}</button>${provenanceChip}${activityChip}${recordChip}${previewButton}</div>
+      <div class="node-foot"><button type="button" class="node-status has-help" data-help="${escapeHtml(statusHelp)}">${escapeHtml(meta)}${safeType!=='note'&&n.status!=='rejected'?' ▾':''}</button>${provenanceChip}${activityChip}${recordChip}${previewButton}</div>
     </div><span class="node-resize-handle" title="Drag to resize this node" aria-label="Resize node"></span></article>`;
 }
 

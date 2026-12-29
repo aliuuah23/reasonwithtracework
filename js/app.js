@@ -9,7 +9,7 @@ import { getState, resetState, replaceState, patchState, updateState as updateBa
 import { saveProject, loadProject, listProjects, ensureProject, deleteProject, clearAllProjects, exportProject } from './core/storage.js';
 import { loadOntology, typeLabels } from './core/ontology.js';
 import { getFramework, provenanceOptions, inferLegacyProvenance, frameworkLegend, frameworkCategories, getFrameworkCategory, classifyFrameworkThought, canonicalTypeForFrameworkRole, frameworkRoleForNode } from './core/frameworks.js?v=d2.2';
-import { createNode as createRawNode, createEdge } from './core/trace-model.js';
+import { createNode as createRawNode, createEdge } from './core/trace-model.js?v=e6-4-long-seed-type-guard';
 import { nodeGuidance } from './core/node-guidance.js';
 import { evidenceKinds, generationActivities, inferredEvidenceKind, bridgePrompt, provenanceConnectionCheck } from './core/reasoning-transparency.js?v=d1-6-labels';
 import { normaliseBrief } from './input/brief-parser.js';
@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=e6-3-field-switch-ribbon-tones';
+import { renderGraph } from './graph/graph-renderer.js?v=e6-4-long-seed-type-guard';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -33,7 +33,7 @@ import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/p
 import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
-import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e4-9-long-brief-filing';
+import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=d2.2';
 import { renderTraceDashboard } from './ui/trace-panel.js';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
@@ -294,6 +294,7 @@ function bindGlobalEvents(){
     const selection=event.target.value;
     if(!['site','building',''].includes(selection))return;
     const previous=getState();
+    const leavingMulti=(selection==='site' || selection==='building') && isMultiHotspotMode();
     if(isMultiHotspotMode())rememberActiveMapView();
     const fromKey=workspaceSelectionKey(previous);
     const remembered={...(previous.workspaceSelectedHotspots||{})};
@@ -324,6 +325,13 @@ function bindGlobalEvents(){
       workspaceMapMode='focus';
     }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
       workspaceMapMode='focus';
+    }
+    if(leavingMulti){
+      if(!applySavedMapView(mapWorkspaceViews.focus)){
+        canvasZoom=1;
+        updateZoomLabel();
+        if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
+      }
     }
     renderWorkspace();
   });
@@ -794,7 +802,11 @@ function firstHotspotForScope(state,workspace,buildingId=null){
     :(!isSiteNode(state,n)&&(buildingId?n.meta?.buildingId===buildingId:!n.meta?.buildingId));
   const withNodes=scopedHotspots.find(h=>(state.nodes||[]).some(n=>matchesNode(n)&&n.meta?.hotspotId===h.id));
   const chosen=withNodes||scopedHotspots[0]||null;
-  return {hotspotId:chosen?.id||null,chunkId:chosen?.chunkId||null};
+  const resolvedChunkId=chosen?.chunkId
+    ||(chosen && Array.isArray(state.briefChunks)
+      ?(state.briefChunks.find(c=>Number(chosen.start)>=Number(c.start)&&Number(chosen.start)<Number(c.end))?.id||null)
+      :null);
+  return {hotspotId:chosen?.id||null,chunkId:resolvedChunkId};
 }
 function nodeRenderScope(state,node){
   if(isSiteNode(state,node))return {isSite:true,tone:'site',label:'Site',buildingId:''};
@@ -1092,6 +1104,7 @@ function activeBuilding(state){
 }
 function applyBuildingSwitch(nextBuildingId,extraPatch={},{switchToFocus=false}={}){
   const previous=getState();
+  const leavingMulti=switchToFocus && Boolean(nextBuildingId) && isMultiHotspotMode();
   if(nextBuildingId)lastActiveBuildingId=nextBuildingId;
   if(switchToFocus && nextBuildingId){
     if(isMultiHotspotMode())rememberActiveMapView();
@@ -1118,6 +1131,13 @@ function applyBuildingSwitch(nextBuildingId,extraPatch={},{switchToFocus=false}=
     workspaceMapMode='focus';
   }else if(workspaceMapMode==='aggregate' && !(getState().nodes||[]).length){
     workspaceMapMode='focus';
+  }
+  if(leavingMulti){
+    if(!applySavedMapView(mapWorkspaceViews.focus)){
+      canvasZoom=1;
+      updateZoomLabel();
+      if(els.graphViewport)els.graphViewport.dataset.needsInitialPosition='1';
+    }
   }
 }
 function renderProjectBuildingSelection(state){
@@ -2900,11 +2920,15 @@ async function createSharedQuickBriefTestProject(){
       openSavedProject(SHARED_QUICK_TEST_ID);toast('Shared Quick Brief Test (E6.2) opened.');return;
     }
     const now=new Date().toISOString();
-    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>({
-      id,type,label,branchId,status:'active',x,y,
-      meta:{hotspotId,provenance:type==='input'?'brief':'designer',...(type==='input'?{source:'brief'}:{}),...scope},
-      createdAt:now,updatedAt:now
-    });
+    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>{
+      const safeType=Object.prototype.hasOwnProperty.call(typeLabels,type)?type:'note';
+      const safeLabel=String(label??'');
+      return {
+        id,type:safeType,label:safeLabel,branchId,status:'active',x,y,
+        meta:{hotspotId,provenance:safeType==='input'?'brief':'designer',...(safeType==='input'?{source:'brief'}:{}),...scope},
+        createdAt:now,updatedAt:now
+      };
+    };
     const mkEdge=(id,source,target)=>({id,source,target,status:'active'});
     const siteScope={projectWorkspace:'site'};
     const baScope={buildingId:'bldg-test-a'};
@@ -2968,18 +2992,18 @@ async function createSharedQuickBriefTestProject(){
 
 // E1.3: Long Brief test is a SECOND independent project. It never converts,
 // overwrites, or writes to the E1.2 quick test or any existing D3.1 trace.
-// E6.3: Long Brief test is a SECOND independent project with 4 buildings and
+// E6.4: Long Brief test is a SECOND independent project with 4 buildings and
 // pre-populated TRACEWORK Grammar reasoning across all 4 sections so multi-building
 // tonal hierarchy and Field/Focus/Aggregate switching can be verified in one click.
-// Older test projects (including tracework-test-site-building-long-e1-3) remain untouched.
-const WORKSPACE_LONG_TEST_ID='tracework-test-site-building-long-e6-3';
+// Older test projects (including E6.3 and E1.3) remain untouched.
+const WORKSPACE_LONG_TEST_ID='tracework-test-site-building-long-e6-4';
 async function createSeparateWorkspaceLongTestProject(){
   const button=document.getElementById('createSiteBuildingLongTestButton');
   if(button)button.disabled=true;
   try{
     if(loadProject(WORKSPACE_LONG_TEST_ID)){
       openSavedProject(WORKSPACE_LONG_TEST_ID);
-      toast('Long Brief Test (E6.3) opened.');
+      toast('Long Brief Test (E6.4) opened.');
       return;
     }
     // Fictional information for testing document sections, not evidence about a real site.
@@ -3003,44 +3027,67 @@ async function createSeparateWorkspaceLongTestProject(){
     const siteSpots=hotspots.filter(h=>h.projectWorkspace==='site');
     const bldgSpots=hotspots.filter(h=>h.projectWorkspace!=='site');
     const pickSpot=(list,idx,fallback)=>list[idx]||list[0]||fallback;
+    const pickDistinctByChunk=(list,count,fallback)=>{
+      const picked=[];
+      const usedChunks=new Set();
+      const usedIds=new Set();
+      for(const h of list){
+        if(picked.length>=count)break;
+        if(h?.chunkId && !usedChunks.has(h.chunkId)){
+          picked.push(h);
+          usedChunks.add(h.chunkId);
+          usedIds.add(h.id);
+        }
+      }
+      for(const h of list){
+        if(picked.length>=count)break;
+        if(h && !usedIds.has(h.id)){
+          picked.push(h);
+          usedIds.add(h.id);
+        }
+      }
+      while(picked.length<count)picked.push(list[picked.length]||list[0]||fallback);
+      return picked;
+    };
     const s1=pickSpot(siteSpots,0,hotspots[0]);
     const s2=pickSpot(siteSpots,1,s1);
-    const b1=pickSpot(bldgSpots,0,hotspots[0]);
-    const b2=pickSpot(bldgSpots,1,b1);
-    const b3=pickSpot(bldgSpots,2,b1);
-    const b4=pickSpot(bldgSpots,3,b1);
-    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>({
-      id,type,label,branchId,status:'active',x,y,
-      meta:{hotspotId,provenance:type==='input'?'brief':'designer',...(type==='input'?{source:'brief'}:{}),...scope},
-      createdAt:now,updatedAt:now
-    });
+    const [b1,b2,b3,b4]=pickDistinctByChunk(bldgSpots,4,hotspots[0]);
+    const mkNode=(id,type,label,branchId,hotspotId,x,y,scope={})=>{
+      const safeType=Object.prototype.hasOwnProperty.call(typeLabels,type)?type:'note';
+      const safeLabel=String(label??'');
+      return {
+        id,type:safeType,label:safeLabel,branchId,status:'active',x,y,
+        meta:{hotspotId,provenance:safeType==='input'?'brief':'designer',...(safeType==='input'?{source:'brief'}:{}),...scope},
+        createdAt:now,updatedAt:now
+      };
+    };
     const mkEdge=(id,source,target)=>({id,source,target,status:'active'});
     const nodes=[];
     const edges=[];
     if(s1){
       nodes.push(
-        mkNode('e63-s-in-1','input',s1.text,`trace-site-${s1.id}`,s1.id,40,60,{projectWorkspace:'site',siteBriefSource:true}),
-        mkNode('e63-s-int-1','interpretation','Continuous shaded spine linking forecourt to all four buildings',`trace-site-${s1.id}`,s1.id,330,60,{projectWorkspace:'site'}),
-        mkNode('e63-s-con-1','consequence','Preserve 4 m clear walkway aligned between existing mature trees',`trace-site-${s1.id}`,s1.id,620,60,{projectWorkspace:'site'})
+        mkNode('e64-s-in-1','input',s1.text,`trace-site-${s1.id}`,s1.id,40,60,{projectWorkspace:'site',siteBriefSource:true}),
+        mkNode('e64-s-int-1','interpretation','Continuous shaded spine linking forecourt to all four buildings',`trace-site-${s1.id}`,s1.id,330,60,{projectWorkspace:'site'}),
+        mkNode('e64-s-con-1','consequence','Preserve 4 m clear walkway aligned between existing mature trees',`trace-site-${s1.id}`,s1.id,620,60,{projectWorkspace:'site'})
       );
-      edges.push(mkEdge('e63-e-1','e63-s-in-1','e63-s-int-1'),mkEdge('e63-e-2','e63-s-int-1','e63-s-con-1'));
+      edges.push(mkEdge('e64-e-1','e64-s-in-1','e64-s-int-1'),mkEdge('e64-e-2','e64-s-int-1','e64-s-con-1'));
     }
     if(s2 && s2.id!==s1?.id){
       nodes.push(
-        mkNode('e63-s-in-2','input',s2.text,`trace-site-${s2.id}`,s2.id,40,260,{projectWorkspace:'site',siteBriefSource:true}),
-        mkNode('e63-s-grd-1','grounding','Peak afternoon glare requires continuous overhead shelter along edge',`trace-site-${s2.id}`,s2.id,330,260,{projectWorkspace:'site'})
+        mkNode('e64-s-in-2','input',s2.text,`trace-site-${s2.id}`,s2.id,40,260,{projectWorkspace:'site',siteBriefSource:true}),
+        mkNode('e64-s-grd-1','grounding','Peak afternoon glare requires continuous overhead shelter along edge',`trace-site-${s2.id}`,s2.id,330,260,{projectWorkspace:'site'})
       );
-      edges.push(mkEdge('e63-e-3','e63-s-in-2','e63-s-grd-1'));
+      edges.push(mkEdge('e64-e-3','e64-s-in-2','e64-s-grd-1'));
     }
-    const seedBuilding=(key,bId,spot,intText,conText,extraType,extraText)=>{
+    const seedBuilding=(key,bId,spot,intText,extraType,extraText)=>{
       if(!spot)return;
       const br=`trace-${bId}-${spot.id}`;
       nodes.push(
-        mkNode(`e63-${key}-in`,'input',spot.text,br,spot.id,40,60,{buildingId:bId}),
-        mkNode(`e63-${key}-int`,'interpretation',intText,br,spot.id,330,60,{buildingId:bId}),
-        mkNode(`e63-${key}-con`,extraType,extraText,br,spot.id,620,60,{buildingId:bId})
+        mkNode(`e64-${key}-in`,'input',spot.text,br,spot.id,40,60,{buildingId:bId}),
+        mkNode(`e64-${key}-int`,'interpretation',intText,br,spot.id,330,60,{buildingId:bId}),
+        mkNode(`e64-${key}-con`,extraType,extraText,br,spot.id,620,60,{buildingId:bId})
       );
-      edges.push(mkEdge(`e63-${key}-e1`,`e63-${key}-in`,`e63-${key}-int`),mkEdge(`e63-${key}-e2`,`e63-${key}-int`,`e63-${key}-con`));
+      edges.push(mkEdge(`e64-${key}-e1`,`e64-${key}-in`,`e64-${key}-int`),mkEdge(`e64-${key}-e2`,`e64-${key}-int`,`e64-${key}-con`));
     };
     seedBuilding('ba','bldg-long-a',b1,'Flexible hall supporting seminars, crits, and quiet study','consequence','12 m clear bay with operable acoustic timber partitions');
     seedBuilding('bb','bldg-long-b',b2,'Workshop buffer isolating noise from adjacent quiet rooms','evaluation','Check clerestory glare and reverberation during group sessions');
@@ -3054,19 +3101,19 @@ async function createSeparateWorkspaceLongTestProject(){
     ];
     const project={
       version:2,projectId:WORKSPACE_LONG_TEST_ID,
-      projectName:'TRACEWORK — Site + Building Long Brief Test (E6.3)',
+      projectName:'TRACEWORK — Site + Building Long Brief Test (E6.4)',
       brief,briefMode:'document',briefChunks:chunks,activeBriefChunkId:b1?.chunkId||chunks[0]?.id||null,sourceFileName:'',
       frameworkId:'tracework',frameworkLocked:false,
       projectWorkspace:'building',projectWorkspaceChoiceMade:true,projectWorkspaceLocked:false,
       buildings,activeBuildingId:'bldg-long-a',
       isSiteBuildingTestProject:true,
       hotspots,selectedHotspotId:b1?.id||null,nodes,edges,
-      activeNodeId:b1?'e63-ba-in':null,activeBranchId:b1?`trace-bldg-long-a-${b1.id}`:'branch-1',
+      activeNodeId:b1?'e64-ba-in':null,activeBranchId:b1?`trace-bldg-long-a-${b1.id}`:'branch-1',
       view:'workspace',history:[],comments:[],createdAt:now,updatedAt:now
     };
     if(!ensureProject(project))throw new Error('Unable to save long-brief test project in browser storage');
     openSavedProject(WORKSPACE_LONG_TEST_ID);
-    toast('Long Brief Test (E6.3) created and opened with 4 buildings.');
+    toast('Long Brief Test (E6.4) created and opened with 4 buildings.');
   }catch(error){
     console.error('Could not create long-brief test project',error);
     toast('Could not save long-brief test. Your existing projects were not changed.');

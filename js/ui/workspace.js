@@ -149,6 +149,11 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
         return `<button type="button" class="${classes.join(' ')}" data-brief-chunk="${escapeHtml(c.id)}"><span>${String(idx+1).padStart(2,'0')}</span><strong>${escapeHtml(c.title)}</strong>${metaHtml}</button>`;
       }).join('');
       files.querySelectorAll('[data-brief-chunk]').forEach(b=>b.onclick=()=>handlers.onChunk?.(b.dataset.briefChunk));
+      const nextActiveChunkId=chunk?.id||'';
+      if(nextActiveChunkId && files.dataset.lastActiveChunkId!==nextActiveChunkId){
+        files.dataset.lastActiveChunkId=nextActiveChunkId;
+        files.querySelector('.brief-file-card.active')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+      }
     };
     if(navEnabled && select){
       select.innerHTML=state.briefChunks.map((c,i)=>`<option value="${escapeHtml(c.id)}">${i+1}. ${escapeHtml(c.title)}</option>`).join('');

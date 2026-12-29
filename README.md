@@ -1,3 +1,32 @@
+# TRACEWORK — E6.4 (28 December 2026)
+
+**E6.4: Long Brief Test Seed Fix, Defensive Node-Type Guards & Aggregate → Focus Section Sync.** Built directly on the E6.3 baseline following live browser testing. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
+
+- **Fixed `seedBuilding` argument mismatch in Long Brief Test:** Removed an unused `conText` parameter from `seedBuilding` inside `createSeparateWorkspaceLongTestProject()` (`js/app.js`). Previously, all four buildings' third seeded nodes shifted the body text into `node.type` and left `node.label` empty, so text such as *"Deep shaded veranda along west facade for passive cooling"* appeared uppercase in the node-type slot and vanished when changed. Bumped the test project to **TRACEWORK — Site + Building Long Brief Test (E6.4)** (`tracework-test-site-building-long-e6-4`) with clean `e64-` node/edge IDs; earlier test projects (including E6.3) and personal projects remain untouched.
+- **Defensive node-type guards (creation + rendering):** Added valid-type checks in `createNode()` (`js/core/trace-model.js`), `mkNode` helpers (`js/app.js`), and `nodeMarkup()` (`js/graph/graph-renderer.js`). Unknown `node.type` strings can no longer render in `.node-type`; any previously created malformed cards safely display as **Note** with their original text preserved in the card body.
+- **Test 9 fix (Aggregate → Building C / D → Focus + Long Brief section sync):** Spread `Building A`–`Building D` seeded hotspots across distinct document chunks in the E6.4 Long Brief test, added offset fallback `chunkId` resolution in `firstHotspotForScope()`, scrolled `.brief-file-card.active` into view when `activeBriefChunkId` changes (`js/ui/workspace.js`), and reset/framed the **Focus map** viewport when switching directly out of **Field map** or **Aggregate map** via the **Building** or **Workspace** dropdowns.
+- **Exact files changed (7):** `index.html`, `js/app.js`, `js/core/trace-model.js`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js` and all D3.1/E1–E6.3 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_E6.4_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `js/app.js`, `js/core/trace-model.js`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as `E6.4 — Long Brief seed fix, node-type guards and Aggregate-to-Focus section sync`. Hard refresh with **Ctrl + Shift + R**.
+
+## Test (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Try Site + Building · Long Test**. Confirm **TRACEWORK — Site + Building Long Brief Test (E6.4)** opens in **TRACEWORK Grammar** with **Workspace** = **Building Design**, **Building** = `Building A`, and **Focus map**.
+3. **Check all 4 buildings' third nodes:** Cycle **Building** dropdown through **`Building A`**, **`Building B`**, **`Building C`**, and **`Building D`**. Confirm each building's third node shows the proper type badge in the header and its full statement in the card body:
+   - `Building A`: **Spatial consequence** — `12 m clear bay with operable acoustic timber partitions`
+   - `Building B`: **Evaluation** — `Check clerestory glare and reverberation during group sessions`
+   - `Building C`: **Spatial consequence** — `Deep shaded veranda along west facade for passive cooling`
+   - `Building D`: **Goal** — `Create porous shaded entry inviting pedestrian pass-through`
+4. **Type-change safety check:** On **`Building C`**'s veranda node, click its **Spatial consequence** label and change it to **Evaluation**, then back to **Spatial consequence**. Confirm the text *"Deep shaded veranda along west facade for passive cooling"* remains intact in the card body throughout.
+5. **Test 9 (Aggregate → Building C → Building D):** Click **Aggregate map**. Confirm **Building** dropdown resets to **Select building**. Pick **`Building C`** from the **Building** dropdown: confirm it switches immediately to **Focus map**, frames cleanly, opens `Building C`'s first hotspot, and activates/scrolls its matching Long Brief filing card on the left. Click **Aggregate map** again, then pick **`Building D`**: confirm the same immediate **Focus map** switch, clean framing, and matching Long Brief filing card activation/scroll.
+6. **Legacy E6.3 safety check (if present in My Trace):** Open **My Trace** → **TRACEWORK — Site + Building Long Brief Test (E6.3)** (if previously created) and inspect **`Building C`**. Confirm the defensive renderer safely shows **Note** in the header and preserves *"Deep shaded veranda along west facade for passive cooling"* in the card body instead of putting it in the type slot.
+7. Reload the page and reopen **TRACEWORK — Site + Building Long Brief Test (E6.4)** from **My Trace** to confirm zero regressions and zero console errors.
+
+---
+
 # TRACEWORK — E6.3 (28 December 2026)
 
 **E6.3: Auto-Reset Building Dropdown on Field/Aggregate Map, First-Hotspot Auto-Switch, Site Analysis Symmetry, Dynamic Multi-Building Tonal Scale, Left-Aligned Ribbon Tools & 4-Building Long Brief Test.** Built directly on the E6.2 baseline following live browser testing. **E7 (Workspace Saving) and F1–F6 (Cross-Map Relationships & Combined Project Map) have not started.**
