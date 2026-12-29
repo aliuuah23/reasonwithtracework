@@ -25,7 +25,7 @@ import { addGrounding } from './reasoning/grounding.js';
 import { addConsequence } from './reasoning/consequences.js';
 import { addEvaluation, addGoal } from './reasoning/evaluation.js';
 import { createBranch, forkNext, nextNodeType, rejectBranch, restoreBranch, repairSharedInputs } from './reasoning/branching.js';
-import { renderGraph } from './graph/graph-renderer.js?v=f3-1-pill-guidance-all-workspaces';
+import { renderGraph } from './graph/graph-renderer.js?v=g1-3-drawing-node-colour';
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
@@ -511,7 +511,6 @@ function bindGlobalEvents(){
   $('#zoomOutButton').onclick=()=>zoomTo(canvasZoom-.1);
   $('#zoomInButton').onclick=()=>zoomTo(canvasZoom+.1);
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
-  $('#addDrawingStageButton')?.addEventListener('click',()=>openDrawingStageModal());
   $('#exportJsonButton').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());toast('Project exported.');};
   $('#exportMapButton').onclick=openMapExport;
   $('#exportMapTraceButton').onclick=()=>{showView('workspace');openMapExport();};

@@ -416,6 +416,25 @@
   font-size:11px;font-weight:700;letter-spacing:.01em;text-transform:none;
 }
 
+/* G1.3: Distinct warm amber/ochre palette for Drawing Stage nodes (matching .trace-workspace-badge.is-drawing). */
+.graph-node.graph-artifact.is-drawing-stage{background:#2b2117;color:#fbf4ea;border-color:#7c5829}
+.graph-node.graph-artifact.is-drawing-stage:hover{border-color:#d9943d}
+.graph-node.graph-artifact.is-drawing-stage .node-type{color:#f7cf86}
+.graph-node.graph-artifact.is-drawing-stage .node-foot{color:#e2cbb0}
+.graph-node.graph-artifact.is-drawing-stage .node-preview-toggle{color:#fcd38d}
+.graph-node.graph-artifact.is-drawing-stage .node-accent{background:#e09f3e}
+.graph-node.graph-artifact.is-drawing-stage .node-port{background:#e09f3e}
+.graph-node.graph-artifact.is-drawing-stage .node-provenance{
+  background:#fef3c7!important;color:#78350f!important;
+}
+.graph-surface .graph-node.graph-artifact.is-drawing-stage.selected,
+.graph-surface .graph-node.graph-artifact.is-drawing-stage.artifact-halo{
+  outline:5px solid #f59e0b!important;
+  border:2px solid #fde68a!important;
+  box-shadow:0 0 0 15px rgba(245,158,11,.22),0 0 0 23px rgba(217,119,6,.12),0 18px 38px rgba(78,45,12,.28)!important;
+}
+.graph-surface .graph-node.graph-artifact.is-drawing-stage.selected::after{border:2px solid rgba(245,158,11,.54);}
+
 /* D2.15: visual-card alignment uses the same dotted guides as thought cards. */
 .graph-surface:has(.graph-artifact.dragging) .graph-align-guide.visible{
   opacity:1;

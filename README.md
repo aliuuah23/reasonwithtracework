@@ -1,3 +1,25 @@
+# TRACEWORK — G1.3 (29 December 2026)
+
+**G1.3: Distinct Drawing Stage Node Colour & My Trace Toolbar Cleanup.** Built directly on **G1.2**. **G1.3 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
+
+- **Distinct Drawing Stage node colour (`js/graph/graph-renderer.js`, `css/graph.css`):** Drawing stage cards (`meta.drawingStageId`) now render with class `.is-drawing-stage` / `data-drawing-stage="true"`, header **`Drawing Stage`**, button **`Open drawing ↗`**, and a warm amber/ochre dark card palette (`#2b2117` background, `#7c5829` border, `#e09f3e` accent/port, `#f7cf86` header, `#fef3c7` / `#78350f` provenance pill, amber selected halo) so they are immediately distinct from cool slate-teal **`Image / Reference`** nodes and match the `is-drawing` badge in top-nav **My Trace**.
+- **Removed duplicate **`＋ Add drawing stage`** button from My Trace header (`index.html`, `js/app.js`):** Removed `#addDrawingStageButton` from the top-right **My Trace** toolbar (`.trace-actions`) and its listener in `js/app.js`, leaving **`Export project`**, **`Import saved JSON`**, **`Project check`**, **`Export map · SVG, PNG and PDF`**, and **`Reset local data`** untouched. Adding drawing stages stays available in **Workspace** via **`＋ Drawing stage`**.
+- **Exact files changed (6):** `index.html`, `css/graph.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/components.css`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G1.2 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G1.3_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/graph.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G1.3 — Drawing Stage Colour & My Trace Toolbar Cleanup`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G1.3 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project (homepage → **Show test projects ▾** → **Site + Building · Short Test** or reopen a saved test copy from homepage **Your traces**).
+3. In **Workspace**, confirm your existing or newly added **Drawing Stage** node displays in the **warm amber/ochre palette** with header **`Drawing Stage`** and **`Open drawing ↗`**, clearly distinct from the teal-slate **`Image / Reference`** node.
+4. Click top-nav **My Trace**. Confirm **`＋ Add drawing stage`** is no longer in the top action bar beside **`Export project`**.
+5. Confirm the **`Drawing / Event Sequence`** card still displays your saved drawing stages cleanly and **zero Console errors** appear throughout.
+
+---
+
 # TRACEWORK — G1.2 (29 December 2026)
 
 **G1.2: Simplified Drawing Stage Modal & Workspace Node Creation.** Built directly on **G1.1**. **G1.2 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
