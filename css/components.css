@@ -2217,3 +2217,19 @@ html.tutorial-tour-active{overflow:hidden}
   opacity: .42;
   cursor: not-allowed;
 }
+
+/* F5: Disable hotspot interaction cleanly in All workspaces view */
+#workspaceView.tw-all-workspaces-view #briefDocument.brief-document,
+#workspaceView.tw-all-workspaces-view #briefDocument.brief-document * {
+  cursor: default !important;
+}
+#workspaceView.tw-all-workspaces-view #briefDocument.brief-document::highlight(tracework-brief-site) {
+  background-color: rgba(72, 198, 182, .22);
+}
+#workspaceView.tw-all-workspaces-view #briefDocument.brief-document::highlight(tracework-brief-building) {
+  background-color: rgba(118, 92, 232, .22);
+}
+#workspaceView.tw-all-workspaces-view #addPhraseButton:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}

@@ -1,3 +1,36 @@
+# TRACEWORK — F5 (29 December 2026)
+
+**F5: Existing Map Controls across Site, Building, and Combined views (plus `All workspaces` hotspot-selection lock from F4 testing).** Built directly on the user-accepted F4 baseline. **F5 is not yet browser-tested or user-accepted. F6 (Saving Relationships audit) has not started.**
+
+- **Hotspot selection locked in `All workspaces` (F4 test comment):** While **Workspace** is set to **All workspaces** (**Aggregate map** → **Combined** → **All workspaces (Site + all)**), `#briefDocument` becomes non-interactive (`cursor: default`, no hover darkening, no active highlight), `#hotspotList` displays a calm notice directing you to switch **Workspace** to **Site Analysis** or **Building Design**, `#hotspotCount` shows `—`, `#addPhraseButton` is disabled, and `selectHotspot()` / `manualPhrase()` guard against accidental switching. `#siteProjectDetails`, `#siteInformationDetails`, `#siteSourcePanel`, and Site brief upload hints stay hidden in **All workspaces**.
+- **Scoped Hotspot & Section filters + auto-fit (F5):** In **Aggregate map**, the **Hotspot** and **Section** dropdowns inside `#aggregateControls` now derive their counts from the active F4 view pool (**Site Only**, **Selected Building**, or **Combined**), so **Site Only** shows only Site hotspots/sections and **Selected Building** shows only that building's hotspots/sections. Changing any secondary filter (**Hotspot**, **Section**, **Node type / role**, **Status**) auto-fits the visible canvas cleanly.
+- **Stable `Original` / `Arrange` / drag / `Reflow` across multi-band views (F5):** Fixed double-shifting when dragging nodes in multi-band **Combined** views (`All workspaces` and `Site + <Building>`). Per-scope `Original` drag placements are stored separately under `meta.aggregateBandOriginalPositions[scopeFilter]` (forwarding deltas into the matching `Arrange` layout without mutating single-scope `n.x`/`n.y`), and per-scope `Arrange` placements are stored under `meta.aggregateArrangedPositions['<frameworkId>@<scopeFilter>']`. Clicking **Reflow** resets both the active single-scope and active multi-band **Arrange** positions cleanly.
+- **`Focus path` auto-fit & `aggregateScopeFilter` persistence (F5):** Toggling **◎ Focus path** / **◎ Show all** in **Field map** or **Aggregate map** now auto-fits the canvas. `uiViewport` now persists and validates `aggregateScopeFilter` and keys **Aggregate map** viewport memory per scope (`aggregate:<scopeFilter>`), restoring your exact filter view, zoom, and pan across reload.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/workspace.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/core/storage.js`, `js/graph/map-export.js`, `js/ui/panels.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F4 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_F5_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/workspace.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F5 — Existing Map Controls across Site, Building, and Combined views`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F5 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. **`All workspaces` hotspot-selection lock:** Open **Workspace** → **All workspaces**.
+   - In **Your brief**, confirm the cursor is a normal arrow (not a pointer), hovering highlighted phrases does **not** darken them, and clicking highlighted words does **not** jump out to **Focus map**.
+   - Confirm the hotspot chip list is replaced by: **`Hotspot selection is disabled in All workspaces. Switch Workspace to Site Analysis or Building Design to select a hotspot.`** and the count shows **`—`**.
+   - Confirm **Add phrase** (`#addPhraseButton`) is disabled, and **Site information** / Site source fields stay hidden.
+4. **Scoped filters & auto-fit:** While in **Aggregate map**, click **`Site Only`**. Open the **Hotspot** filter dropdown and confirm only Site hotspots appear. Click **`Selected Building`** and pick **`Building A`** — confirm only `Building A` hotspots appear. Pick a single hotspot, verify the canvas auto-fits cleanly, then reset back to **`All hotspots`** / **`Combined`**.
+5. **`Original` / `Arrange` / drag / `Reflow` in multi-band `Combined`:**
+   - In **`Combined`** (**`All workspaces (Site + all)`**), drag one node slightly in **`Original`**. Click **`Arrange`** — confirm bands align vertically without overlap and the dragged node stays cleanly placed (no jumping or double-shift).
+   - Drag one node slightly in **`Arrange`**, switch to **`Site Only`**, then back to **`Combined`** (**`All workspaces`**) — confirm your arranged position holds without double-shifting.
+   - Click **`Reflow`** — confirm the active multi-band **`Arrange`** layout resets cleanly and auto-fits. Click **`Original`** to confirm your authored positions remain intact.
+6. **`Focus path` across views:** Select a linked node in **`Combined`**, click **`◎ Focus path`**, and confirm only its connected ancestors/descendants show and the canvas auto-fits. Click **`◎ Show all`** and confirm the full combined map returns and auto-fits.
+7. **Persistence & reload check:** Select **`Site + Building A`** inside **`Combined`**, zoom slightly, then reload the page. Reopen the test project from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open** with no project open) and confirm **`Site + Building A`** restores cleanly with **zero console errors**.
+8. **Return to `Building Design`:** Switch **Workspace** → **Building Design**. Confirm hotspots in **Your brief** and the hotspot chip list are interactive again, **Building** selector reappears, and **Focus map** opens cleanly.
+
+---
+
 # TRACEWORK — F4 (29 December 2026)
 
 **F4: Map Filters (`Site Only`, `Selected Building`, `Combined`) and `Workspace` dropdown cleanup.** Built directly on the F3.1 baseline after live browser testing (F3.1 pill auto-open test passed). **F4 is not yet browser-tested or user-accepted. F5–F6 (Existing Map Controls & Saving Relationships audit) have not started.**

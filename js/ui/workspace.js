@@ -94,7 +94,7 @@ function filterHotspots(hotspots,mode='all'){
   return hotspots;
 }
 
-export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='all'}={}){
+export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='all',hotspotsDisabled=false}={}){
   const doc=document.getElementById('briefDocument'), list=document.getElementById('hotspotList'), count=document.getElementById('hotspotCount');
   const chunk=activeChunk(state);
   const displayedText=chunk?.text||state.brief;
@@ -203,9 +203,11 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
     const shownAll=showSuggestions?filteredAll:filteredAll.filter(isDesignerSelected);
     colourHighlights=relativeHotspots(shownAll,chunk,state.brief);
   }
-  paintBriefHighlights(doc,displayedText,relative,selectedId,handlers,
+  paintBriefHighlights(doc,displayedText,relative,hotspotsDisabled?null:selectedId,hotspotsDisabled?{...handlers,onHotspot:null}:handlers,
     colourHighlights===null?null:{all:colourHighlights});
-  if(visible.length){
+  if(hotspotsDisabled){
+    list.innerHTML=`<span style="font-size:12px;color:var(--muted)">Hotspot selection is disabled in All workspaces. Switch Workspace to Site Analysis or Building Design to select a hotspot.</span>`;
+  }else if(visible.length){
     list.innerHTML=visible.map(h=>`<span class="hotspot-list-entry"><button type="button" class="hotspot-chip ${h.id===selectedId?'active':''}" data-hotspot="${escapeHtml(h.id)}">${escapeHtml(h.text)}<span class="hotspot-kind">${isDesignerSelected(h)?'selected':escapeHtml(h.kind||(/\s/.test(h.text)?'phrase':'word'))}</span></button><button type="button" class="hotspot-edit" data-edit-hotspot="${escapeHtml(h.id)}" title="Edit selected words" aria-label="Edit hotspot ${escapeHtml(h.text)}">✎</button><button type="button" class="hotspot-remove" data-delete-hotspot="${escapeHtml(h.id)}" title="Delete hotspot" aria-label="Delete hotspot ${escapeHtml(h.text)}">×</button></span>`).join('');
     list.querySelectorAll('[data-hotspot]').forEach(el=>el.onclick=()=>handlers.onHotspot(el.dataset.hotspot));
     list.querySelectorAll('[data-edit-hotspot]').forEach(el=>el.onclick=()=>handlers.onEditHotspot?.(el.dataset.editHotspot));
@@ -218,7 +220,7 @@ export function renderBrief(state,handlers,{showSuggestions=true,hotspotFilter='
         : 'No hotspots in this view. Select text manually or switch the hotspot filter.';
     list.innerHTML=`<span style="font-size:12px;color:var(--muted)">${message}</span>`;
   }
-  if(count) count.textContent=chunk?`${visible.length}/${scoped.length}`:`${visible.length}/${state.hotspots.length}`;
+  if(count) count.textContent=hotspotsDisabled?'—':(chunk?`${visible.length}/${scoped.length}`:`${visible.length}/${state.hotspots.length}`);
 }
 
 // Keep the original words in a single text node. An overlapping selection never
@@ -333,7 +335,7 @@ export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={},sh
     registry?.delete('tracework-brief-hover');
   };
   doc.onmousemove=e=>{
-    if(!registry || typeof Highlight!=='function' || !window.getSelection()?.isCollapsed){clearHover();return;}
+    if(!handlers.onHotspot || !registry || typeof Highlight!=='function' || !window.getSelection()?.isCollapsed){clearHover();return;}
     const caret=document.caretPositionFromPoint?.(e.clientX,e.clientY);
     const fallback=!caret?document.caretRangeFromPoint?.(e.clientX,e.clientY):null;
     const target=caret?.offsetNode||fallback?.startContainer;
@@ -356,7 +358,7 @@ export function paintBriefHighlights(doc,text,hotspots,selectedId,handlers={},sh
     registry.set('tracework-brief-hover',highlight);
   };
   doc.onmouseleave=clearHover;
-  doc.style.cursor='pointer';
+  doc.style.cursor=handlers.onHotspot?'pointer':'default';
 }
 
 // Kept for any legacy callers/tests; production uses paintBriefHighlights.

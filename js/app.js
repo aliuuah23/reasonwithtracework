@@ -33,7 +33,7 @@ import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/p
 import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
-import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
+import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f5-map-controls';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
@@ -79,10 +79,19 @@ let viewportSaveTimer = 0;
 let viewportRestorePending = null;
 // Separate, reversible canvas positions for each map. UI-only; does not change authored nodes.
 let mapWorkspaceViews = {focus:null,workspace:null,aggregate:null};
+function isAllWorkspacesView(){
+  return workspaceMapMode==='aggregate' && aggregateScopeFilter==='all';
+}
+function isMultiBandAggregate(state){
+  return workspaceMapMode==='aggregate' && scopeBandOrder(state,nodesForActiveAggregateScope(state)).length>=2;
+}
+function aggregateArrangeStoreKey(state,frameworkId=state.frameworkId||'tracework'){
+  return isMultiBandAggregate(state)?`${frameworkId}@${aggregateScopeFilter}`:frameworkId;
+}
 // E7: Per-workspace / per-building Focus & Field viewport memory.
 let scopedMapViews = {};
 function scopedMapViewKey(state,mode=workspaceMapMode){
-  if(mode==='aggregate')return 'aggregate';
+  if(mode==='aggregate')return `aggregate:${aggregateScopeFilter||'all'}`;
   if(mode==='workspace')return `workspace:${effectiveProjectWorkspace(state)||'building'}`;
   return `focus:${workspaceSelectionKey(state)||'building'}`;
 }
@@ -115,6 +124,7 @@ function persistViewport({immediate=false}={}){
   if(!state.brief||!vp||els.app.classList.contains('hidden'))return;
   rememberActiveMapView();
   const snapshot={zoom:canvasZoom,left:vp.scrollLeft,top:vp.scrollTop,mapMode:workspaceMapMode,
+    aggregateScopeFilter,
     hotspotId:state.selectedHotspotId,focusRoot:focusPathRootId,focusArranged:focusArrangeMode,
     aggregateArranged:aggregateArrangeBlend===100,workspaceViews:mapWorkspaceViews,
     scopedViews:scopedMapViews,lastActiveBuildingId};
@@ -156,6 +166,13 @@ function restoreSavedViewport(project){
   lastActiveBuildingId=(v.lastActiveBuildingId && projectBuildings(project).some(b=>b.id===v.lastActiveBuildingId))
     ?v.lastActiveBuildingId
     :(project.activeBuildingId||null);
+  // F5: Restore and validate aggregateScopeFilter before computing scoped view keys or Arrange sessions.
+  const savedScope=typeof v.aggregateScopeFilter==='string'?v.aggregateScopeFilter:'all';
+  const validBuildingIds=new Set(projectBuildings(project).map(b=>b.id));
+  const scopeValid=savedScope==='all'||savedScope==='site'||savedScope==='all-buildings'||savedScope==='unassigned'
+    ||(savedScope.startsWith('building:')&&validBuildingIds.has(savedScope.slice('building:'.length)))
+    ||(savedScope.startsWith('combined:')&&validBuildingIds.has(savedScope.slice('combined:'.length)));
+  aggregateScopeFilter=scopeValid?savedScope:'all';
   // Backward-compatible restoration for projects saved before D2.6.
   if(!mapWorkspaceViews[workspaceMapMode])mapWorkspaceViews[workspaceMapMode]={zoom:v.zoom,left:v.left,top:v.top,hotspotId:v.hotspotId,focusRoot:v.focusRoot,arranged:workspaceMapMode==='focus'?v.focusArranged:v.aggregateArranged};
   const scopedActive=scopedMapViews[scopedMapViewKey(project,workspaceMapMode)];
@@ -546,10 +563,18 @@ function bindGlobalEvents(){
     }
     applyAggregateScopeFilter('all');
   };
-  if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.onchange=()=>{ aggregateHotspotFilter=els.aggregateHotspotFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
-  if(els.aggregateChunkFilter) els.aggregateChunkFilter.onchange=()=>{ aggregateChunkFilter=els.aggregateChunkFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
-  if(els.aggregateTypeFilter) els.aggregateTypeFilter.onchange=()=>{ aggregateTypeFilter=els.aggregateTypeFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
-  if(els.aggregateStatusFilter) els.aggregateStatusFilter.onchange=()=>{ aggregateStatusFilter=els.aggregateStatusFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); };
+  const refitAggregate=()=>{
+    setTimeout(()=>{
+      if(!isMultiHotspotMode())return;
+      canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
+      updateZoomLabel();
+      queueViewportSave();
+    },40);
+  };
+  if(els.aggregateHotspotFilter) els.aggregateHotspotFilter.onchange=()=>{ aggregateHotspotFilter=els.aggregateHotspotFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
+  if(els.aggregateChunkFilter) els.aggregateChunkFilter.onchange=()=>{ aggregateChunkFilter=els.aggregateChunkFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
+  if(els.aggregateTypeFilter) els.aggregateTypeFilter.onchange=()=>{ aggregateTypeFilter=els.aggregateTypeFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
+  if(els.aggregateStatusFilter) els.aggregateStatusFilter.onchange=()=>{ aggregateStatusFilter=els.aggregateStatusFilter.value||'all'; focusPathRootId=null; selectedEdgeId=null; renderWorkspace(); refitAggregate(); };
   if(els.resetAggregateFiltersButton) els.resetAggregateFiltersButton.onclick=resetAggregateFilters;
   if(els.arrangeAggregateButton) els.arrangeAggregateButton.onclick=arrangeAggregateMap;
   if(els.originalAggregateButton) els.originalAggregateButton.onclick=()=>setAggregateLayout('original');
@@ -1440,15 +1465,17 @@ function workspaceBriefState(state){
   // E4.9: ALL Long Brief projects also share one filing system across both workspaces.
   // View-only anchoring leaves original D3.1 records, prior Site-brief text,
   // hotspots, node IDs and relationships untouched in browser storage.
-  if(state.briefMode==='quick')return quickWorkspaceView(state,scope);
-  if(state.briefMode==='document')return longWorkspaceView(state,scope);
-  if(scope==='')return {...state,hotspots:[],selectedHotspotId:null};
-  if(scope!=='site')return {...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
-  return {...state,brief:state.siteBrief||'',briefMode:'document',
+  let view;
+  if(state.briefMode==='quick')view=quickWorkspaceView(state,scope);
+  else if(state.briefMode==='document')view=longWorkspaceView(state,scope);
+  else if(scope==='')view={...state,hotspots:[],selectedHotspotId:null};
+  else if(scope!=='site')view={...state,hotspots:(state.hotspots||[]).filter(h=>h.projectWorkspace!=='site')};
+  else view={...state,brief:state.siteBrief||'',briefMode:'document',
     briefChunks:state.siteBriefChunks||[],
     activeBriefChunkId:state.siteActiveBriefChunkId||null,
     sourceFileName:state.siteSourceFileName||'',hotspots:siteBriefHotspots(state),
     selectedHotspotId:siteBriefHotspots(state).some(h=>h.id===state.selectedHotspotId)?state.selectedHotspotId:null};
+  return isAllWorkspacesView()?{...view,selectedHotspotId:null}:view;
 }
 function makeSiteBriefHotspots(detected,previous=[],sourceFileName=''){
   const available=[...previous];
@@ -1512,7 +1539,7 @@ async function uploadSiteBrief(){
   }finally{els.siteBriefFileInput.value='';}
 }
 function renderWorkspaceBriefTools(state){
-  const site=effectiveProjectWorkspace(state)==='site';
+  const site=effectiveProjectWorkspace(state)==='site' && !isAllWorkspacesView();
   const longBrief=state.briefMode==='document';
   // Restore D3.1's single project-level mode: show document upload only in
   // Long Brief projects when the shared brief is still empty. When a shared
@@ -1523,7 +1550,7 @@ function renderWorkspaceBriefTools(state){
 
 function renderSiteSource(state){
   if(!els.siteSourcePanel)return;
-  const site=effectiveProjectWorkspace(state)==='site';
+  const site=effectiveProjectWorkspace(state)==='site' && !isAllWorkspacesView();
   els.workspace?.classList.toggle('tw-site-view',site);
   els.siteSourcePanel.classList.toggle('hidden',!site);
   if(els.sourcePanelTitle)els.sourcePanelTitle.textContent='Your brief';
@@ -1592,7 +1619,7 @@ function renderProjectWorkspaceSelection(){
   const state=getState();
   const selected=effectiveProjectWorkspace(state);
   const locked=Boolean(state.projectWorkspaceLocked)&&!!selected;
-  const showingAllWorkspaces=workspaceMapMode==='aggregate' && aggregateScopeFilter==='all';
+  const showingAllWorkspaces=isAllWorkspacesView();
   const allOpt=els.projectWorkspaceSelect.querySelector('option[value="all"]');
   if(allOpt)allOpt.disabled=!(state.nodes||[]).length;
   els.projectWorkspaceSelect.value=showingAllWorkspaces?'all':(selected||'building');
@@ -1612,7 +1639,8 @@ function renderProjectWorkspaceSelection(){
   if(note)note.textContent=!selected?'Select a workspace to continue.':'';
   // E2: Site name and location belong to the project, not to its existing D3.1 brief.
   // Merely displaying older projects never creates or changes their site details.
-  els.siteProjectDetails?.classList.toggle('hidden',selected!=='site');
+  const showSiteDetails=selected==='site' && !showingAllWorkspaces;
+  els.siteProjectDetails?.classList.toggle('hidden',!showSiteDetails);
   if(els.siteProjectName && document.activeElement!==els.siteProjectName){
     els.siteProjectName.value=state.siteName||'';
   }
@@ -1621,7 +1649,7 @@ function renderProjectWorkspaceSelection(){
   }
   // E3: These notes remain independent from the inherited D3.1 brief/hotspots.
   // Reading an existing project never mutates its saved record.
-  els.siteInformationDetails?.classList.toggle('hidden',selected!=='site');
+  els.siteInformationDetails?.classList.toggle('hidden',!showSiteDetails);
   for(const [element,key] of [
     [els.siteObservations,'observations'],
     [els.sitePlanningConstraints,'planningConstraints'],
@@ -1634,6 +1662,12 @@ function renderProjectWorkspaceSelection(){
   // A blank selection dims and deactivates only project editing, not the
   // selector, navigation or saved traces. Nothing is deleted or overwritten.
   els.workspace?.classList.toggle('tw-workspace-unselected',!selected);
+  els.workspace?.classList.toggle('tw-all-workspaces-view',showingAllWorkspaces);
+  const addPhraseBtn=$('#addPhraseButton');
+  if(addPhraseBtn){
+    addPhraseBtn.disabled=showingAllWorkspaces;
+    addPhraseBtn.title=showingAllWorkspaces?'Switch Workspace to Site Analysis or Building Design to add a hotspot':'Select text from the brief to add a hotspot';
+  }
   renderProjectBuildingSelection(state);
 }
 
@@ -1767,7 +1801,7 @@ function renderWorkspace(){
   renderProjectWorkspaceSelection();
   // Both workspaces use the FULL D3.1 document/hotspot renderer, with their
   // respective stored brief/chunks and manual/automatic hotspots.
-  renderBrief(workspaceBriefState(state),{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode});
+  renderBrief(workspaceBriefState(state),{onHotspot:selectHotspot,onEditHotspot:editHotspot,onDeleteHotspot:deleteHotspot,onChunk:selectBriefChunk,onAddChunk:addBriefChunk,onEditChunk:editBriefChunk},{showSuggestions:showHotspotSuggestions,hotspotFilter:hotspotViewMode,hotspotsDisabled:isAllWorkspacesView()});
   renderSiteSource(state);
   renderWorkspaceBriefTools(state);
   updateMapModeControls(state);
@@ -1926,13 +1960,35 @@ function renderGraphState(){
       }
       if(isArranged){
         const frameworkId=state.frameworkId||'tracework';
+        const storeKey=aggregateArrangeStoreKey(state,frameworkId);
         const target={x:current.x+dx,y:current.y+dy};
         // Persist independently of Original and Focus; survives refresh/framework switching.
         updateState(st=>{
           const n=st.nodes.find(item=>item.id===id);if(!n)return;
-          n.meta={...(n.meta||{}),aggregateArrangedPositions:{...(n.meta?.aggregateArrangedPositions||{}),[frameworkId]:target}};
+          n.meta={...(n.meta||{}),aggregateArrangedPositions:{...(n.meta?.aggregateArrangedPositions||{}),[storeKey]:target}};
         });
         if(aggregateArrangeSession)aggregateArrangeSession.target.set(id,target);
+        return;
+      }
+      if(isMultiBandAggregate(state)){
+        const frameworkId=state.frameworkId||'tracework';
+        const arrangeKey=aggregateArrangeStoreKey(state,frameworkId);
+        const scopeKey=aggregateScopeFilter;
+        const target={x:current.x+dx,y:current.y+dy};
+        updateState(st=>{
+          const n=st.nodes.find(item=>item.id===id);if(!n)return;
+          const meta=n.meta={...(n.meta||{})};
+          meta.aggregateBandOriginalPositions={...(meta.aggregateBandOriginalPositions||{}),[scopeKey]:target};
+          const existingArr=meta.aggregateArrangedPositions?.[arrangeKey];
+          if(existingArr&&Number.isFinite(Number(existingArr.x))&&Number.isFinite(Number(existingArr.y))){
+            meta.aggregateArrangedPositions={...meta.aggregateArrangedPositions,[arrangeKey]:{x:Number(existingArr.x)+dx,y:Number(existingArr.y)+dy}};
+          }
+        });
+        if(aggregateArrangeSession){
+          for(const map of [aggregateArrangeSession.before,aggregateArrangeSession.target]){
+            const p=map.get(id);if(p)map.set(id,{x:p.x+dx,y:p.y+dy});
+          }
+        }
         return;
       }
       const original=aggregateOriginalPositions(state).get(id)||{x:Number(node.x)||0,y:Number(node.y)||0};
@@ -2084,6 +2140,10 @@ async function editBriefChunk({id,title,text}={}){
 }
 
 async function selectHotspot(id){
+  if(isAllWorkspacesView()){
+    toast('Switch Workspace to Site Analysis or Building Design to select a hotspot.');
+    return;
+  }
   workspaceMapMode='focus';
   focusPathRootId=null;
   let state=getState(), hotspot=state.hotspots.find(h=>h.id===id); if(!hotspot)return;
@@ -2733,6 +2793,10 @@ async function applyEditedBrief(){
 }
 
 function manualPhrase(){
+  if(isAllWorkspacesView()){
+    toast('Switch Workspace to Site Analysis or Building Design to add a hotspot.');
+    return;
+  }
   const state=getState();
   const site=isSiteBriefMode();
   const visible=workspaceBriefState(state);
@@ -4616,9 +4680,19 @@ function focusTraceAround(scoped,rootId){
 }
 
 function togglePathFocus(){
+  const refitIfMulti=()=>{
+    if(!isMultiHotspotMode())return;
+    setTimeout(()=>{
+      if(!isMultiHotspotMode())return;
+      canvasZoom=fitGraph(els.graphViewport,els.graphStage,els.graphSurface);
+      updateZoomLabel();
+      queueViewportSave();
+    },40);
+  };
   if(focusPathRootId){
     focusPathRootId=null;
     renderWorkspace();
+    refitIfMulti();
     toast(isMultiHotspotMode()?`Showing the full ${workspaceMapMode==='workspace'?'field':'aggregate reasoning'} view again.`:'Showing the full hotspot trace again.');
     return;
   }
@@ -4630,6 +4704,7 @@ function togglePathFocus(){
   focusPathRootId=id;
   selectedEdgeId=null;traceIssueNodeIds.clear();
   renderWorkspace();
+  refitIfMulti();
   const focused=focusTraceAround(workspaceTrace(getState()),id);
   toast(`Focused on ${focused.nodes.length} reasoning move${focused.nodes.length===1?'':'s'}. Show all restores the ${workspaceMapMode==='aggregate'?'aggregate map':workspaceMapMode==='workspace'?'field map':'canvas'}.`);
 }
@@ -5467,14 +5542,15 @@ function updateAggregateControls(state){
     }
   }
 
+  const filterPool=workspaceMapMode==='aggregate'?nodesForActiveAggregateScope(state):(state.nodes||[]);
   const hotspotCounts=new Map();
-  state.nodes.forEach(n=>{ const id=n.meta?.hotspotId; if(id)hotspotCounts.set(id,(hotspotCounts.get(id)||0)+1); });
+  filterPool.forEach(n=>{ const id=n.meta?.hotspotId; if(id)hotspotCounts.set(id,(hotspotCounts.get(id)||0)+1); });
   const hotspotOptions=['<option value="all">All hotspots</option>',...state.hotspots.filter(h=>hotspotCounts.has(h.id)).map(h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.text)} · ${hotspotCounts.get(h.id)}</option>`)].join('');
   if(els.aggregateHotspotFilter){ els.aggregateHotspotFilter.innerHTML=hotspotOptions; if([...els.aggregateHotspotFilter.options].some(o=>o.value===aggregateHotspotFilter)) els.aggregateHotspotFilter.value=aggregateHotspotFilter; else aggregateHotspotFilter=els.aggregateHotspotFilter.value='all'; }
 
   const chunkById=new Map((state.briefChunks||[]).map(c=>[c.id,c]));
   const chunkCounts=new Map();
-  state.nodes.forEach(n=>{ const h=state.hotspots.find(x=>x.id===n.meta?.hotspotId); const cid=h?.chunkId; if(cid)chunkCounts.set(cid,(chunkCounts.get(cid)||0)+1); });
+  filterPool.forEach(n=>{ const h=state.hotspots.find(x=>x.id===n.meta?.hotspotId); const cid=h?.chunkId; if(cid)chunkCounts.set(cid,(chunkCounts.get(cid)||0)+1); });
   const chunkOptions=['<option value="all">All sections</option>',...[...chunkCounts.entries()].map(([id,count])=>`<option value="${escapeHtml(id)}">${escapeHtml(chunkById.get(id)?.title||'Source section')} · ${count}</option>`)].join('');
   if(els.aggregateChunkFilter){ els.aggregateChunkFilter.innerHTML=chunkOptions; if([...els.aggregateChunkFilter.options].some(o=>o.value===aggregateChunkFilter)) els.aggregateChunkFilter.value=aggregateChunkFilter; else aggregateChunkFilter=els.aggregateChunkFilter.value='all'; }
 
@@ -5525,6 +5601,11 @@ function aggregateOriginalPositions(state){
         return isVisual?435:isDigest?260:Math.min(225,112+(lines*18)+(n.meta?.provenance&&n.meta.provenance!=='designer'?14:0));
       };
       const frameworkId=state.frameworkId||'tracework';
+      const savedBandOrig=n=>{
+        const pos=n.meta?.aggregateBandOriginalPositions?.[aggregateScopeFilter];
+        return pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))
+          ? {x:Number(pos.x),y:Number(pos.y)} : null;
+      };
       let cursorY=96;
       const bandGap=150;
       bands.forEach(bandKey=>{
@@ -5537,14 +5618,15 @@ function aggregateOriginalPositions(state){
         bandNodes.forEach(n=>{
           const p=spaced.get(n.id)||{x:96,y:96};
           minY=Math.min(minY,p.y);
-          maxBottom=Math.max(maxBottom,p.y+estHeight(n));
         });
         const shiftY=cursorY-(Number.isFinite(minY)?minY:0);
         bandNodes.forEach(n=>{
-          const p=spaced.get(n.id)||{x:96,y:96};
-          out.set(n.id,{x:p.x,y:p.y+shiftY});
+          const manual=savedBandOrig(n);
+          const placed=manual||{x:(spaced.get(n.id)||{x:96,y:96}).x,y:(spaced.get(n.id)||{x:96,y:96}).y+shiftY};
+          out.set(n.id,placed);
+          maxBottom=Math.max(maxBottom,placed.y+estHeight(n));
         });
-        cursorY=(Number.isFinite(maxBottom)?maxBottom+shiftY:cursorY+200)+bandGap;
+        cursorY=(Number.isFinite(maxBottom)?maxBottom:cursorY+200)+bandGap;
       });
       // Populate fallback positions for any overview nodes outside the active scope filter.
       nodes.forEach(n=>{if(!out.has(n.id))out.set(n.id,basePos(n));});
@@ -5788,6 +5870,12 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
     const activeNodes=nodesForActiveAggregateScope(state);
     const bands=scopeBandOrder(state,activeNodes);
     if(bands.length>=2){
+      const bandKeyStore=`${frameworkId}@${aggregateScopeFilter}`;
+      const savedBandPosition=n=>{
+        const pos=n.meta?.aggregateArrangedPositions?.[bandKeyStore];
+        return pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))
+          ? {x:Number(pos.x),y:Number(pos.y)} : null;
+      };
       const estHeight=n=>{
         const lines=Math.max(0,Math.ceil(String(n.label||'').length/34)-2);
         const isVisual=n.meta?.artifactKind==='architectural-proposition';
@@ -5802,19 +5890,21 @@ function frameworkAggregateLayout(state,frameworkId=state.frameworkId||'tracewor
         if(!bandNodes.length)return;
         const bandIds=new Set(bandNodes.map(n=>n.id));
         const bandEdges=(state.edges||[]).filter(e=>bandIds.has(e.source)&&bandIds.has(e.target));
-        const bandPos=layoutSingleScopeGroup({...state,nodes:bandNodes,edges:bandEdges},bandNodes,frameworkId,savedPosition);
+        const bandPos=layoutSingleScopeGroup({...state,nodes:bandNodes,edges:bandEdges},bandNodes,frameworkId,()=>null);
         let minY=Infinity,maxBottom=-Infinity;
         bandNodes.forEach(n=>{
           const p=bandPos.get(n.id)||{x:100,y:96};
           minY=Math.min(minY,p.y);
-          maxBottom=Math.max(maxBottom,p.y+estHeight(n));
         });
         const shiftY=cursorY-(Number.isFinite(minY)?minY:0);
         bandNodes.forEach(n=>{
+          const saved=savedBandPosition(n);
           const p=bandPos.get(n.id)||{x:100,y:96};
-          out.set(n.id,{x:p.x,y:p.y+shiftY});
+          const placed=saved||{x:p.x,y:p.y+shiftY};
+          out.set(n.id,placed);
+          maxBottom=Math.max(maxBottom,placed.y+estHeight(n));
         });
-        cursorY=(Number.isFinite(maxBottom)?maxBottom+shiftY:cursorY+200)+bandGap;
+        cursorY=(Number.isFinite(maxBottom)?maxBottom:cursorY+200)+bandGap;
       });
       // Populate fallback positions for any remaining overview nodes outside the active scope.
       if(out.size<nodes.length){
@@ -5884,11 +5974,17 @@ function reflowAggregateMap(){
   }
   if(!isMultiHotspotMode()||aggregateArrangeBlend!==100)return;
   const state=getState(),frameworkId=state.frameworkId||'tracework';
+  const bandStoreKey=`${frameworkId}@${aggregateScopeFilter}`;
   checkpoint(`reflow ${frameworkId} presentation`);
   updateState(st=>st.nodes.forEach(node=>{
     const saved=node.meta?.aggregateArrangedPositions;
-    if(!saved||!Object.prototype.hasOwnProperty.call(saved,frameworkId))return;
-    const remaining={...saved};delete remaining[frameworkId];
+    if(!saved)return;
+    const hasBase=Object.prototype.hasOwnProperty.call(saved,frameworkId);
+    const hasBand=Object.prototype.hasOwnProperty.call(saved,bandStoreKey);
+    if(!hasBase&&!hasBand)return;
+    const remaining={...saved};
+    delete remaining[frameworkId];
+    delete remaining[bandStoreKey];
     node.meta={...(node.meta||{}),aggregateArrangedPositions:remaining};
   }));
   const target=frameworkAggregateLayout(getState(),frameworkId);
