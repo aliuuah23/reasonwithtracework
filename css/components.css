@@ -2127,3 +2127,23 @@ html.tutorial-tour-active{overflow:hidden}
   flex: 0 0 auto;
   white-space: nowrap;
 }
+
+/* F2.1: Clear Top/Bottom direction indicator and cross-map helper hint */
+.link-guide-modal .link-direction-symbol.is-cross {
+  color: #0f5f56;
+  background: #edf8f6;
+  border: 1px solid #c5e2dd;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 6px 0;
+}
+.link-guide-modal .link-cross-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  background: var(--surface-soft, #f7f8fb);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+}

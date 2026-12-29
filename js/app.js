@@ -34,7 +34,7 @@ import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=e6-4-long-seed-type-guard';
-import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-source-preservation';
+import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=e7-1-site-hotspot-cleanup';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
@@ -1025,9 +1025,9 @@ function openEditRelationNoteModal(edgeId){
   const currentNote=edge.meta?.relationNote||'';
   openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Edit relationship note</h2>
     <p>Update the brief explanation of how these Site Analysis and Building Design nodes connect.</p>
-    <div class="link-endpoint"><span>FROM · <em class="link-scope-pill ${isSiteNode(state,cross.source)?'is-site':'is-building'}">${escapeHtml(cross.sourceScope)}</em></span><strong>${escapeHtml(cross.source.label)}</strong><small>${escapeHtml(typeLabels[cross.source.type]||cross.source.type)}</small></div>
+    <div class="link-endpoint"><span>FROM · <em class="link-scope-pill ${isSiteNode(state,cross.source)?'is-site':'is-building'}">${escapeHtml(cross.sourceScope)}</em></span><strong>${escapeHtml(cross.source.label)}</strong><small>${escapeHtml(nodeFrameworkRoleInfo(state,cross.source).label)}</small></div>
     <div class="link-direction-symbol">↓ develops or informs ↓</div>
-    <div class="link-endpoint"><span>TO · <em class="link-scope-pill ${isSiteNode(state,cross.target)?'is-site':'is-building'}">${escapeHtml(cross.targetScope)}</em></span><strong>${escapeHtml(cross.target.label)}</strong><small>${escapeHtml(typeLabels[cross.target.type]||cross.target.type)}</small></div>
+    <div class="link-endpoint"><span>TO · <em class="link-scope-pill ${isSiteNode(state,cross.target)?'is-site':'is-building'}">${escapeHtml(cross.targetScope)}</em></span><strong>${escapeHtml(cross.target.label)}</strong><small>${escapeHtml(nodeFrameworkRoleInfo(state,cross.target).label)}</small></div>
     <label class="field-label" for="editCrossMapRelationNote">Relationship note <span>optional</span></label>
     <input class="field-input field-input-note" id="editCrossMapRelationNote" type="text" maxlength="140" value="${escapeHtml(currentNote)}" placeholder="Optional: e.g. constrains west facade, informs circulation">
     <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="saveCrossMapRelationNote">Save note</button></div></div>`,{onOpen:modal=>{
@@ -1133,6 +1133,46 @@ function jumpToLinkedNode(targetNodeId){
   },40);
   toast(`Switched to ${nodeScopeLabel(getState(),target)}.`);
 }
+const CANONICAL_ROLE_ORDER=['input','interpretation','grounding','consequence','evaluation','goal','note'];
+function shortNodeSnippet(text,max=38){
+  const clean=String(text||'').replace(/\s+/g,' ').trim();
+  return clean.length>max?`${clean.slice(0,max-1).trimEnd()}…`:clean;
+}
+function nodeFrameworkRoleInfo(state,node){
+  if(!node)return {id:'other',label:'Node',order:900};
+  if(node.meta?.artifactKind)return {id:'__artifact__',label:'Visual / Reference',order:999};
+  const frameworkId=state?.frameworkId||'tracework';
+  if(frameworkId==='tracework'||frameworkId==='freeform'){
+    const idx=CANONICAL_ROLE_ORDER.indexOf(node.type);
+    const label=node.type==='note'?'Unclassified Note':(typeLabels[node.type]||node.type||'Node');
+    return {id:node.type||'note',label,order:idx>=0?idx:900};
+  }
+  const categories=frameworkCategories(frameworkId);
+  const role=frameworkRoleForNode(node,frameworkId);
+  const idx=role?categories.findIndex(c=>c.id===role.id):-1;
+  if(idx>=0)return {id:role.id,label:role.label,order:idx};
+  if(node.type==='note')return {id:'note',label:'Unclassified Note',order:categories.length};
+  return {id:node.type||'other',label:typeLabels[node.type]||node.type||'Node',order:categories.length+1};
+}
+function sortNodesByFrameworkRole(state,nodes){
+  return nodes
+    .map((node,index)=>({node,index,role:nodeFrameworkRoleInfo(state,node)}))
+    .sort((a,b)=>a.role.order-b.role.order||a.index-b.index)
+    .map(entry=>entry.node);
+}
+function groupedRoleOptionsHtml(state,nodes,{suffixFn=null}={}){
+  const sorted=sortNodesByFrameworkRole(state,nodes);
+  const groups=new Map();
+  for(const n of sorted){
+    const info=nodeFrameworkRoleInfo(state,n);
+    if(!groups.has(info.id))groups.set(info.id,{label:info.label,items:[]});
+    groups.get(info.id).items.push(n);
+  }
+  return [...groups.values()].map(group=>`<optgroup label="${escapeHtml(group.label)}">${group.items.map(n=>{
+    const suffix=suffixFn?suffixFn(n):'';
+    return `<option value="${escapeHtml(n.id)}">${escapeHtml((n.label||'').slice(0,100))}${suffix?escapeHtml(suffix):''}</option>`;
+  }).join('')}</optgroup>`).join('');
+}
 function openSiteLinkModal(buildingNodeId){
   const state=getState();
   const buildingNode=(state.nodes||[]).find(n=>n.id===buildingNodeId);
@@ -1140,23 +1180,22 @@ function openSiteLinkModal(buildingNodeId){
   const siteNodes=(state.nodes||[]).filter(n=>isSiteNode(state,n));
   if(!siteNodes.length){toast('Add at least one node in Site Analysis first.');return;}
   const existingPairs=new Set((state.edges||[]).flatMap(e=>[`${e.source}->${e.target}`,`${e.target}->${e.source}`]));
-  const optionHtml=siteNodes.map(n=>{
-    const already=existingPairs.has(`${n.id}->${buildingNode.id}`)||existingPairs.has(`${buildingNode.id}->${n.id}`);
-    const label=`${typeLabels[n.type]||n.type} — ${(n.label||'').slice(0,95)}${already?' (already linked)':''}`;
-    return `<option value="${escapeHtml(n.id)}">${escapeHtml(label)}</option>`;
-  }).join('');
+  const optionHtml=groupedRoleOptionsHtml(state,siteNodes,{
+    suffixFn:n=>(existingPairs.has(`${n.id}->${buildingNode.id}`)||existingPairs.has(`${buildingNode.id}->${n.id}`))?' (already linked)':''
+  });
   const buildingScope=nodeScopeLabel(state,buildingNode);
+  const buildingRoleLabel=nodeFrameworkRoleInfo(state,buildingNode).label;
   openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Link to Site Analysis node</h2>
     <p>Connect a documented site condition or reasoning node directly to this building decision. Both nodes stay inside their own workspaces and keep their original sources.</p>
-    <div class="link-endpoint"><span>BUILDING NODE · <em class="link-scope-pill is-building">${escapeHtml(buildingScope)}</em></span><strong>${escapeHtml(buildingNode.label)}</strong><small>${escapeHtml(typeLabels[buildingNode.type]||buildingNode.type)}</small></div>
-    <div class="link-direction-symbol">⇅ cross-map relationship ⇅</div>
-    <label class="field-label" for="siteLinkTarget">Site Analysis node</label>
+    <div class="link-endpoint"><span>TOP NODE (BUILDING) · <em class="link-scope-pill is-building">${escapeHtml(buildingScope)}</em></span><strong>${escapeHtml(buildingNode.label)}</strong><small>${escapeHtml(buildingRoleLabel)}</small></div>
+    <div class="link-direction-symbol is-cross" id="siteLinkArrow">↑ Bottom (Site) informs Top (Building) ↑</div>
+    <label class="field-label" for="siteLinkTarget">BOTTOM NODE (SITE ANALYSIS)</label>
     <select class="field-input" id="siteLinkTarget">${optionHtml}</select>
     <div class="link-endpoint link-target-preview" id="siteLinkTargetPreview"></div>
-    <label class="field-label" for="siteLinkDirection">Relationship direction</label>
+    <label class="field-label" for="siteLinkDirection">Connection direction</label>
     <select class="field-input" id="siteLinkDirection">
-      <option value="in" selected>Site node → this building node (informs decision)</option>
-      <option value="out">This building node → site node (responds to or tests site)</option>
+      <option value="in" selected>Bottom ↑ Top (Site informs Building)</option>
+      <option value="out">Top ↓ Bottom (Building responds to Site)</option>
     </select>
     <label class="field-label" for="siteLinkRelationNote">Relationship note <span>optional</span></label>
     <input class="field-input field-input-note" id="siteLinkRelationNote" type="text" maxlength="140" placeholder="Optional: e.g. constrains west facade, informs circulation">
@@ -1164,16 +1203,29 @@ function openSiteLinkModal(buildingNodeId){
     <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmSiteLink">Link to site node →</button></div></div>`,{onOpen:modal=>{
     const picker=modal.querySelector('#siteLinkTarget');
     const preview=modal.querySelector('#siteLinkTargetPreview');
+    const arrowEl=modal.querySelector('#siteLinkArrow');
     const direction=modal.querySelector('#siteLinkDirection');
     const noteInput=modal.querySelector('#siteLinkRelationNote');
     const updatePreview=()=>{
-      const siteNode=getState().nodes.find(n=>n.id===picker.value);
+      const liveState=getState();
+      const siteNode=liveState.nodes.find(n=>n.id===picker.value);
       if(!siteNode)return;
-      const siteProv=resolveSiteNodeProvenance(getState(),siteNode);
-      preview.innerHTML=`<span>SITE NODE · <em class="link-scope-pill is-site">Site Analysis</em></span><strong>${escapeHtml(siteNode.label)}</strong><small>${escapeHtml(typeLabels[siteNode.type]||siteNode.type)}</small>${siteProvenancePreviewHtml(siteProv)}`;
+      const bSnip=shortNodeSnippet(buildingNode.label,34);
+      const sSnip=shortNodeSnippet(siteNode.label,34);
+      const inOpt=direction.querySelector('option[value="in"]');
+      const outOpt=direction.querySelector('option[value="out"]');
+      if(inOpt)inOpt.textContent=`Bottom ↑ Top (Site informs Building) — “${sSnip}” → “${bSnip}”`;
+      if(outOpt)outOpt.textContent=`Top ↓ Bottom (Building responds to Site) — “${bSnip}” → “${sSnip}”`;
+      if(arrowEl){
+        arrowEl.textContent=direction.value==='out'
+          ?'↓ Top (Building) responds to Bottom (Site) ↓'
+          :'↑ Bottom (Site) informs Top (Building) ↑';
+      }
+      const siteProv=resolveSiteNodeProvenance(liveState,siteNode);
+      preview.innerHTML=`<span>BOTTOM NODE · <em class="link-scope-pill is-site">Site Analysis</em></span><strong>${escapeHtml(siteNode.label)}</strong><small>${escapeHtml(nodeFrameworkRoleInfo(liveState,siteNode).label)}</small>${siteProvenancePreviewHtml(siteProv)}`;
       const from=direction.value==='out'?buildingNode:siteNode;
       const to=direction.value==='out'?siteNode:buildingNode;
-      const result=connectionCheck(from,to,getState().edges,pilotEvidence,{frameworkId:getState().frameworkId||'tracework'});
+      const result=connectionCheck(from,to,liveState.edges,pilotEvidence,{frameworkId:liveState.frameworkId||'tracework'});
       const provenanceGap=provenanceConnectionCheck(from,to);
       const valEl=modal.querySelector('#siteLinkValidation');
       valEl.textContent=(result.ok?`${result.gap?'Gap in Reasoning: '+result.gap.reason+' '+result.gap.next+' | ':''}Cross-map link ready: ${result.reason} ${result.detail||''}`:`Cannot connect: ${result.reason} ${result.detail||''}`)+(provenanceGap.flagged?` | Provenance Gap: ${provenanceGap.reason} ${provenanceGap.next}`:'');
@@ -2253,7 +2305,7 @@ function renderConnectionInspector(id){
   const root=document.getElementById('inspectorContent');
   root.dataset.inspectorKey=`wire:${id}`;
   root.innerHTML=`<div class="inspector-head connection-inspector-head"><span class="inspector-type">${cross?'Cross-Map Connection':'Selected Connection'} · ${escapeHtml(status)}</span><h3>Reasoning Relationship</h3><p>Click another node or wire to continue tracing. No pop-up interrupts the map.</p></div>
-    <div class="inspector-section connection-ends"><span class="field-label">FROM · ${escapeHtml(srcScope)} · ${escapeHtml(typeLabels[source.type]||source.type)}</span><p>${escapeHtml(source.label)}</p><span class="connection-arrow" aria-hidden="true">↓ develops or informs ↓</span><span class="field-label">TO · ${escapeHtml(tgtScope)} · ${escapeHtml(typeLabels[target.type]||target.type)}</span><p>${escapeHtml(target.label)}</p>${relationNoteBlock}</div>
+    <div class="inspector-section connection-ends"><span class="field-label">FROM · ${escapeHtml(srcScope)} · ${escapeHtml(nodeFrameworkRoleInfo(state,source).label)}</span><p>${escapeHtml(source.label)}</p><span class="connection-arrow" aria-hidden="true">↓ develops or informs ↓</span><span class="field-label">TO · ${escapeHtml(tgtScope)} · ${escapeHtml(nodeFrameworkRoleInfo(state,target).label)}</span><p>${escapeHtml(target.label)}</p>${relationNoteBlock}</div>
     ${preservedSection}
     <details class="inspector-section connection-inspector-guidance"><summary>Explain This · Why might these thoughts connect?</summary><p>${escapeHtml(explanation.reason)}</p><p><strong>What could be tested next?</strong> ${escapeHtml(explanation.next)}</p><small>This is a context-sensitive question about the actual node text, not proof that the connection is correct or that any omitted reasoning occurred.</small></details>
     ${provenanceMarkup}
@@ -2371,8 +2423,8 @@ function editNode(node){
   const matchingLabel=activeFrameworkReading?(currentFrameworkRole?.label||editingFramework.shortLabel):(typeLabels[node.type]||node.type);
   const isSite=isSiteNode(getState(),node);
   const projectBldgs=!isSite?projectBuildings(getState()):[];
-  const buildingSelectRow=projectBldgs.length?`<div class="node-type-edit-row"><label for="editNodeBuilding">Building ${tip("Assign this Building Design node to a specific building or leave it unassigned.")}</label><select id="editNodeBuilding"><option value="" ${!node.meta?.buildingId?'selected':''}>Unassigned</option>${projectBldgs.map(b=>`<option value="${escapeHtml(b.id)}" ${b.id===node.meta?.buildingId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}</select></div>`:'';
   const tip=(description)=>`<button type="button" class="metadata-help" data-help="${escapeHtml(description)}" aria-label="Explain this field">?</button>`;
+  const buildingSelectRow=projectBldgs.length?`<div class="node-type-edit-row"><label for="editNodeBuilding">Building ${tip("Assign this Building Design node to a specific building or leave it unassigned.")}</label><select id="editNodeBuilding"><option value="" ${!node.meta?.buildingId?'selected':''}>Unassigned</option>${projectBldgs.map(b=>`<option value="${escapeHtml(b.id)}" ${b.id===node.meta?.buildingId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}</select></div>`:'';
   openModal(`<div class="reasoning-edit-dialog"><h2 id="modalTitle">Edit ${escapeHtml(activeFrameworkReading?matchingLabel:(node.type==='note'?'Note':typeLabels[node.type]||node.type))}</h2><p>Revise the wording, reasoning role or attribution of this thought${sourceInput?' while keeping it anchored to the brief.':'.'}</p><label class="field-label" for="editNodeText">Thought Statement ${tip("The exact wording of this thought. Changing the text may change its suggested reasoning role.")}</label><textarea class="field-textarea" id="editNodeText">${escapeHtml(node.label)}</textarea>${buildingSelectRow}${sourceInput?'<div class="guided-help-note">This statement remains linked to the original brief, so its source and reasoning role stay fixed. No author is assumed.</div>':`${activeFrameworkReading?`<div class="node-type-edit-row active-framework-role-editor"><label for="editFrameworkRole">${escapeHtml(editingFramework.shortLabel)} Reading ${tip("This is the active framework's analytical role, which can be revised without changing the original TRACEWORK category or past evidence.")}</label><select id="editFrameworkRole">${frameworkRoleOptions}</select><p class="d2-role-editor-note">This reading belongs to ${escapeHtml(editingFramework.label)}. Changing it does not rewrite the recorded TRACEWORK category.</p></div><details class="underlying-role-editor"><summary>Underlying TRACEWORK category · ${escapeHtml(typeLabels[node.type]||node.type)}</summary><div class="node-type-edit-row"><label for="editNodeType">Recorded Category ${tip("Change the underlying TRACEWORK category only if the original classification itself needs correction.")}</label><select id="editNodeType">${typeOptions}</select></div></details>`:`<div class="node-type-edit-row"><label for="editNodeType">Node Type ${tip("Choose the reasoning role this statement performs; you can revise this without deleting links.")}</label><select id="editNodeType">${typeOptions}</select></div>`}<div class="node-type-edit-row"><label for="editNodeProvenance">${`Attribution ${tip("Who or what is responsible for this thought? It might be the designer, another collaborator, a document or software. This does not prove the claim.")}`}</label><select id="editNodeProvenance">${provenanceOptionsMarkup}</select></div>`}<div class="node-type-edit-row"><label for="editAttributionName">Named Contributor ${tip("Optional name of a person, collaborator, reviewer, organisation or software tool responsible for the thought.")}</label><input class="field-input" id="editAttributionName" maxlength="120" value="${escapeHtml(node.meta?.attributionName||'')}" placeholder="Person, collaborator, reviewer, software…"></div><div class="node-type-edit-row"><label for="editGenerationActivity">${`Generation Activity ${tip("How was this thought produced: authored, interpreted, observed, revised, generated by software or imported?")}`}</label><select id="editGenerationActivity">${activityMarkup}</select></div><div class="node-type-edit-row"><label for="editActivityDetails">Activity Details ${tip("Optional detail about how this was generated, tested or edited.")}</label><input class="field-input" id="editActivityDetails" maxlength="180" value="${escapeHtml(node.meta?.activityDetails||'')}" placeholder="Optional process, method or event"></div><div class="node-type-edit-row"><label for="editEvidenceKind">${`Supporting Record ${tip("What separate document, observation, drawing, measurement or note supports this thought, if any? Sources are not automatically verified.")}`}</label><select id="editEvidenceKind">${evidenceMarkup}</select></div><div class="node-type-edit-row"><label for="editRecordTitle">Record Title ${tip("Optional title or identifier of the supporting record.")}</label><input class="field-input" id="editRecordTitle" maxlength="180" value="${escapeHtml(node.meta?.recordTitle||'')}" placeholder="Optional drawing, document or observation name"></div>${legacyEvidence?'<p class="metadata-review-note">An older evidence category needs review. Select the supporting record, if one exists.</p>':''}<label class="field-label" for="editSourceReference">Source or Citation ${tip("Optional precise reference, page, URL, event or drawing where the supporting record can be checked.")}</label><input class="field-input" id="editSourceReference" maxlength="500" value="${escapeHtml(node.meta?.sourceReference||'')}" placeholder="Source title, document location, URL, or drawing reference…"><div class="recognition-readout" title="Textual cue matching only; not a certainty score or an assessment of design quality.">${escapeHtml(editingFramework.shortLabel)} wording recognition · ${matchingPercent?`${matchingPercent}% match for ${escapeHtml(matchingLabel)}`:`No wording cue found for ${escapeHtml(matchingLabel)}`}. This is a textual cue fit, not design correctness.</div><div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="saveNodeEdit">Save Changes</button></div></div>`,{allowBackdropDismiss:true,
     onOpen:m=>{
       const refreshScore=()=>{
@@ -4116,6 +4168,11 @@ function connectNodes(source,target,result,extraMeta={}){
       siteLocation:prov.siteLocation
     };
   }
+  const activeWs=effectiveProjectWorkspace(currentBefore);
+  const activeBldgId=activeBuildingIdForWorkspace(currentBefore);
+  const targetVisible=workspaceMapMode==='aggregate'
+    ||(activeWs==='site'?tgtSite:(!tgtSite&&(!activeBldgId||target.meta?.buildingId===activeBldgId)));
+  const keepNodeId=(isCrossMap&&!targetVisible)?source.id:target.id;
   checkpoint(isCrossMap?'connect cross-map reasoning':'connect reasoning');
   let created=null;
   updateState(s=>{
@@ -4128,11 +4185,11 @@ function connectNodes(source,target,result,extraMeta={}){
       ...(relationNote?{relationNote}:{})
     };
     s.edges.push(created);
-    s.activeNodeId=target.id;
+    s.activeNodeId=keepNodeId;
   });
   if(!created)return;
   selectedEdgeId=null;
-  selectedNodeIds.clear(); selectedNodeIds.add(target.id);
+  selectedNodeIds.clear(); selectedNodeIds.add(keepNodeId);
   traceIssueNodeIds.clear();
   clearNewNodeHalo();
   const afterState=getState();
@@ -4456,9 +4513,10 @@ function openNodeQuickLink(id){
   if(!choices.length){toast('Add a second reasoning node, then connect these two thoughts.');return;}
   const sourceIsSite=isSiteNode(state,source);
   const sourceScope=nodeScopeLabel(state,source);
-  const makeOption=n=>`<option value="${escapeHtml(n.id)}">${escapeHtml((typeLabels[n.type]||n.type)+' — '+n.label.slice(0,100))}</option>`;
+  const sourceRoleLabel=nodeFrameworkRoleInfo(state,source).label;
+  const makeOption=n=>`<option value="${escapeHtml(n.id)}">${escapeHtml(nodeFrameworkRoleInfo(state,n).label+' — '+(n.label||'').slice(0,100))}</option>`;
   const groupEntries=[];
-  const sameGroup=choices.filter(n=>nodeScopeLabel(state,n)===sourceScope);
+  const sameGroup=sortNodesByFrameworkRole(state,choices.filter(n=>nodeScopeLabel(state,n)===sourceScope));
   if(sameGroup.length)groupEntries.push(`<optgroup label="${escapeHtml(sourceScope)}">${sameGroup.map(makeOption).join('')}</optgroup>`);
   if(sourceIsSite){
     const byBldg=new Map();
@@ -4468,10 +4526,10 @@ function openNodeQuickLink(id){
       byBldg.get(lbl).push(n);
     });
     byBldg.forEach((items,lbl)=>{
-      groupEntries.push(`<optgroup label="${escapeHtml(lbl+' (cross-map)')}">${items.map(makeOption).join('')}</optgroup>`);
+      groupEntries.push(`<optgroup label="${escapeHtml(lbl+' (cross-map)')}">${sortNodesByFrameworkRole(state,items).map(makeOption).join('')}</optgroup>`);
     });
   }else{
-    const siteGroup=choices.filter(n=>isSiteNode(state,n));
+    const siteGroup=sortNodesByFrameworkRole(state,choices.filter(n=>isSiteNode(state,n)));
     if(siteGroup.length)groupEntries.push(`<optgroup label="Site Analysis (cross-map)">${siteGroup.map(makeOption).join('')}</optgroup>`);
     const otherBldgs=new Map();
     choices.filter(n=>!isSiteNode(state,n)&&nodeScopeLabel(state,n)!==sourceScope).forEach(n=>{
@@ -4480,19 +4538,26 @@ function openNodeQuickLink(id){
       otherBldgs.get(lbl).push(n);
     });
     otherBldgs.forEach((items,lbl)=>{
-      groupEntries.push(`<optgroup label="${escapeHtml(lbl)}">${items.map(makeOption).join('')}</optgroup>`);
+      groupEntries.push(`<optgroup label="${escapeHtml(lbl)}">${sortNodesByFrameworkRole(state,items).map(makeOption).join('')}</optgroup>`);
     });
   }
   const optionHtml=groupEntries.join('');
+  const crossHintText=sourceIsSite
+    ?'Same-map connection. To preview preserved Site provenance and add an optional Relationship note, choose a Building node “(cross-map)” above.'
+    :'Same-map connection. To preview preserved Site provenance and add an optional Relationship note, choose a node under “Site Analysis (cross-map)” above.';
   openModal(`<div class="link-guide-modal"><h2 id="modalTitle">Connect two reasoning nodes</h2>
-    <p>A link is a relationship between two thoughts. The starting node is already chosen; now choose which other node it connects to.</p>
-    <div class="link-endpoint"><span>1 · THIS NODE (START) · <em class="link-scope-pill ${sourceIsSite?'is-site':'is-building'}">${escapeHtml(sourceScope)}</em></span><strong>${escapeHtml(source.label)}</strong><small>${escapeHtml(typeLabels[source.type]||source.type)}</small></div>
-    <div class="link-direction-symbol">↓ relationship direction ↓</div>
-    <label class="field-label" for="quickLinkTarget">2 · CHOOSE THE OTHER NODE (DESTINATION)</label>
+    <p>Choose a bottom node and the direction of the arrow between the top and bottom nodes.</p>
+    <div class="link-endpoint"><span>TOP NODE (SELECTED) · <em class="link-scope-pill ${sourceIsSite?'is-site':'is-building'}">${escapeHtml(sourceScope)}</em></span><strong>${escapeHtml(source.label)}</strong><small>${escapeHtml(sourceRoleLabel)}</small></div>
+    <div class="link-direction-symbol" id="quickLinkArrow">↓ Top node leads to bottom node ↓</div>
+    <label class="field-label" for="quickLinkTarget">BOTTOM NODE (CONNECT TO)</label>
     <select class="field-input" id="quickLinkTarget">${optionHtml}</select>
     <div class="link-endpoint link-target-preview" id="linkTargetPreview"></div>
-    <label class="field-label" for="quickLinkDirection">Which thought leads to which?</label>
-    <select class="field-input" id="quickLinkDirection"><option value="out">This node → other node (a next move)</option><option value="in">Other node → this node (what led here)</option></select>
+    <label class="field-label" for="quickLinkDirection">Connection direction</label>
+    <select class="field-input" id="quickLinkDirection">
+      <option value="out">Top ↓ Bottom</option>
+      <option value="in">Bottom ↑ Top</option>
+    </select>
+    <p class="link-cross-hint" id="quickLinkCrossHint">${escapeHtml(crossHintText)}</p>
     <div id="quickLinkRelationNoteWrap" class="hidden">
       <label class="field-label" for="quickLinkRelationNote">Relationship note <span>optional</span></label>
       <input class="field-input field-input-note" id="quickLinkRelationNote" type="text" maxlength="140" placeholder="Optional: e.g. constrains west facade, informs circulation">
@@ -4501,7 +4566,9 @@ function openNodeQuickLink(id){
     <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmQuickLink">Create connection →</button></div></div>`,{onOpen:modal=>{
     const picker=modal.querySelector('#quickLinkTarget');
     const preview=modal.querySelector('#linkTargetPreview');
+    const arrowEl=modal.querySelector('#quickLinkArrow');
     const direction=modal.querySelector('#quickLinkDirection');
+    const crossHint=modal.querySelector('#quickLinkCrossHint');
     const noteWrap=modal.querySelector('#quickLinkRelationNoteWrap');
     const noteInput=modal.querySelector('#quickLinkRelationNote');
     let userPickedDirection=false;
@@ -4512,12 +4579,25 @@ function openNodeQuickLink(id){
       const targetIsSite=isSiteNode(liveState,target);
       const targetScope=nodeScopeLabel(liveState,target);
       const isCross=sourceIsSite!==targetIsSite;
-      if(!userPickedDirection && !sourceIsSite && targetIsSite){
-        direction.value='in';
+      if(!userPickedDirection){
+        direction.value=(!sourceIsSite&&targetIsSite)?'in':'out';
       }
+      const topSnip=shortNodeSnippet(source.label,34);
+      const botSnip=shortNodeSnippet(target.label,34);
+      const outOpt=direction.querySelector('option[value="out"]');
+      const inOpt=direction.querySelector('option[value="in"]');
+      if(outOpt)outOpt.textContent=`Top ↓ Bottom — “${topSnip}” → “${botSnip}”`;
+      if(inOpt)inOpt.textContent=`Bottom ↑ Top — “${botSnip}” → “${topSnip}”`;
+      if(arrowEl){
+        arrowEl.textContent=direction.value==='in'
+          ?'↑ Bottom node leads to top node ↑'
+          :'↓ Top node leads to bottom node ↓';
+        arrowEl.classList.toggle('is-cross',isCross);
+      }
+      crossHint?.classList.toggle('hidden',isCross);
       noteWrap?.classList.toggle('hidden',!isCross);
       const provHtml=isCross?siteProvenancePreviewHtml(resolveSiteNodeProvenance(liveState,sourceIsSite?source:target)):'';
-      preview.innerHTML=`<span>SELECTED DESTINATION · <em class="link-scope-pill ${targetIsSite?'is-site':'is-building'}">${escapeHtml(targetScope)}</em></span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(typeLabels[target.type]||target.type)}</small>${isCross?'<span class="link-cross-map-note">⇄ Cross-map link (Site Analysis ↔ Building Design)</span>':''}${provHtml}`;
+      preview.innerHTML=`<span>BOTTOM NODE · <em class="link-scope-pill ${targetIsSite?'is-site':'is-building'}">${escapeHtml(targetScope)}</em></span><strong>${escapeHtml(target.label)}</strong><small>${escapeHtml(nodeFrameworkRoleInfo(liveState,target).label)}</small>${isCross?'<span class="link-cross-map-note">⇄ Cross-map link (Site Analysis ↔ Building Design)</span>':''}${provHtml}`;
       const from=direction.value==='out'?source:target;
       const to=direction.value==='out'?target:source;
       const result=connectionCheck(from,to,liveState.edges,pilotEvidence,{frameworkId:liveState.frameworkId||'tracework'});

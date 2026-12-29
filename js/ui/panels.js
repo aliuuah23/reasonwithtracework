@@ -205,7 +205,9 @@ function crossMapSectionMarkup(node,state,links=[],handlers={}){
     ? `<div class="cross-map-link-list">${links.map(item=>{
         const dirText=item.direction==='in'?'← From':'→ To';
         const scopeClass=isSite?'is-building':'is-site';
-        const otherType=typeLabels[item.other?.type]||item.other?.type||'Node';
+        const fwId=state?.frameworkId||'tracework';
+        const otherRole=(fwId!=='tracework'&&fwId!=='freeform')?frameworkRoleForNode(item.other,fwId)?.label:null;
+        const otherType=otherRole||(item.other?.type==='note'?'Unclassified Note':(typeLabels[item.other?.type]||item.other?.type||'Node'));
         const jumpLabel=isSite?`View in ${item.otherScopeLabel}`:'View in Site';
         const p=item.preserved||{};
         const provRows=[];
