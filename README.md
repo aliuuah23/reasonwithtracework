@@ -1,3 +1,31 @@
+# TRACEWORK — G1 (29 December 2026)
+
+**G1: Drawing / Event Sequence.** Built directly on the user-accepted **F6.3** baseline (all F6.3 live browser tests passed). **G1 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
+
+- **Drawing / Event Sequence inside top-nav `My Trace` (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`):**
+  - Added a dedicated **`＋ Add drawing stage`** button (`#addDrawingStageButton`) in the `My Trace` header bar and a full-width **`Drawing / Event Sequence`** card inside `renderTraceDashboard(state)` (with an empty-state callout and card-header **`＋ Add drawing stage`** button so it is visible even on empty projects).
+  - Stored drawing stages non-destructively on `state.drawingSequence` (no new ontology `Event` node type; all existing D3.1/E1–F6.3 ontology, frameworks, nodes, edges, and saved projects remain untouched).
+  - Each stage supports a compressed PNG/JPEG/WebP image (same `900px` / JPEG `.72`→`.48` / `760KB` per-image / `3.2MB` project storage guard as Image / Reference nodes), **Drawing title**, **Workspace scope** (`Combined / Project`, `Site Analysis`, or any named Building), **Reasoning stage** (`General stage`, `Input`, `Interpretation`, `Grounding`, `Spatial consequence`, `Evaluation`, `Goal`, `Note`), optional **Linked reasoning node**, optional **Short note**, and optional **Source reference**.
+  - Added **`←` / `→`** stage reordering, **`Edit`**, and **`Delete`** controls with synchronous `flushProjectSave({withViewport:false})` and history log entries (`Drawing stage added`, `Drawing stage updated`, `Drawing stage moved`, `Drawing stage deleted`).
+  - Added a **`Drawings`** tile inside **`Saved workspaces`** in top-nav `My Trace` and `N drawing(s)` metadata in `projectWorkspaceSummary()` on homepage **`Your traces`** and `My Trace` library cards.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/state.js`, `js/core/storage.js`, `js/core/trace-model.js`, `js/graph/*`, `js/ui/workspace.js`, `js/ui/panels.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F6.3 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G1 — Drawing / Event Sequence`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen a saved test copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** with no project open).
+3. Click top-nav **My Trace**. Confirm **`＋ Add drawing stage`** appears in the top action bar and the **`Drawing / Event Sequence`** card appears with **`0 stages`** and an empty-state message.
+4. Click **`＋ Add drawing stage`**. Upload or drop a PNG/JPEG/WebP architectural drawing, enter a **Drawing title** (e.g. `Site massing v1`), select **Workspace scope** (`Site Analysis`), **Reasoning stage** (`Grounding`), optionally link a node and add a short note/source, and click **`Add drawing stage`**. Confirm **Stage 1** appears with thumbnail, badges, and a **`Drawings`** tile inside **`Saved workspaces`**.
+5. Add a second drawing stage (e.g. `Building A layout v1`, scope `Building · Building A`, stage `Spatial consequence`). Click **`←`** on **Stage 2** and confirm it moves to **Stage 1** (and history updates). Click **`Edit`** on one stage, change its title or note, click **`Save changes`**, and confirm it updates without replacing the image.
+6. Hard refresh (**Ctrl + Shift + R**). Confirm homepage **Your traces** shows **`2 drawings`** on the card, reopen the project, open top-nav **My Trace**, and confirm both drawing stages, order, badges, and notes persist.
+7. Delete one stage with **`Delete`** → **`Delete stage`**, confirm the count decrements cleanly and reasoning nodes remain untouched, and confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — F6.3 (29 December 2026)
 
 **F6.3: Workspace Selector & Lock Button Fix.** Built directly on F6.2 (all other F6.2 checks passed in browser testing). **F6.3 is not yet browser-tested or user-accepted. G-series (Drawing, Event Sequence and Export) has not started.**

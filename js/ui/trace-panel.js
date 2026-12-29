@@ -34,9 +34,75 @@ export function renderTraceDashboard(state){
   const hasLegacySiteNotes=Boolean(String(siteInfo.interpretations||'').trim());
   const siteName=String(state.siteName||'').trim();
   const siteLocation=String(state.siteLocation||'').trim();
+  const drawingSequence=Array.isArray(state.drawingSequence)?state.drawingSequence:[];
   const hasSiteData=Boolean(siteName||siteLocation||filledSiteFields||hasLegacySiteNotes||siteNodes.length);
-  const hasWorkspaceSummary=hasSiteData||buildings.length>0||crossMapEdges.length>0;
-  if(!nodes.length && !hasWorkspaceSummary){root.innerHTML='<div class="empty-state-card">Start a trace in the workspace and its reasoning history will appear here.</div>';return;}
+  const hasWorkspaceSummary=hasSiteData||buildings.length>0||crossMapEdges.length>0||drawingSequence.length>0;
+  const stageLabels={
+    general:'General stage',
+    input:'Input',
+    interpretation:'Interpretation',
+    grounding:'Grounding',
+    consequence:'Spatial consequence',
+    evaluation:'Evaluation',
+    goal:'Goal',
+    note:'Note'
+  };
+  const drawingScopeInfo=item=>{
+    const scope=String(item?.scope||'project');
+    if(scope==='site')return {label:'Site Analysis',cls:'is-site'};
+    if(scope.startsWith('building:')){
+      const bid=scope.slice('building:'.length);
+      const b=buildings.find(x=>x.id===bid);
+      return {label:b?b.name:'Building Design',cls:'is-building'};
+    }
+    return {label:'Combined / Project',cls:''};
+  };
+  const drawingCard=`<section class="trace-card" style="grid-column:1/-1">
+    <div class="trace-drawing-head">
+      <div><h3>Drawing / Event Sequence</h3></div>
+      <div class="trace-drawing-head-meta">
+        <span class="trace-drawing-count">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}</span>
+        <button type="button" class="secondary-button compact" id="traceAddDrawingStageButton">＋ Add drawing stage</button>
+      </div>
+    </div>
+    ${drawingSequence.length?`<div class="trace-drawing-grid">${drawingSequence.map((item,idx)=>{
+      const sc=drawingScopeInfo(item);
+      const stageLabel=stageLabels[item.reasoningStage]||item.reasoningStage||'General stage';
+      const linkedNode=item.linkedNodeId?nodeById.get(item.linkedNodeId):null;
+      const srcRef=String(item.sourceReference||'').trim();
+      const note=String(item.note||'').trim();
+      return `<article class="trace-drawing-card" data-drawing-id="${esc(item.id)}">
+        <div class="trace-drawing-thumb-wrap">
+          <img class="trace-drawing-thumb" src="${esc(item.imageData||'')}" alt="${esc(item.title||`Stage ${idx+1} drawing`)}">
+          <span class="trace-drawing-stage-pill">Stage ${idx+1}</span>
+        </div>
+        <div class="trace-drawing-body">
+          <strong>${esc(item.title||`Untitled drawing ${idx+1}`)}</strong>
+          <div class="trace-drawing-badges">
+            <span class="trace-workspace-badge ${sc.cls}">${esc(sc.label)}</span>
+            <span class="trace-workspace-badge is-drawing">${esc(stageLabel)}</span>
+          </div>
+          ${linkedNode?`<div class="trace-drawing-meta">Linked node: ${esc(shortText(linkedNode.label,68))}</div>`:''}
+          ${note?`<p class="trace-drawing-note">${esc(shortText(note,140))}</p>`:''}
+          ${srcRef?`<div class="trace-drawing-meta">Source: ${esc(shortText(srcRef,80))}</div>`:''}
+        </div>
+        <div class="trace-drawing-actions">
+          <div class="trace-drawing-order">
+            <button type="button" class="trace-drawing-btn" data-move-drawing="${esc(item.id)}" data-move-dir="-1" title="Move earlier in sequence" aria-label="Move stage ${idx+1} earlier" ${idx===0?'disabled':''}>←</button>
+            <button type="button" class="trace-drawing-btn" data-move-drawing="${esc(item.id)}" data-move-dir="1" title="Move later in sequence" aria-label="Move stage ${idx+1} later" ${idx===drawingSequence.length-1?'disabled':''}>→</button>
+          </div>
+          <div class="trace-drawing-edit-group">
+            <button type="button" class="trace-drawing-btn" data-edit-drawing="${esc(item.id)}">Edit</button>
+            <button type="button" class="trace-drawing-btn is-danger" data-delete-drawing="${esc(item.id)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('')}</div>`:`<div class="trace-drawing-empty">No drawing stages yet. Add successive architectural drawings (PNG, JPEG or WebP) and associate each with a workspace scope and reasoning stage.</div>`}
+  </section>`;
+  if(!nodes.length && !hasWorkspaceSummary){
+    root.innerHTML=`${drawingCard}<div class="empty-state-card" style="grid-column:1/-1">Start a trace in the workspace and its reasoning history will appear here.</div>`;
+    return;
+  }
   const assignedBuildingIds=new Set(buildings.map(b=>b.id));
   const unassignedNodes=buildingNodes.filter(n=>!n.meta?.buildingId||!assignedBuildingIds.has(n.meta.buildingId));
   const workspaceItems=[];
@@ -55,6 +121,9 @@ export function renderTraceDashboard(state){
   if(crossMapEdges.length){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-cross">Cross-map</span><strong>Cross-map relationships</strong><span class="trace-workspace-meta">⇄ ${crossMapEdges.length} saved link${crossMapEdges.length===1?'':'s'}</span></div>`);
   }
+  if(drawingSequence.length){
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-drawing">Drawings</span><strong>Drawing / Event Sequence</strong><span class="trace-workspace-meta">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}</span></div>`);
+  }
   const workspacesCard=hasWorkspaceSummary?`<section class="trace-card" style="grid-column:1/-1"><h3>Saved workspaces</h3><div class="trace-workspace-grid">${workspaceItems.join('')}</div></section>`:'';
   const crossMapCard=crossMapEdges.length?`<section class="trace-card" style="grid-column:1/-1"><h3>Saved cross-map relationships</h3><div class="trace-cross-map-list">${crossMapEdges.map(e=>{
     const src=nodeById.get(e.source);
@@ -71,6 +140,7 @@ export function renderTraceDashboard(state){
   root.innerHTML=`<section class="trace-card"><h3>Project summary</h3><div class="trace-stats"><div class="trace-stat"><strong>${branches.length}</strong><span>Reasoning paths</span></div><div class="trace-stat"><strong>${active}</strong><span>Active nodes</span></div><div class="trace-stat"><strong>${rejected}</strong><span>Rejected nodes</span></div><div class="trace-stat"><strong>${complete}</strong><span>Completed paths</span></div></div></section>
   <section class="trace-card"><h3>Recent reasoning</h3><div class="timeline">${(state.history||[]).slice(0,10).map(e=>`<div class="timeline-item"><time>${time(e.time)}</time><i></i><div><strong>${esc(e.action)}</strong>${e.detail?`<br><span style="color:var(--muted)">${esc(e.detail)}</span>`:''}</div></div>`).join('')||'<p style="color:var(--muted);font-size:12px">No history yet.</p>'}</div></section>
   ${workspacesCard}
+  ${drawingCard}
   ${crossMapCard}
   ${pathsCard}`;
 }

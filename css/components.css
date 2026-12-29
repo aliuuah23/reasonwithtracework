@@ -2270,3 +2270,144 @@ html.tutorial-tour-active{overflow:hidden}
   opacity: .48;
   cursor: not-allowed;
 }
+
+/* G1: Drawing / Event Sequence inside My Trace */
+.trace-workspace-badge.is-drawing {
+  background: rgba(217, 119, 6, .14);
+  color: #92400e;
+}
+.trace-drawing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.trace-drawing-head h3 {
+  margin: 0;
+}
+.trace-drawing-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trace-drawing-count {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.trace-drawing-empty {
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 18px 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: rgba(248, 250, 252, .6);
+}
+.trace-drawing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.trace-drawing-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.trace-drawing-thumb-wrap {
+  position: relative;
+  background: #f1f5f9;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.trace-drawing-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.trace-drawing-stage-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(15, 23, 42, .84);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}
+.trace-drawing-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.trace-drawing-body strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.trace-drawing-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.trace-drawing-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 0;
+}
+.trace-drawing-meta {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.trace-drawing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: rgba(248, 250, 252, .7);
+}
+.trace-drawing-order {
+  display: flex;
+  gap: 4px;
+}
+.trace-drawing-edit-group {
+  display: flex;
+  gap: 6px;
+}
+.trace-drawing-btn {
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  color: var(--text, #18202c);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trace-drawing-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.trace-drawing-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.trace-drawing-btn.is-danger {
+  color: #b91c1c;
+}
+.trace-drawing-btn.is-danger:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #fecaca;
+}

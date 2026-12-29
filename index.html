@@ -10,7 +10,7 @@
   <link rel="dns-prefetch" href="//www.archdaily.com">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css?v=c2.1">
-  <link rel="stylesheet" href="css/components.css?v=f6-saving-relationships">
+  <link rel="stylesheet" href="css/components.css?v=g1-drawing-event-sequence">
   <link rel="stylesheet" href="css/graph.css?v=f3-combined-project-map">
   <link rel="stylesheet" href="css/responsive.css?v=e6-3-field-switch-ribbon-tones">
 </head>
@@ -418,6 +418,7 @@
             <p>Chosen, alternative, unresolved and rejected paths stay visible so the design can be discussed later.</p>
           </div>
           <div class="trace-actions">
+            <button class="secondary-button" data-requires-project id="addDrawingStageButton" type="button">＋ Add drawing stage</button>
             <button class="secondary-button" data-requires-project id="exportJsonButton">Export project</button>
             <button class="secondary-button" id="importJsonButton" type="button">Import saved JSON</button><input type="file" id="importJsonFile" accept=".json,application/json" hidden>
             <button class="secondary-button" data-requires-project id="projectAuditButton" type="button">Project check</button>
@@ -462,6 +463,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=f6-3-workspace-lock-fix"></script>
+  <script type="module" src="js/app.js?v=g1-drawing-event-sequence"></script>
 </body>
 </html>

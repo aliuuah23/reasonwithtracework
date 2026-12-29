@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=f6-saving-relationships';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g1-drawing-event-sequence';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -510,6 +510,7 @@ function bindGlobalEvents(){
   $('#zoomOutButton').onclick=()=>zoomTo(canvasZoom-.1);
   $('#zoomInButton').onclick=()=>zoomTo(canvasZoom+.1);
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
+  $('#addDrawingStageButton')?.addEventListener('click',()=>openDrawingStageModal());
   $('#exportJsonButton').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());toast('Project exported.');};
   $('#exportMapButton').onclick=openMapExport;
   $('#exportMapTraceButton').onclick=()=>{showView('workspace');openMapExport();};
@@ -817,7 +818,7 @@ function showView(view){
 
   if(view==='workspace') renderWorkspace();
   else if(view==='pathways') hasProject?renderPathwayCards($('#pathwaySearch')?.value||''):renderPathwayBlank();
-  else if(view==='trace') hasProject?renderTraceDashboard(getState()):renderSavedTraceLibrary();
+  else if(view==='trace') hasProject?refreshTraceDashboard():renderSavedTraceLibrary();
   else if(view==='discussion') hasProject?renderDiscussion():renderDiscussionBlank();
 
   // These actions require an open project. Import remains accessible in
@@ -3308,6 +3309,154 @@ function propositionComparisonSheet(choices,scopeName){
   win.document.close();win.focus();
 }
 // D2 Visual: reference images are independently attributed, editable in size and exportable.
+// G1: Drawing / Event Sequence (stored separately on state.drawingSequence; no new ontology node type).
+function refreshTraceDashboard(){
+  renderTraceDashboard(getState());
+  bindTraceDrawingActions();
+}
+function bindTraceDrawingActions(){
+  const root=document.getElementById('traceDashboard');
+  if(!root)return;
+  root.querySelector('#traceAddDrawingStageButton')?.addEventListener('click',()=>openDrawingStageModal());
+  root.querySelectorAll('[data-edit-drawing]').forEach(btn=>{
+    btn.onclick=()=>openDrawingStageModal({editId:btn.dataset.editDrawing});
+  });
+  root.querySelectorAll('[data-move-drawing]').forEach(btn=>{
+    btn.onclick=()=>moveDrawingStage(btn.dataset.moveDrawing,Number(btn.dataset.moveDir));
+  });
+  root.querySelectorAll('[data-delete-drawing]').forEach(btn=>{
+    btn.onclick=()=>deleteDrawingStage(btn.dataset.deleteDrawing);
+  });
+}
+function moveDrawingStage(id,dir){
+  const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+  const idx=list.findIndex(d=>d.id===id);
+  const target=idx+dir;
+  if(idx<0||target<0||target>=list.length)return;
+  updateState(st=>{
+    const arr=Array.isArray(st.drawingSequence)?[...st.drawingSequence]:[];
+    const [moved]=arr.splice(idx,1);
+    arr.splice(target,0,moved);
+    st.drawingSequence=arr;
+  });
+  logEvent('Drawing stage moved',`Stage ${idx+1} → Stage ${target+1}`);
+  flushProjectSave({withViewport:false});
+  refreshTraceDashboard();
+}
+function deleteDrawingStage(id){
+  const existing=(Array.isArray(getState().drawingSequence)?getState().drawingSequence:[]).find(d=>d.id===id);
+  if(!existing)return;
+  openModal(`<h2 id="modalTitle">Delete drawing stage?</h2><p>Remove <strong>${escapeHtml(existing.title||'this drawing stage')}</strong> from the Drawing / Event Sequence? Your reasoning nodes and connections stay untouched.</p><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button type="button" class="primary-button compact" id="confirmDeleteDrawingStage">Delete stage</button></div>`,{
+    onOpen:m=>m.querySelector('#confirmDeleteDrawingStage').onclick=()=>{
+      updateState(st=>{
+        st.drawingSequence=(Array.isArray(st.drawingSequence)?st.drawingSequence:[]).filter(d=>d.id!==id);
+      });
+      logEvent('Drawing stage deleted',existing.title||'Untitled drawing');
+      flushProjectSave({withViewport:false});
+      closeModal();
+      refreshTraceDashboard();
+      toast('Drawing stage removed.');
+    }
+  });
+}
+function openDrawingStageModal({editId=null}={}){
+  const state=getState();
+  if(!state.brief){toast('Open a project first.');return;}
+  const list=Array.isArray(state.drawingSequence)?state.drawingSequence:[];
+  const existing=editId?list.find(d=>d.id===editId):null;
+  const buildings=Array.isArray(state.buildings)?state.buildings:[];
+  const nodes=Array.isArray(state.nodes)?state.nodes.filter(n=>!n.meta?.artifactKind):[];
+  const scopeOptions=[
+    {value:'project',label:'Combined / Project'},
+    {value:'site',label:'Site Analysis'},
+    ...buildings.map(b=>({value:`building:${b.id}`,label:`Building · ${b.name||'Untitled building'}`}))
+  ];
+  const stageOptions=[
+    {value:'general',label:'General stage'},
+    {value:'input',label:'Input'},
+    {value:'interpretation',label:'Interpretation'},
+    {value:'grounding',label:'Grounding'},
+    {value:'consequence',label:'Spatial consequence'},
+    {value:'evaluation',label:'Evaluation'},
+    {value:'goal',label:'Goal'},
+    {value:'note',label:'Note'}
+  ];
+  const defaultScope=existing?.scope||(effectiveProjectWorkspace(state)==='site'?'site':(state.activeBuildingId?`building:${state.activeBuildingId}`:'project'));
+  const defaultStage=existing?.reasoningStage||'consequence';
+  const defaultNodeId=existing?.linkedNodeId||'';
+  openModal(`<div class="prop-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Associate an architectural drawing (PNG, JPEG or WebP) with a reasoning stage in sequence. Saved locally inside this project; no new ontology node type is created.</p>
+  <div class="ref-upload-drop" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop a drawing here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
+  <div class="ref-preview" id="drawingStagePreview"></div>
+  <label>Drawing title <input id="drawingStageTitle" placeholder="e.g. Ground floor massing v1" maxlength="120"></label>
+  <label>Workspace scope <select id="drawingStageScope">${scopeOptions.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===defaultScope?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}</select></label>
+  <label>Reasoning stage <select id="drawingStageRole">${stageOptions.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===defaultStage?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}</select></label>
+  <label>Linked reasoning node <span>(optional)</span> <select id="drawingStageNode"><option value="">None</option>${nodes.map(n=>`<option value="${escapeHtml(n.id)}" ${n.id===defaultNodeId?'selected':''}>${escapeHtml(nodeScopeLabel(state,n))} · ${escapeHtml(shortNodeSnippet(n.label,56))}</option>`).join('')}</select></label>
+  <label>Short note <span>(optional)</span> <textarea id="drawingStageNote" rows="2" placeholder="Optional stage description…"></textarea></label>
+  <label>Source reference <span>(optional)</span> <input id="drawingStageSource" placeholder="e.g. Rhino massing export, 29 Dec 2026" maxlength="180"></label>
+  <div class="modal-actions"><button type="button" class="primary-button" id="drawingStageSave" ${existing?.imageData?'':'disabled'}>${existing?'Save changes':'Add drawing stage'}</button><button type="button" class="secondary-button" data-close-modal>Cancel</button></div></div>`,{
+    onOpen:m=>{
+      let data=existing?.imageData||null;
+      const drop=m.querySelector('#drawingStageDrop'),fileInput=m.querySelector('#drawingStageInput'),preview=m.querySelector('#drawingStagePreview'),save=m.querySelector('#drawingStageSave');
+      if(existing){
+        if(data){const img=document.createElement('img');img.src=data;img.alt='Current drawing stage';preview.append(img);}
+        m.querySelector('#drawingStageTitle').value=existing.title||'';
+        m.querySelector('#drawingStageNote').value=existing.note||'';
+        m.querySelector('#drawingStageSource').value=existing.sourceReference||'';
+      }
+      const processFile=file=>{
+        if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Please choose a PNG, JPEG or WebP image.');return;}
+        if(file.size>15_000_000){toast('Image is too large (maximum 15 MB).');return;}
+        const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{
+          const canvas=document.createElement('canvas');const k=Math.min(1,900/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*k));canvas.height=Math.max(1,Math.round(img.height*k));
+          const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+          data=canvas.toDataURL('image/jpeg',.72);if(data.length>760000){data=canvas.toDataURL('image/jpeg',.48);}
+          if(data.length>760000){toast('Image is too large for reliable local storage. Try a smaller image.');data=null;return;}
+          preview.innerHTML='';const display=document.createElement('img');display.src=data;display.alt='Selected drawing preview';preview.append(display);
+          if(!m.querySelector('#drawingStageTitle').value.trim())m.querySelector('#drawingStageTitle').value=file.name.replace(/\.[^.]+$/,'');
+          save.disabled=false;
+        };img.onerror=()=>{URL.revokeObjectURL(url);toast('Image could not be decoded.');};img.src=url;
+      };
+      fileInput.onchange=()=>processFile(fileInput.files[0]);
+      drop.ondragover=e=>{e.preventDefault();drop.classList.add('dragover');};
+      drop.ondragleave=()=>drop.classList.remove('dragover');
+      drop.ondrop=e=>{e.preventDefault();drop.classList.remove('dragover');processFile(e.dataTransfer.files[0]);};
+      m.addEventListener('paste',e=>{const file=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'))?.getAsFile();if(file){e.preventDefault();processFile(file);}});
+      save.onclick=()=>{
+        if(!data)return;
+        const st=getState();
+        const title=m.querySelector('#drawingStageTitle').value.trim()||`Drawing stage ${list.length+1}`;
+        const scope=m.querySelector('#drawingStageScope').value;
+        const reasoningStage=m.querySelector('#drawingStageRole').value;
+        const linkedNodeId=m.querySelector('#drawingStageNode').value||'';
+        const note=m.querySelector('#drawingStageNote').value.trim();
+        const sourceReference=m.querySelector('#drawingStageSource').value.trim();
+        const record={
+          id:existing?.id||`drw-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          title,scope,reasoningStage,linkedNodeId,note,sourceReference,imageData:data,
+          createdAt:existing?.createdAt||new Date().toISOString(),
+          updatedAt:new Date().toISOString()
+        };
+        try{
+          const staged=structuredClone(st);
+          const arr=Array.isArray(staged.drawingSequence)?[...staged.drawingSequence]:[];
+          if(existing){const i=arr.findIndex(d=>d.id===existing.id);if(i>=0)arr[i]=record;}else arr.push(record);
+          staged.drawingSequence=arr;
+          if(JSON.stringify(staged).length>3_200_000)throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');
+        }catch(err){toast('Drawing stage not saved: '+err.message);return;}
+        updateState(draft=>{
+          const arr=Array.isArray(draft.drawingSequence)?[...draft.drawingSequence]:[];
+          if(existing){const i=arr.findIndex(d=>d.id===existing.id);if(i>=0)arr[i]=record;}else arr.push(record);
+          draft.drawingSequence=arr;
+        });
+        logEvent(existing?'Drawing stage updated':'Drawing stage added',title);
+        flushProjectSave({withViewport:false});
+        closeModal();
+        refreshTraceDashboard();
+        toast(existing?'Drawing stage updated.':'Drawing stage added to sequence.');
+      };
+    }
+  });
+}
 function openImageReferenceUploader({initialFile=null,linkedSourceId=null,replaceNodeId=null,editNodeId=null}={}){
  if(!getState().brief){toast('Open a project first.');return;}
  openModal(`<div class="prop-modal"><h2 id="modalTitle">${editNodeId?'Edit Image / Reference':replaceNodeId?'Replace Image / Reference':'Add Image / Reference'}</h2><p class="prop-disclosure">Add a sketch, drawing, precedent, observation or your own photograph. This is a source node, not an AI-generated proposition.</p>
@@ -4075,7 +4224,8 @@ function projectWorkspaceSummary(p){
   const nodes=Array.isArray(p?.nodes)?p.nodes:[];
   const hasSiteNodes=nodes.some(n=>isSiteNode(p,n));
   const crossCount=countCrossMapEdges(p);
-  if(!siteName && !siteLocation && !buildings.length && !hasSiteInfo && !hasSiteNodes && !crossCount)return '';
+  const drawingCount=Array.isArray(p?.drawingSequence)?p.drawingSequence.length:0;
+  if(!siteName && !siteLocation && !buildings.length && !hasSiteInfo && !hasSiteNodes && !crossCount && !drawingCount)return '';
   const parts=[];
   if(siteName)parts.push(`Site: ${siteName}`);
   else if(siteLocation)parts.push(`Site: ${siteLocation}`);
@@ -4083,6 +4233,7 @@ function projectWorkspaceSummary(p){
   if(buildings.length)parts.push(`${buildings.length} building${buildings.length===1?'':'s'}`);
   if(nodes.length)parts.push(`${nodes.length} node${nodes.length===1?'':'s'}`);
   if(crossCount)parts.push(`⇄ ${crossCount} cross-map`);
+  if(drawingCount)parts.push(`${drawingCount} drawing${drawingCount===1?'':'s'}`);
   return parts.join(' · ');
 }
 function renderProjectShelf(){
