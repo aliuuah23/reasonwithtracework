@@ -2147,3 +2147,18 @@ html.tutorial-tour-active{overflow:hidden}
   border-radius: 8px;
   padding: 7px 9px;
 }
+
+/* F3: Cross-map link count chip in Aggregate map legend */
+.tw-tone-chip.is-cross-map {
+  background: #f0fdfa;
+  border-color: #99d6cb;
+  color: #0f5f56;
+}
+.tw-tone-wire-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  flex: 0 0 14px;
+  background: #0f766e;
+}

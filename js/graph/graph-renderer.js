@@ -10,7 +10,8 @@ let lastNodeActivation={id:null,time:0};
 
 export function renderGraph({nodes,edges,activeNodeId},els,{
   onNodeClick,onNodeDoubleClick,onNodePreviewToggle,onNodeQuickLink,onNodeCaseStudy,onNodeCrossMapClick,onNodeDragStart,onNodeMove,onNodeResize,onNodeBuildingChange,onNodeContext,onNodeStatusClick,onNodeTypeClick,onEdgeClick,onEdgeQuickDisconnect,onConnect,canConnect,getScale=()=>1,
-  selectedEdgeId=null,selectedNodeIds=[],issueNodeIds=[],showNodeTypes=true,showWireSignals=true,pilotEvidence=null,frameworkId='tracework',buildings=[]
+  selectedEdgeId=null,selectedNodeIds=[],issueNodeIds=[],showNodeTypes=true,showWireSignals=true,pilotEvidence=null,frameworkId='tracework',buildings=[],
+  showScopeZones=false,scopeZoneMeta={}
 }){
   const world=autoLayout(nodes);
   const laid=world.map(n=>({...n,x:(Number(n.x)||0)+CANVAS_ORIGIN_X,y:(Number(n.y)||0)+CANVAS_ORIGIN_Y}));
@@ -38,8 +39,16 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
   els.surface.dataset.framework=frameworkId;
   els.svg.setAttribute('viewBox',`0 0 ${size.width} ${size.height}`);
   const issueSet=new Set(issueNodeIds||[]);
+  const isCrossEdge=(e)=>{
+    const src=nodesById.get(e.source),tgt=nodesById.get(e.target);
+    return Boolean(e.meta?.crossMap||(src?._renderScope&&tgt?._renderScope&&Boolean(src._renderScope.isSite)!==Boolean(tgt._renderScope.isSite)));
+  };
+  const orderedEdges=[...edges].sort((a,b)=>{
+    const rank=e=>e.id===selectedEdgeId?2:(isCrossEdge(e)?1:0);
+    return rank(a)-rank(b);
+  });
   els.nodes.innerHTML=laid.map(n=>nodeMarkup(n,selectedSet.has(n.id)||n.id===activeNodeId,issueSet.has(n.id),frameworkId,showNodeTypes,buildings)).join('');
-  els.svg.innerHTML=edges.map(e=>edgeMarkup(e,activeNodeId,edges,selectedEdgeId,nodesById,showWireSignals,pilotEvidence)).join('');
+  els.svg.innerHTML=orderedEdges.map(e=>edgeMarkup(e,activeNodeId,edges,selectedEdgeId,nodesById,showWireSignals,pilotEvidence)).join('');
   // If a generated study is selected, reveal ALL actual recorded source thoughts
   // and the wires between them. These are highlights, not new graph edges or
   // rewritten participant provenance. Do not alter ordinary D1.9 selection.
@@ -69,6 +78,70 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
     els.surface.dataset.contentMaxX=String(right+14);
     els.surface.dataset.contentMaxY=String(bottom+14);
   }
+
+  // F3: On-canvas scope zone backdrops (Site Analysis / Building / Unassigned) shown in Aggregate map.
+  let scopeZonesLayer=els.surface.querySelector('.graph-scope-zones');
+  if(!scopeZonesLayer){
+    scopeZonesLayer=document.createElement('div');
+    scopeZonesLayer.className='graph-scope-zones';
+    scopeZonesLayer.setAttribute('aria-hidden','true');
+    els.surface.insertBefore(scopeZonesLayer,els.surface.firstChild);
+  }
+  const nodeBandKey=n=>n?._renderScope?.isSite?'site':(n?._renderScope?.buildingId?`building:${n._renderScope.buildingId}`:'unassigned');
+  const updateScopeZones=()=>{
+    if(!showScopeZones){
+      scopeZonesLayer.innerHTML='';
+      return;
+    }
+    const groups=new Map();
+    els.nodes.querySelectorAll('.graph-node').forEach(el=>{
+      const n=nodesById.get(el.dataset.id);
+      if(!n)return;
+      const key=nodeBandKey(n);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(el);
+    });
+    const parts=[];
+    let zoneMinX=Infinity,zoneMinY=Infinity,zoneMaxX=-Infinity,zoneMaxY=-Infinity;
+    groups.forEach((cards,key)=>{
+      if(!cards.length)return;
+      const left=Math.min(...cards.map(c=>c.offsetLeft))-28;
+      const top=Math.min(...cards.map(c=>c.offsetTop))-46;
+      const right=Math.max(...cards.map(c=>c.offsetLeft+c.offsetWidth))+28;
+      const bottom=Math.max(...cards.map(c=>c.offsetTop+c.offsetHeight))+24;
+      zoneMinX=Math.min(zoneMinX,left);
+      zoneMinY=Math.min(zoneMinY,top);
+      zoneMaxX=Math.max(zoneMaxX,right);
+      zoneMaxY=Math.max(zoneMaxY,bottom);
+      const info=scopeZoneMeta?.[key]||{};
+      const kind=info.kind||(key==='site'?'site':key==='unassigned'?'unassigned':'building');
+      const title=info.title||(key==='site'?'Site Analysis':key==='unassigned'?'Unassigned':key.slice('building:'.length));
+      const subtitle=info.subtitle||'';
+      const crossCount=Number(info.crossLinkCount)||0;
+      const countLabel=`${cards.length} ${cards.length===1?'node':'nodes'}`;
+      parts.push(`<div class="graph-scope-zone is-${escapeHtml(kind)}" data-scope-zone="${escapeHtml(key)}" style="left:${Math.max(0,left)}px;top:${Math.max(0,top)}px;width:${Math.max(120,right-Math.max(0,left))}px;height:${Math.max(90,bottom-Math.max(0,top))}px">
+        <div class="graph-scope-zone-header">
+          <span class="graph-scope-zone-badge">${escapeHtml(title)}</span>
+          ${subtitle?`<span class="graph-scope-zone-sub">${escapeHtml(subtitle)}</span>`:''}
+          <span class="graph-scope-zone-meta">${escapeHtml(countLabel)}</span>
+          ${crossCount>0?`<span class="graph-scope-zone-links">⇄ ${crossCount} cross-map</span>`:''}
+        </div>
+      </div>`);
+    });
+    scopeZonesLayer.innerHTML=parts.join('');
+    if(Number.isFinite(zoneMinX)){
+      const allCards=[...els.nodes.querySelectorAll('.graph-node')];
+      const baseMinX=allCards.length?Math.min(...allCards.map(c=>c.offsetLeft)):zoneMinX;
+      const baseMinY=allCards.length?Math.min(...allCards.map(c=>c.offsetTop)):zoneMinY;
+      const baseMaxX=allCards.length?Math.max(...allCards.map(c=>c.offsetLeft+c.offsetWidth)):zoneMaxX;
+      const baseMaxY=allCards.length?Math.max(...allCards.map(c=>c.offsetTop+c.offsetHeight)):zoneMaxY;
+      els.surface.dataset.contentMinX=String(Math.max(0,Math.min(baseMinX,zoneMinX)-14));
+      els.surface.dataset.contentMinY=String(Math.max(0,Math.min(baseMinY,zoneMinY)-14));
+      els.surface.dataset.contentMaxX=String(Math.max(baseMaxX,zoneMaxX)+14);
+      els.surface.dataset.contentMaxY=String(Math.max(baseMaxY,zoneMaxY)+14);
+    }
+  };
+  updateScopeZones();
 
   // Drag-only alignment aids, similar to editor smart guides. They never become graph data.
   let alignmentLayer=els.surface.querySelector('.graph-alignment-guides');
@@ -123,6 +196,30 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
       const d=pathForEdge(edge);
       if(d)path.setAttribute('d',d);
     });
+    els.svg.querySelectorAll('[data-edge-label-id]').forEach(group=>{
+      const edge=edges.find(e=>e.id===group.dataset.edgeLabelId);
+      if(!edge)return;
+      const a=nodeAnchor(edge.source,'out'),b=nodeAnchor(edge.target,'in');
+      if(!a||!b)return;
+      const mid=curveMidpoint(a.x,a.y,b.x,b.y);
+      group.setAttribute('transform',`translate(${mid.x.toFixed(1)},${mid.y.toFixed(1)})`);
+      const textEl=group.querySelector('text');
+      const rectEl=group.querySelector('rect');
+      if(textEl&&rectEl){
+        let tw=0,th=14;
+        try{
+          const bb=textEl.getBBox();
+          if(bb&&bb.width>0){tw=bb.width;th=bb.height||14;}
+        }catch{}
+        if(!tw)tw=Math.max(48,(textEl.textContent||'').length*5.8);
+        const pw=tw+16,ph=Math.max(19,th+6);
+        rectEl.setAttribute('x',String((-pw/2).toFixed(1)));
+        rectEl.setAttribute('y',String((-ph/2).toFixed(1)));
+        rectEl.setAttribute('width',String(pw.toFixed(1)));
+        rectEl.setAttribute('height',String(ph.toFixed(1)));
+      }
+    });
+    updateScopeZones();
   };
   requestAnimationFrame(redrawEdges);
 
@@ -161,6 +258,7 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
     if(hoveredWireId===id)return;
     hoveredWireId=id||null;
     visibleEdges.forEach(x=>x.classList.toggle('wire-hover',Boolean(id)&&x.dataset.edgeId===id));
+    els.svg.querySelectorAll('[data-edge-label-id]').forEach(g=>g.classList.toggle('wire-hover',Boolean(id)&&g.dataset.edgeLabelId===id));
   };
   const hitPaths=[...els.svg.querySelectorAll('.trace-edge-hit')];
   hitPaths.forEach(path=>{
@@ -175,6 +273,20 @@ export function renderGraph({nodes,edges,activeNodeId},els,{
       else onEdgeClick?.(id);
     });
     path.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
+  });
+  els.svg.querySelectorAll('.wire-cross-map-label').forEach(label=>{
+    const id=label.dataset.edgeLabelId;
+    label.addEventListener('pointerenter',()=>setWireHover(id));
+    label.addEventListener('pointerleave',()=>setWireHover(null));
+    label.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      e.preventDefault();e.stopPropagation();
+      if(!id)return;
+      setWireHover(id);
+      if(e.shiftKey) onEdgeQuickDisconnect?.(id);
+      else onEdgeClick?.(id);
+    });
+    label.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
   });
   els.svg.addEventListener('pointerleave',()=>setWireHover(null));
 
@@ -451,7 +563,12 @@ function edgeMarkup(e,activeNodeId,edges,selectedEdgeId,nodesById,showWireSignal
   const halo=isSelected?`<path data-edge-id="${e.id}" class="trace-edge-selection" vector-effect="non-scaling-stroke" d=""/>`:'';
   const visible=`<path data-edge-id="${e.id}" class="trace-edge ${active&&!selectedEdgeId?'active':''} ${isSelected?'selected':''} ${muted?'edge-muted':''} ${signalClass} ${statusClass} ${isCrossMap?'wire-cross-map':''}" vector-effect="non-scaling-stroke" d=""/>`;
   const hit=`<path data-edge-id="${e.id}" class="trace-edge-hit" vector-effect="non-scaling-stroke" d=""/>`;
-  return halo+visible+hit;
+  const noteFull=isCrossMap?String(e.meta?.relationNote||'').trim():'';
+  const noteShort=noteFull.length>28?`${noteFull.slice(0,27).trimEnd()}…`:noteFull;
+  const label=noteFull
+    ? `<g data-edge-label-id="${escapeHtml(e.id)}" class="wire-cross-map-label ${isSelected?'selected':''} ${muted?'edge-muted':''}" role="button" aria-label="Cross-map link note: ${escapeHtml(noteFull)}"><title>${escapeHtml(noteFull)}</title><rect rx="9" ry="9" x="-40" y="-10" width="80" height="20"></rect><text text-anchor="middle" dominant-baseline="central">⇄ ${escapeHtml(noteShort)}</text></g>`
+    : '';
+  return halo+visible+hit+label;
 }
 
 function isOnActivePath(edge,activeNodeId,edges){
@@ -723,6 +840,15 @@ function curvePath(x1,y1,x2,y2){
   const dx=Math.max(50,distance*.45);
   const direction=x2>=x1?1:-1;
   return `M ${x1} ${y1} C ${x1+(dx*direction)} ${y1}, ${x2-(dx*direction)} ${y2}, ${x2} ${y2}`;
+}
+
+function curveMidpoint(x1,y1,x2,y2){
+  const distance=Math.abs(x2-x1);
+  const dx=Math.max(50,distance*.45);
+  const dir=x2>=x1?1:-1;
+  const cx1=x1+dx*dir;
+  const cx2=x2-dx*dir;
+  return {x:0.125*x1+0.375*cx1+0.375*cx2+0.125*x2,y:0.5*(y1+y2)};
 }
 
 function escapeHtml(t=''){return String(t).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));}

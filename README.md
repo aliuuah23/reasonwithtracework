@@ -1,3 +1,33 @@
+# TRACEWORK — F3 (29 December 2026)
+
+**F3: Combined Project Map.** Built directly on the user-accepted F2.1 baseline. **F3 is not yet browser-tested or user-accepted. F4–F6 (Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
+
+- **Scope-banded swimlanes in `Aggregate map` (Original & Arrange):** Entering **Aggregate map** now separates **Site Analysis**, each individual **Building**, and any **Unassigned** nodes into stacked horizontal bands with soft translucent backdrop zones (aqua-teal for Site, violet-indigo for Buildings, slate for Unassigned). Each zone header displays the scope badge, optional Site name, node count, and `⇄ N cross-map` count. In **Arrange**, each band uses its own intra-band layout (so cross-map wires never pull Building nodes up into the Site row) while keeping framework columns aligned horizontally across bands.
+- **Combined `Site + <Building>` entry & scope selector:** Clicking **Aggregate map** from an active Building in a multi-building project opens straight into **`Site + <Building name> — Combined map`** (`COMBINED PROJECT MAP · SITE + <BUILDING NAME>`) and fits cleanly on screen. The scope dropdown inside `#aggregateControls` also offers **`All workspaces (Site + all buildings)`** and per-building **`Site + <Building name>`** pairs (showing node and `⇄` cross-map counts), alongside **`Site Analysis`**, **`All buildings`**, individual buildings, and **`Unassigned`**.
+- **On-canvas cross-map wire labels & layering:** Cross-map wires render above intra-map wires (with the selected wire always on top). Any cross-map link with a **Relationship note** displays a clickable midpoint pill (`⇄ <note>`) directly on the teal curve; hovering highlights both pill and wire, clicking opens **Preserved Site Provenance**, and Shift-click disconnects. Dragging nodes dynamically updates both wire curves, midpoint pills, and scope zone boundaries.
+- **Header & legend cross-map counts:** The **Aggregate map** header count appends `· ⇄ N cross-map` when cross-map wires are visible, and the legend bar adds a teal wire swatch chip (`⇄ N cross-map link(s)`).
+- **Focus map & Field map unchanged:** Scope zone backdrops and vertical band stacking apply only inside **Aggregate map**.
+- **Exact files changed (7):** `index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/core/storage.js`, `js/graph/map-export.js`, `js/ui/panels.js`, `data/*`, ontology, frameworks, and all D3.1/E1–F2.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_F3_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/graph.css`, `css/components.css`, `js/graph/graph-renderer.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`F3 — Combined Project Map`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test F3 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Homepage → **Show test projects ▾** → click **Site + Building · Short Test** (or reopen your saved copy from homepage **Your traces** → **Open** / top-nav **My Trace** → **Open** when no project is open). Confirm `Building A` opens in **Building Design** → **Focus map**.
+3. **Ensure at least one cross-map link with a note exists:** If your copy has none yet, select a `Building A` node (e.g. `Single column-free hall…`), click **＋ Link to site node** inside **Guidance → Cross-map site links**, pick a Site node, add a short **Relationship note** (e.g. `Aligns hall entry with shaded spine`), and confirm.
+4. **Combined `Site + Building A` entry:** While still in `Building A`, click **Aggregate map**.
+   - Confirm the title reads **`Site + Building A — Combined map`**, the filter bar reads **`COMBINED PROJECT MAP · SITE + BUILDING A`**, the branch count shows **`· ⇄ N cross-map`**, and the legend includes the teal wire chip **`⇄ N cross-map link(s)`**.
+   - Confirm **Site Analysis** appears in the upper aqua-teal dashed zone and **`Building A`** appears in the lower violet-indigo dashed zone (with **`Building B`** excluded until selected).
+5. **Cross-map wire midpoint label & clicking:** Confirm each teal cross-map wire with a **Relationship note** shows a teal **`⇄ <note>`** pill at its curve midpoint. Hover it to verify both pill and wire highlight; click the pill to verify **Guidance → Preserved Site Provenance** opens cleanly.
+6. **Scope switcher & `Arrange` alignment:** Open the scope dropdown inside the filter bar and select **`All workspaces (Site + all buildings)`**. Confirm all three stacked zones appear (**Site Analysis**, **`Building A`**, **`Building B`**) and the map auto-fits. Click **Arrange** and verify each band aligns into framework columns vertically without pulling Building nodes up into the Site band. Switch back to **`Site + Building A`** and back to **Original**.
+7. **Live dragging & zone resizing:** Drag one node slightly outward inside the **`Building A`** zone and confirm the dashed zone box, teal cross-map curve, and midpoint pill follow live. Confirm **Focus map** and **Field map** still show **no** zone backdrops.
+8. **Persistence & regression check:** Reload the page, reopen the Short Test from homepage **Your traces** → **Open** (or top-nav **My Trace** → **Open** with no project open), enter **Aggregate map**, and confirm zone headers, cross-map wires, midpoint labels, and **Preserved Site Provenance** persist with **zero console errors**.
+
+---
+
 # TRACEWORK — F2.1 (29 December 2026)
 
 **F2.1: Cross-map dropdown grouping, clear direction wording and linking fixes.** Refines F2 following live browser testing. **F2/F2.1 is not yet user-accepted. F3–F6 (Combined Project Map, Map Filters, Existing Map Controls & Saving Relationships audit) have not started.**
