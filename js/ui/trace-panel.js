@@ -57,11 +57,12 @@ export function renderTraceDashboard(state){
     }
     return {label:'Combined / Project',cls:''};
   };
+  const changedCount=drawingSequence.filter(item=>String(item?.changeSummary||'').trim()||String(item?.changeReasoning||'').trim()).length;
   const drawingCard=`<section class="trace-card" style="grid-column:1/-1">
     <div class="trace-drawing-head">
       <div><h3>Drawing / Event Sequence</h3></div>
       <div class="trace-drawing-head-meta">
-        <span class="trace-drawing-count">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}</span>
+        <span class="trace-drawing-count">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}${drawingSequence.length?` · ${changedCount} change${changedCount===1?'':'s'} logged`:''}</span>
         <button type="button" class="secondary-button compact" id="traceAddDrawingStageButton">＋ Add drawing stage</button>
       </div>
     </div>
@@ -71,6 +72,18 @@ export function renderTraceDashboard(state){
       const linkedNode=item.linkedNodeId?nodeById.get(item.linkedNodeId):null;
       const srcRef=String(item.sourceReference||'').trim();
       const note=String(item.note||'').trim();
+      const changeSummary=String(item.changeSummary||'').trim();
+      const changeReasoning=String(item.changeReasoning||'').trim();
+      const hasChange=Boolean(changeSummary||changeReasoning);
+      const prevStage=idx>0?drawingSequence[idx-1]:null;
+      const prevTitle=prevStage?shortText(prevStage.title||`Untitled drawing ${idx}`,46):'';
+      const changeBlock=hasChange
+        ?`<div class="trace-drawing-change-box">
+            ${prevStage?`<div class="trace-drawing-change-from">From Stage ${idx}: ${esc(prevTitle)}</div>`:`<div class="trace-drawing-change-from">Initial stage record</div>`}
+            ${changeSummary?`<div class="trace-drawing-change-row"><span class="trace-drawing-change-label">What changed:</span> ${esc(shortText(changeSummary,180))}</div>`:''}
+            ${changeReasoning?`<div class="trace-drawing-change-row"><span class="trace-drawing-change-label">Reasoning:</span> ${esc(shortText(changeReasoning,180))}</div>`:''}
+          </div>`
+        :`<button type="button" class="trace-drawing-record-btn" data-record-change="${esc(item.id)}">＋ ${prevStage?`Record change from Stage ${idx}`:'Record initial change / reasoning'}</button>`;
       return `<article class="trace-drawing-card" data-drawing-id="${esc(item.id)}">
         <div class="trace-drawing-thumb-wrap">
           <img class="trace-drawing-thumb" src="${esc(item.imageData||'')}" alt="${esc(item.title||`Stage ${idx+1} drawing`)}">
@@ -82,6 +95,7 @@ export function renderTraceDashboard(state){
             <span class="trace-workspace-badge ${sc.cls}">${esc(sc.label)}</span>
             <span class="trace-workspace-badge is-drawing">${esc(stageLabel)}</span>
           </div>
+          ${changeBlock}
           ${linkedNode?`<div class="trace-drawing-meta">Linked node: ${esc(shortText(linkedNode.label,68))}</div>`:''}
           ${note?`<p class="trace-drawing-note">${esc(shortText(note,140))}</p>`:''}
           ${srcRef?`<div class="trace-drawing-meta">Source: ${esc(shortText(srcRef,80))}</div>`:''}
@@ -97,7 +111,7 @@ export function renderTraceDashboard(state){
           </div>
         </div>
       </article>`;
-    }).join('')}</div>`:`<div class="trace-drawing-empty">No drawing stages yet. Add successive architectural drawings (PNG, JPEG or WebP) and associate each with a workspace scope and reasoning stage.</div>`}
+    }).join('')}</div>`:`<div class="trace-drawing-empty">No drawing stages yet. Add successive architectural drawings (PNG, JPEG or WebP) and associate each with a workspace scope, reasoning stage, and recorded changes.</div>`}
   </section>`;
   if(!nodes.length && !hasWorkspaceSummary){
     root.innerHTML=`${drawingCard}<div class="empty-state-card" style="grid-column:1/-1">Start a trace in the workspace and its reasoning history will appear here.</div>`;

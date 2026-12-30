@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=g1-drawing-event-sequence';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g2-drawing-changes';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -838,6 +838,23 @@ function renderReferenceInspector(node){
   // Reference cards are records of an image, not freeform text classification.
   const origin=String(node.meta?.sourceLabel||'designer');
   const readable=origin.charAt(0).toUpperCase()+origin.slice(1).replaceAll('-', ' ');
+  const stageId=node.meta?.drawingStageId;
+  if(stageId){
+    const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+    const idx=list.findIndex(d=>d.id===stageId);
+    const stage=idx>=0?list[idx]:null;
+    const prevStage=idx>0?list[idx-1]:null;
+    const changeSummary=String(stage?.changeSummary||'').trim();
+    const changeReasoning=String(stage?.changeReasoning||'').trim();
+    panel.dataset.inspectorKey=`drawing-stage:${node.id}:${stage?.updatedAt||node.updatedAt||''}`;
+    panel.innerHTML=`<div class="inspector-head"><span class="inspector-type is-drawing-stage">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''}</span><h3>${escapeHtml(node.label)}</h3><p>Source: ${escapeHtml(readable)}. Drawing and reasoning remain separately attributable.</p></div>
+      <div class="inspector-section"><h4>Drawing changes</h4>${prevStage?`<p class="inspector-muted">Comparing against Stage ${idx}: ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:`<p>No drawing change or reasoning recorded yet.</p>`}<div class="inspector-actions"><button type="button" class="primary-button compact" id="editSelectedDrawingStage">Edit drawing stage</button><button type="button" class="secondary-button" id="openSelectedReference">Preview</button><button type="button" class="secondary-button" id="addAnotherDrawingStage">Add another drawing</button></div></div>
+      <div class="inspector-section"><h4>Reference information</h4><p>${escapeHtml(node.meta?.sourceReference||'No citation or source details recorded yet.')}</p></div>`;
+    panel.querySelector('#editSelectedDrawingStage').onclick=()=>openDrawingStageModal({editId:stageId,focusChange:true});
+    panel.querySelector('#openSelectedReference').onclick=()=>openSavedArtifact(node);
+    panel.querySelector('#addAnotherDrawingStage').onclick=()=>openDrawingStageModal();
+    return;
+  }
   panel.dataset.inspectorKey=`image-reference:${node.id}:${node.updatedAt||''}`;
   panel.innerHTML=`<div class="inspector-head"><span class="inspector-type">Image / Reference</span><h3>${escapeHtml(node.label)}</h3><p>Source: ${escapeHtml(readable)}. Image and reasoning remain separately attributable.</p></div>
     <div class="inspector-section"><h4>Reference information</h4><p>${escapeHtml(node.meta?.sourceReference||'No citation or source details recorded yet.')}</p><div class="inspector-actions"><button type="button" class="primary-button compact" id="editSelectedReference">Edit reference</button><button type="button" class="secondary-button" id="openSelectedReference">Preview</button><button type="button" class="secondary-button" id="addLinkedReference">Add another image</button></div></div>`;
@@ -1931,7 +1948,7 @@ function renderGraphState(){
   });
   renderGraph({...state,nodes:sizedNodes,edges:scoped.edges},{surface:els.graphSurface,svg:els.graphEdges,nodes:els.graphNodes},{
     onNodeClick:(id,e)=>selectNode(id,e),
-    onNodeDoubleClick:id=>{ const node=getState().nodes.find(n=>n.id===id); if(node?.meta?.artifactKind==='image-reference')openImageReferenceUploader({editNodeId:id});else if(node?.meta?.artifactKind)openSavedArtifact(node);else if(node)editNode(node); },
+    onNodeDoubleClick:id=>{ const node=getState().nodes.find(n=>n.id===id); if(node?.meta?.artifactKind==='image-reference'&&node.meta?.drawingStageId)openDrawingStageModal({editId:node.meta.drawingStageId});else if(node?.meta?.artifactKind==='image-reference')openImageReferenceUploader({editNodeId:id});else if(node?.meta?.artifactKind)openSavedArtifact(node);else if(node)editNode(node); },
     onNodePreviewToggle:id=>{const node=getState().nodes.find(n=>n.id===id);if(node?.meta?.artifactKind)openSavedArtifact(node);else showSpatialReadForNode(id);},
     onNodeQuickLink:id=>openNodeQuickLink(id),
     onNodeCaseStudy:id=>showNodeCaseStudy(id),
@@ -3272,6 +3289,19 @@ function openSavedArtifact(node){
   if(!node?.meta?.artifactKind)return;
   if(node.meta.artifactKind==='image-reference'){
     const data=node.meta.imagePng||node.meta.imageData||'';
+    const stageId=node.meta.drawingStageId;
+    if(stageId){
+      const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+      const idx=list.findIndex(d=>d.id===stageId);
+      const stage=idx>=0?list[idx]:null;
+      const prevStage=idx>0?list[idx-1]:null;
+      const changeSummary=String(stage?.changeSummary||'').trim();
+      const changeReasoning=String(stage?.changeReasoning||'').trim();
+      openModal(`<div class="prop-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''} · ${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))}</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div>${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${prevStage?`<p><strong>Comparing against Stage ${idx}:</strong> ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:''}<p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editDrawingFromPreview">Edit drawing stage</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
+        m.querySelector('#editDrawingFromPreview').onclick=()=>{closeModal();openDrawingStageModal({editId:stageId});};
+      }});
+      return;
+    }
     openModal(`<div class="prop-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))} · Reference material; not a system-generated design.</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div><p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editReferenceFromPreview">Edit reference</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
       m.querySelector('#editReferenceFromPreview').onclick=()=>{closeModal();openImageReferenceUploader({editNodeId:node.id});};
     }});
@@ -3321,6 +3351,9 @@ function bindTraceDrawingActions(){
   root.querySelectorAll('[data-edit-drawing]').forEach(btn=>{
     btn.onclick=()=>openDrawingStageModal({editId:btn.dataset.editDrawing});
   });
+  root.querySelectorAll('[data-record-change]').forEach(btn=>{
+    btn.onclick=()=>openDrawingStageModal({editId:btn.dataset.recordChange,focusChange:true});
+  });
   root.querySelectorAll('[data-move-drawing]').forEach(btn=>{
     btn.onclick=()=>moveDrawingStage(btn.dataset.moveDrawing,Number(btn.dataset.moveDir));
   });
@@ -3359,22 +3392,30 @@ function deleteDrawingStage(id){
     }
   });
 }
-function openDrawingStageModal({editId=null}={}){
+function openDrawingStageModal({editId=null,focusChange=false}={}){
   const state=getState();
   if(!state.brief){toast('Open a project first.');return;}
   const list=Array.isArray(state.drawingSequence)?state.drawingSequence:[];
-  const existing=editId?list.find(d=>d.id===editId):null;
+  const existingIdx=editId?list.findIndex(d=>d.id===editId):-1;
+  const existing=existingIdx>=0?list[existingIdx]:null;
+  const prevIdx=existing?existingIdx-1:list.length-1;
+  const prevStage=prevIdx>=0?list[prevIdx]:null;
   const selected=(!existing&&state.activeNodeId)?state.nodes.find(n=>n.id===state.activeNodeId&&!n.meta?.artifactKind):null;
   const defaultScope=existing?.scope||(effectiveProjectWorkspace(state)==='site'?'site':(state.activeBuildingId?`building:${state.activeBuildingId}`:'project'));
   const defaultStage=existing?.reasoningStage||'consequence';
   const defaultLinkedNodeId=existing?.linkedNodeId||(selected?selected.id:'');
   const existingCanvasNode=existing?(state.nodes||[]).find(n=>n.id===existing.canvasNodeId||n.meta?.drawingStageId===existing.id):null;
+  const compareHint=prevStage?`<p class="drawing-compare-hint">Comparing against <strong>Stage ${prevIdx+1}: ${escapeHtml(prevStage.title||`Untitled drawing ${prevIdx+1}`)}</strong></p>`:'';
+  const changePlaceholder=prevStage?'e.g. Shifted courtyard entrance south to widen the shaded drop-off; optional':'No previous drawing yet — record the initial design move; optional';
   openModal(`<div class="prop-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Add a drawing stage (PNG, JPEG or WebP) to your Workspace and Drawing / Event Sequence. This is a visual source node, not an AI-generated proposition.</p>
   <div class="ref-upload-drop" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
   <div class="ref-preview" id="drawingStagePreview"></div>
   <label>Node title <input id="drawingStageTitle" placeholder="e.g. Ground floor massing v1" maxlength="180"></label>
   <label>Origin <select id="drawingStageOrigin"><option value="designer">Designer work</option><option value="participant">Participant-supplied (with permission)</option><option value="tutor">Tutor / reviewer</option><option value="precedent">Published precedent</option><option value="observation">Observation</option><option value="other">Other recorded source</option></select></label>
   <label>Attribution or reference <textarea id="drawingStageSource" rows="2" placeholder="Author, context, date, source; optional"></textarea></label>
+  ${compareHint}
+  <label>What changed from previous drawing <textarea id="drawingStageChangeSummary" rows="2" placeholder="${changePlaceholder}"></textarea></label>
+  <label>Reasoning behind this change <textarea id="drawingStageChangeReasoning" rows="2" placeholder="Why this change was made, linked constraint or evaluation; optional"></textarea></label>
   <div class="modal-actions"><button type="button" class="primary-button" id="drawingStageSave" ${existing?.imageData?'':'disabled'}>${existing?'Save changes':'Add drawing stage'}</button><button type="button" class="secondary-button" data-close-modal>Cancel</button></div></div>`,{
     onOpen:m=>{
       let data=existing?.imageData||null;
@@ -3384,7 +3425,10 @@ function openDrawingStageModal({editId=null}={}){
         m.querySelector('#drawingStageTitle').value=existing.title||'';
         m.querySelector('#drawingStageOrigin').value=existing.origin||existingCanvasNode?.meta?.sourceLabel||'designer';
         m.querySelector('#drawingStageSource').value=existing.sourceReference||'';
+        m.querySelector('#drawingStageChangeSummary').value=existing.changeSummary||'';
+        m.querySelector('#drawingStageChangeReasoning').value=existing.changeReasoning||'';
       }
+      if(focusChange){setTimeout(()=>m.querySelector('#drawingStageChangeSummary')?.focus(),30);}
       const processFile=file=>{
         if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Please choose a PNG, JPEG or WebP image.');return;}
         if(file.size>15_000_000){toast('Image is too large (maximum 15 MB).');return;}
@@ -3409,6 +3453,8 @@ function openDrawingStageModal({editId=null}={}){
         const title=m.querySelector('#drawingStageTitle').value.trim()||`Drawing stage ${list.length+1}`;
         const origin=m.querySelector('#drawingStageOrigin').value||'designer';
         const sourceReference=m.querySelector('#drawingStageSource').value.trim();
+        const changeSummary=m.querySelector('#drawingStageChangeSummary').value.trim();
+        const changeReasoning=m.querySelector('#drawingStageChangeReasoning').value.trim();
         const stageId=existing?.id||`drw-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
         const linkedNode=defaultLinkedNodeId?st.nodes.find(n=>n.id===defaultLinkedNodeId&&!n.meta?.artifactKind):null;
         const canvasMeta={
@@ -3440,6 +3486,8 @@ function openDrawingStageModal({editId=null}={}){
           canvasNodeId:existingCanvasNode?.id||canvasNode?.id||'',
           origin,
           note:existing?.note||'',
+          changeSummary,
+          changeReasoning,
           sourceReference,
           imageData:data,
           createdAt:existing?.createdAt||new Date().toISOString(),

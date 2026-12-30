@@ -1,3 +1,33 @@
+# TRACEWORK — G2 (30 December 2026)
+
+**G2: Drawing Changes.** Built directly on the user-accepted **G1.3** baseline (all G1.3 live browser tests passed). **G2 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**
+
+- **What changed & reasoning behind each change (`js/app.js`, `js/ui/trace-panel.js`, `css/components.css`):**
+  - Added two optional fields to `openDrawingStageModal()` (**`Add drawing stage`** / **`Edit drawing stage`**): **What changed from previous drawing** (`changeSummary`) and **Reasoning behind this change** (`changeReasoning`), plus a subtle comparison banner (`Comparing against Stage N: <title>`) whenever adding or editing Stage 2+.
+  - Stored both fields non-destructively on `state.drawingSequence` items (defaults to `''` for existing G1–G1.3 stages with zero migration; `note` stays preserved).
+  - Updated **`Drawing / Event Sequence`** in top-nav **`My Trace`** to show a `X changes logged` counter, amber-tinted change records with **`From Stage N`** labels (**What changed:** / **Reasoning:**), and a one-click **`＋ Record change from Stage N`** (or **`＋ Record initial change / reasoning`**) button when a stage has no recorded change yet.
+- **Drawing Stage inspector, preview & double-click (`js/app.js`):**
+  - Selecting a **Drawing Stage** node on the **Workspace** canvas now shows **`Drawing Stage · Stage N of M`**, its **`Drawing changes`** section, **`Edit drawing stage`**, **`Preview`**, and **`Add another drawing`** inside **`Guidance`**.
+  - Clicking **`Open drawing ↗`** now shows the stage's recorded changes and an **`Edit drawing stage`** button.
+  - Double-clicking a **Drawing Stage** node now opens **`Edit drawing stage`** directly (regular **`Image / Reference`** nodes continue opening **`Edit Image / Reference`**).
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G1.3 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G2 — Drawing Changes`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G2 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project (homepage → **Show test projects ▾** → **Site + Building · Short Test** or reopen a saved test copy from homepage **Your traces**).
+3. In **Workspace**, click **`＋ Drawing stage`** to add **Stage 1** (or double-click your existing **Drawing Stage** node to verify it opens **`Edit drawing stage`** instead of **`Edit Image / Reference`**).
+4. Add a **second** drawing stage via **`＋ Drawing stage`**. Confirm the modal displays **`Comparing against Stage 1: <title>`** and the two optional fields: **What changed from previous drawing** and **Reasoning behind this change**. Fill both in and click **`Add drawing stage`**.
+5. Select the **Stage 2** node on the **Workspace** canvas and check **Guidance**: confirm it displays **`Drawing Stage · Stage 2 of 2`**, **`Comparing against Stage 1`**, **What changed**, **Reasoning**, and **`Edit drawing stage`**. Click **`Open drawing ↗`** on the card and confirm the preview modal also displays the recorded change and reasoning.
+6. Open top-nav **`My Trace`** → **`Drawing / Event Sequence`**. Confirm the header shows **`2 stages · 1 change logged`** (or **`2 changes logged`** if Stage 1 has one), **Stage 2** shows the amber change box with **`From Stage 1`**, and **Stage 1** shows **`＋ Record initial change / reasoning`** if empty. Click **`←`** to reorder **Stage 2** to **Stage 1** and confirm the **`From Stage`** label updates dynamically to the new order.
+7. Hard refresh (**Ctrl + Shift + R**), reopen the test project, and confirm both drawing changes and reasoning persist cleanly with **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — G1.3 (29 December 2026)
 
 **G1.3: Distinct Drawing Stage Node Colour & My Trace Toolbar Cleanup.** Built directly on **G1.2**. **G1.3 is not yet deployed, browser-tested, or user-accepted. G2–G7 have not started.**
