@@ -199,6 +199,30 @@ const MAX_UNDO = 30;
 const projectMergeSelection=new Set();
 // Independent UI-only panel state. Never deletes or modifies a saved trace.
 const PANEL_PREF_KEY='tracework-panel-visibility-v1';
+// G2.1: Remember active view & project across browser refreshes within this tab.
+const LAST_VIEW_KEY='tracework-last-view-v1';
+function rememberCurrentView(view,projectId=''){
+  try{
+    if(!view||view==='landing')sessionStorage.removeItem(LAST_VIEW_KEY);
+    else sessionStorage.setItem(LAST_VIEW_KEY,JSON.stringify({view,projectId:projectId||''}));
+  }catch(_){}
+}
+function readRememberedView(){
+  try{
+    const parsed=JSON.parse(sessionStorage.getItem(LAST_VIEW_KEY)||'null');
+    if(!parsed||typeof parsed!=='object')return null;
+    const allowed=new Set(['workspace','pathways','trace','discussion']);
+    if(!allowed.has(parsed.view))return null;
+    return {view:parsed.view,projectId:typeof parsed.projectId==='string'?parsed.projectId:''};
+  }catch(_){return null;}
+}
+function updateManualSaveButton(){
+  const btn=document.getElementById('saveProjectNowButton');
+  if(!btn)return;
+  const hasProject=Boolean(getState().brief);
+  btn.classList.toggle('hidden',!hasProject);
+  btn.disabled=!hasProject;
+}
 const panelVisibility={source:true,inspector:true};
 function applyPanelVisibility(){
   const w=els.workspace;if(!w)return;
@@ -263,6 +287,7 @@ async function init(){
   renderProjectShelf();
   renderEmptyInspector();
   const params=new URLSearchParams(window.location.search);
+  const remembered=readRememberedView();
   if(params.get('resume')==='1'){
     const active=loadProject();
     if(active){
@@ -271,9 +296,25 @@ async function init(){
       const normalized=normalizeCrossMapEdgesOnLoad(active);
       if(stripped||normalized) saveProject(active);
       replaceState(active); enterApp(false);
+      if(remembered&&remembered.view!=='workspace'&&(!remembered.projectId||remembered.projectId===active.projectId))showView(remembered.view);
     }
     history.replaceState(null,'',window.location.pathname);
+  }else if(remembered){
+    const targetProject=remembered.projectId
+      ?listProjects().find(p=>p.projectId===remembered.projectId)||null
+      :(remembered.view==='trace'?null:loadProject());
+    if(targetProject&&targetProject.brief){
+      repairSharedInputs(targetProject);
+      const stripped=stripLegacyAggregateDemo(targetProject);
+      const normalized=normalizeCrossMapEdgesOnLoad(targetProject);
+      if(stripped||normalized) saveProject(targetProject);
+      replaceState(targetProject); enterApp(false);
+      if(remembered.view!=='workspace')showView(remembered.view);
+    }else if(remembered.view==='trace'){
+      showView('trace');
+    }
   }
+  updateManualSaveButton();
   subscribe(state => {
     if(!state.brief) return;
     setSaveStatus('Saving…',true);
@@ -318,6 +359,11 @@ function bindGlobalEvents(){
   $('#toggleInspectorPanel')?.addEventListener('click',()=>togglePanelVisibility('inspector'));
   $('#collapseSourcePanel')?.addEventListener('click',()=>togglePanelVisibility('source'));
   $('#collapseInspectorPanel')?.addEventListener('click',()=>togglePanelVisibility('inspector'));
+  $('#saveProjectNowButton')?.addEventListener('click',()=>{
+    if(!getState().brief){toast('Open a project first.');return;}
+    const saved=flushProjectSave({withViewport:true});
+    toast(saved?'Saved locally.':'Save failed — export your project.');
+  });
   // D3: clean initial project shelf, but allow explicit, separate restoration of
   // the 13-node and 42-node canonical examples. Never seed them automatically.
   $('#restoreShortExampleButton')?.addEventListener('click',()=>restoreCanonicalExample('short'));
@@ -765,8 +811,10 @@ function enterApp(autoSelect=true){
 
 function showLanding(){
   flushProjectSave({withViewport:true,silentStatus:true});
+  rememberCurrentView('landing','');
   closeNodeContext(); document.getElementById('traceCheckPopover')?.remove(); document.getElementById('nodeSearchPopover')?.remove(); document.getElementById('nodeStatusMenu')?.remove(); document.getElementById('nodeTypeMenu')?.remove(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus';
   els.app.classList.add('hidden'); els.landing.classList.remove('hidden'); renderProjectShelf();
+  updateManualSaveButton();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='workspace'));
 }
 
@@ -801,6 +849,8 @@ function showView(view){
   els.landing.classList.add('hidden');
   els.app.classList.remove('hidden');
   patchState({view},{silent:true});
+  rememberCurrentView(view,hasProject?getState().projectId:'');
+  updateManualSaveButton();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 
   const viewEls={
@@ -3297,7 +3347,7 @@ function openSavedArtifact(node){
       const prevStage=idx>0?list[idx-1]:null;
       const changeSummary=String(stage?.changeSummary||'').trim();
       const changeReasoning=String(stage?.changeReasoning||'').trim();
-      openModal(`<div class="prop-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''} · ${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))}</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div>${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${prevStage?`<p><strong>Comparing against Stage ${idx}:</strong> ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:''}<p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editDrawingFromPreview">Edit drawing stage</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
+      openModal(`<div class="prop-modal drawing-stage-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''} · ${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))}</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div>${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${prevStage?`<p><strong>Comparing against Stage ${idx}:</strong> ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:''}<p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editDrawingFromPreview">Edit drawing stage</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
         m.querySelector('#editDrawingFromPreview').onclick=()=>{closeModal();openDrawingStageModal({editId:stageId});};
       }});
       return;
@@ -3407,8 +3457,8 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
   const existingCanvasNode=existing?(state.nodes||[]).find(n=>n.id===existing.canvasNodeId||n.meta?.drawingStageId===existing.id):null;
   const compareHint=prevStage?`<p class="drawing-compare-hint">Comparing against <strong>Stage ${prevIdx+1}: ${escapeHtml(prevStage.title||`Untitled drawing ${prevIdx+1}`)}</strong></p>`:'';
   const changePlaceholder=prevStage?'e.g. Shifted courtyard entrance south to widen the shaded drop-off; optional':'No previous drawing yet — record the initial design move; optional';
-  openModal(`<div class="prop-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Add a drawing stage (PNG, JPEG or WebP) to your Workspace and Drawing / Event Sequence. This is a visual source node, not an AI-generated proposition.</p>
-  <div class="ref-upload-drop" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
+  openModal(`<div class="prop-modal drawing-stage-modal"><h2 id="modalTitle">${existing?'Edit drawing stage':'Add drawing stage'}</h2><p class="prop-disclosure">Add a drawing stage (PNG, JPEG or WebP) to your Workspace and Drawing / Event Sequence. This is a visual source node, not an AI-generated proposition.</p>
+  <div class="ref-upload-drop is-drawing-stage" id="drawingStageDrop" tabindex="0">${existing?'Keep the current drawing or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="drawingStageInput" accept="image/png,image/jpeg,image/webp"></div>
   <div class="ref-preview" id="drawingStagePreview"></div>
   <label>Node title <input id="drawingStageTitle" placeholder="e.g. Ground floor massing v1" maxlength="180"></label>
   <label>Origin <select id="drawingStageOrigin"><option value="designer">Designer work</option><option value="participant">Participant-supplied (with permission)</option><option value="tutor">Tutor / reviewer</option><option value="precedent">Published precedent</option><option value="observation">Observation</option><option value="other">Other recorded source</option></select></label>

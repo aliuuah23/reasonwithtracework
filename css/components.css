@@ -2483,3 +2483,96 @@ html.tutorial-tour-active{overflow:hidden}
 .inspector-drawing-change p:last-child {
   margin-bottom: 0;
 }
+
+/* G2.1: Warm amber/orange theme for Drawing Stage modals, insert box & cards + manual Save button */
+.compact-save-button {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+.ref-upload-drop.is-drawing-stage {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #92400e;
+}
+.ref-upload-drop.is-drawing-stage:hover,
+.ref-upload-drop.is-drawing-stage:focus-visible {
+  border-color: #b45309;
+  background: #fef3c7;
+  outline: none;
+}
+.ref-upload-drop.is-drawing-stage.dragover {
+  background: #fde68a;
+  border-color: #b45309;
+  color: #78350f;
+}
+.drawing-stage-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.drawing-stage-modal .ref-preview img,
+.drawing-stage-modal .reference-large-preview img {
+  border-color: rgba(217, 119, 6, .42);
+}
+.drawing-stage-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #78350f;
+  width: 100%;
+  box-sizing: border-box;
+}
+.drawing-stage-modal label input,
+.drawing-stage-modal label select,
+.drawing-stage-modal label textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text, #18202c);
+  background: #fff;
+  border: 1px solid rgba(217, 119, 6, .38);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.drawing-stage-modal label textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+.drawing-stage-modal label input:focus,
+.drawing-stage-modal label select:focus,
+.drawing-stage-modal label textarea:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .2);
+}
+.drawing-stage-modal .primary-button {
+  background: #b45309;
+  border-color: #92400e;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(180, 83, 9, .24);
+}
+.drawing-stage-modal .primary-button:hover:not(:disabled) {
+  background: #d97706;
+  border-color: #b45309;
+}
+.drawing-stage-modal .primary-button:disabled {
+  background: #e5c39c;
+  border-color: #d8b288;
+  color: #785531;
+  box-shadow: none;
+}
+.trace-drawing-card {
+  border-color: rgba(217, 119, 6, .32);
+}
+.trace-drawing-thumb-wrap {
+  background: #fffbeb;
+  border-bottom-color: rgba(217, 119, 6, .24);
+}

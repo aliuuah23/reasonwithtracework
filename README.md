@@ -1,3 +1,32 @@
+# TRACEWORK — G2.1 (30 December 2026)
+
+**G2.1: Drawing Stage Orange Theme, Refresh Stay-on-Page & Manual Save Button.** Built directly on **G2**. **G2.1 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**
+
+- **Orange/amber theme for all Drawing Stage boxes & insert box (`js/app.js`, `css/components.css`):**
+  - Restyled `#drawingStageDrop` (`.ref-upload-drop.is-drawing-stage`) in **`Add drawing stage`** / **`Edit drawing stage`** from green to warm amber/orange (`#fffbeb` background, `#d97706` dashed border, `#92400e` text, `#fde68a` dragover).
+  - Stacked all modal fields cleanly full-width inside `.drawing-stage-modal` with warm amber borders, focus rings, preview image border, and **`Save changes`** / **`Add drawing stage`** button styling.
+  - Warmed up **My Trace** **`Drawing / Event Sequence`** card borders and thumbnail backdrops to match. Regular **`Image / Reference`** modals remain unchanged in cool slate-teal.
+- **Refresh stays on the same page / workspace (`js/app.js`):**
+  - Stored `{ view, projectId }` in tab-scoped `sessionStorage` (`tracework-last-view-v1`) on view switches and cleared it when returning home via the **TRACEWORK** logo. Refreshing (**F5** / **Ctrl + Shift + R**) from **Workspace**, **Pathway Bank**, **My Trace**, or **Discussion** reopens the same project and view (including saved Workspace/Building/Map mode/zoom/scroll/hotspot).
+- **Manual **`Save`** button (`index.html`, `css/components.css`, `js/app.js`):**
+  - Restored compact **`Save`** (`#saveProjectNowButton`) beside **`Saved locally`** in the top bar whenever a project is open, calling `flushProjectSave({withViewport:true})` with toast feedback.
+- **Exact files changed (5):** `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G2 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_G2.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G2.1 — Drawing Stage Orange Theme, Refresh Stay-on-Page & Manual Save Button`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G2.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**). Confirm **`Save`** appears beside **`Saved locally`** in the top bar (and is hidden on the homepage).
+3. In **Workspace**, click **`Save`** and confirm the **`Saved locally.`** toast appears.
+4. Double-click a **Drawing Stage** node (or click **`＋ Drawing stage`**). Confirm the insert/drop box is **orange/amber** (not green), all fields stack cleanly full-width below the image preview, and **`Save changes`** / **`Add drawing stage`** is styled in warm amber. Also verify a regular **`Image / Reference`** modal remains cool green/slate-teal.
+5. Refresh the page (**F5** or **Ctrl + Shift + R**) directly from **Workspace** and confirm it stays on **Workspace** in the same project (same workspace/building/map mode). Switch to top-nav **`My Trace`**, refresh again, and confirm it stays on **`My Trace`**.
+6. Click the **TRACEWORK** logo to return home, refresh on the homepage, and confirm it stays on the homepage with **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — G2 (30 December 2026)
 
 **G2: Drawing Changes.** Built directly on the user-accepted **G1.3** baseline (all G1.3 live browser tests passed). **G2 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**
