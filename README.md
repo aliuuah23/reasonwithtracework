@@ -1,3 +1,36 @@
+# TRACEWORK — G8.1 (31 December 2026)
+
+**G8.1: Non-Pavilion Architectural Propositions & Pathway Bank Module Filter.** Built directly on **G8** (user confirmed G8 live tests 1–2 and 5–8 on 31 Dec 2026, shared a live screenshot showing G8 `M2 · ESTATE / BUILDING` cards active in Pathway Bank, and flagged that Architectural Propositions still fell back to pavilion wording/drawings for non-pavilion projects). **G8.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **Scale-aware Non-Pavilion Architectural Propositions (`js/reasoning/architectural-propositions.js`, `js/app.js`):**
+  - Added `detectProjectContext(state, nodes)` evaluating `projectName`, `brief`, `siteName`, `siteLocation`, `sitePlanningConstraints`, `siteObservations`, `siteBrief`, active building `name`/`notes`, `activeWorkspace`, and live non-artifact node labels.
+  - Prevents tropical terms like `"sheltered walkway"` or `"canopy"` from misclassifying estates or buildings as `'Pavilion'`. Explicit pavilion briefs (e.g., Pilot 01 `"campus pavilion"`) stay in `'pavilion'` mode with all original Pilot 01 drawings and wording preserved untouched.
+  - Added building-scale and estate-scale titles (`buildingNamed`, `estateNamed`), form descriptions (`buildingFormLabels`, `estateFormLabels`), secondary move summaries (`secondaryFormFor`), and feature sets (`featuresFor`), plus the missing `greenery` pattern entry across all maps and renderers.
+  - Updated `scoreStrategies()` tie-breaking so Singapore estate/building patterns (`pops`, `skyrise`, `transit`, `bluegreen`, `universal`, `mixeduse`) take precedence over legacy pavilion keys on non-pavilion projects.
+  - Expanded `briefChecks` beyond Pilot 01's 4 checks to include `Barrier-free / universal access`, `LUSH greenery / skyrise replacement`, `24-hour POPS / through-block permeability`, `Sheltered transit / Walk2Ride link`, `ABC Waters / flood resilience`, `Service & logistics separation`, and `Tropical daylight, shading & airflow`.
+  - Added dedicated non-pavilion Focus axonometric (`architecturalGraphicFor`) and schematic block plan (`architecturalSchemePlan`) renderers, plus dedicated non-pavilion Aggregate massing axonometric, plan, section, and elevation renderers (`PRECINCT CLUSTER`, `COURTYARD BLOCK`, `RADIAL / FINGER BLOCKS`, `LINEAR SPINE / PODIUM`, `TERRACED PODIUM-TOWER`).
+  - Kept `spec.fullPavilion` alongside `spec.isCompleteScheme`, `spec.projectScale`, and `spec.architecture` for full backwards compatibility with saved proposition nodes. Updated `propositionMarkdown()` and `openArchitecturalPropositions()` UI copy.
+- **Pathway Bank Module Filter Bar (`index.html`, `css/components.css`, `js/app.js`):**
+  - Added `#pathwayModuleBar` directly above `#pathwayGrid` showing instant counts and one-click filters: **`Matched to brief`**, **`All` (68)**, **`Starter` (6)**, **`M1 Urban` (12)**, **`M2 Regulatory` (14)**, **`M3 Estate` (10)**, **`M4 Building` (10)**, and **`M5 Empirical` (16)** (so users no longer have to scroll past the fold to reach `Browse all 68 pathways`).
+  - Updated `renderPathwayBlank()` copy to remove the `"your pavilion"` assumption.
+- **Preserved baselines & exact files changed (6):** Left `deployments/G7.2/`, `deployments/G8/`, `data/*`, `js/core/*`, `js/graph/*`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, Workspace **`⇩ Export map`** (`#exportMapButton`), ontology, frameworks, and saved traces untouched. Cache-buster bumped to `g8-1-non-pavilion-propositions`. Exact 6 files changed: `CHANGELOG.md`, `css/components.css`, `index.html`, `js/app.js`, `js/reasoning/architectural-propositions.js`, `README.md`.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G8.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`CHANGELOG.md`, `css/components.css`, `index.html`, `js/app.js`, `js/reasoning/architectural-propositions.js`, `README.md`). Commit to `main` as **`G8.1 — Non-Pavilion Architectural Propositions & Pathway Bank Module Filter`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G8.1 (keep existing traces safe; do not clear browser storage)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a non-pavilion project (e.g., **`Site + Building · Short Test`** or any estate/building trace) and click top-nav **`Pathway Bank`**. Confirm the new module filter bar appears above the cards with **`Matched to brief`**, **`All 68`**, **`Starter 6`**, **`M1 Urban 12`**, **`M2 Regulatory 14`**, **`M3 Estate 10`**, **`M4 Building 10`**, and **`M5 Empirical 16`**.
+3. Click **`M2 Regulatory 14`** (or search **`POPS`**). Click **`Inspect`** on **`POPS 24-Hour Accessibility, Sightlines & Seating`** (or any M2 card) and confirm **`Input`**, **`Interpretive demand`**, and clickable **`Official source ↗`** link render cleanly. Select a phrase in **Workspace** and click **`Use as starting point`** to confirm a provisional branch inserts cleanly.
+4. In **Workspace**, open **`Architectural Propositions`** on a non-pavilion project (even if its brief mentions `"sheltered walkway"` or `"canopy"`), switch to **`Design Studies`**, and confirm **Focus** studies show architectural massing/block plans with **no `"pavilion"` labels or park benches**.
+5. Switch the workspace map mode to **`Aggregate map`**, open **`Architectural Propositions`** → **`Design Studies`**, and confirm **`MASSING STUDY`** plates show architectural block massing (`PRECINCT CLUSTER`, `COURTYARD BLOCK`, `RADIAL / FINGER BLOCKS`, `LINEAR SPINE / PODIUM`, `TERRACED PODIUM-TOWER`), **`Massing, levels and spatial profile`**, and **no pavilion canopies or benches**.
+6. *(Optional preservation check)* Open a true pavilion trace (e.g., Pilot 01) and confirm **`Architectural Propositions`** still uses pavilion mode cleanly.
+7. Confirm **zero existing projects were modified or removed** and **zero Console errors** occurred throughout.
+
+---
+
 # TRACEWORK — G8 (31 December 2026)
 
 **G8: Singapore M1–M5 Repository & Pilot 01 Integration.** Built directly on **G7.2** (user confirmed E1–G7.2 are deployed, browser-tested, and accepted on 31 Dec 2026). **G8 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**

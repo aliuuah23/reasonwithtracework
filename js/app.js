@@ -2,7 +2,7 @@ import { recommendFrameworks } from './reasoning/framework-recommender.js';
 import { consultationMarkdown, consultationActions } from './reasoning/consultation-brief.js';
 import { traceImagePrompt, generatedImagePlate } from './reasoning/trace-image-prompts.js?v=d2.12';
 import { auditProject } from './core/project-audit.js?v=g7-json-export-recovery';
-import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=g8-sg-repository';
+import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=g8-1-non-pavilion-propositions';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
 import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g6-combined-map-export';
 import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
@@ -46,6 +46,7 @@ const els = {};
 let ontology = [];
 let pathways = [];
 let pathwayBankShowAll = false; // Visibility only; never changes saved project nodes.
+let pathwayBankModule = 'matched';
 let pathwayBankProjectId = null;
 let caseStudies = [];
 let pilotEvidence = {pairs:{},source:{}};
@@ -3081,8 +3082,10 @@ function renderPathwayBlank(){
   if(!root)return;
   const search=$('#pathwaySearch');
   if(search){search.value='';search.disabled=true;search.placeholder='Open a trace to search its pathways';search.closest('.search-field')?.classList.add('hidden');}
+  const bar=$('#pathwayModuleBar');
+  if(bar){bar.classList.add('hidden');bar.innerHTML='';}
   const context=$('#pathwayContextNote');if(context)context.textContent='Open a project with its own brief to explore and insert illustrative reasoning routes.';
-  root.innerHTML=emptySubview('Open a design brief first','The Pathway Bank belongs to the active workspace. Open your pavilion or another project to see examples in relation to its brief.');
+  root.innerHTML=emptySubview('Open a design brief first','The Pathway Bank belongs to the active workspace. Open a project to see examples in relation to its brief.');
   wireEmptyStateActions(root);
 }
 
@@ -3117,8 +3120,9 @@ function renderDiscussionBlank(){
 
 async function renderPathwayCards(query=''){
   const state=getState();
+  const bar=$('#pathwayModuleBar');
   if(!state.brief){renderPathwayBlank();return;}
-  if(pathwayBankProjectId!==state.projectId){pathwayBankProjectId=state.projectId;pathwayBankShowAll=false;const field=$('#pathwaySearch');if(field)field.value='';query='';}
+  if(pathwayBankProjectId!==state.projectId){pathwayBankProjectId=state.projectId;pathwayBankShowAll=false;pathwayBankModule='matched';const field=$('#pathwaySearch');if(field)field.value='';query='';}
   const search=$('#pathwaySearch');
   if(search){search.disabled=false;search.placeholder='Search examples in this project…';search.closest('.search-field')?.classList.remove('hidden');}
   const hot=state.hotspots?.find(h=>h.id===state.selectedHotspotId);
@@ -3128,17 +3132,53 @@ async function renderPathwayCards(query=''){
   const matches=await searchPathways(searchText);
   const ranked=rankPathwaysForBrief(matches,state);
   const relevant=ranked.filter(item=>item.score>0);
-  const display=searchText||pathwayBankShowAll||!relevant.length?ranked:relevant;
   const root=$('#pathwayGrid'); if(!root)return;
   if(!getState().brief || getState().projectId!==state.projectId)return; // Skip stale async response after switching projects.
+
+  const isStarter=p=>!p.module;
+  const countMod=mod=>matches.filter(p=>mod==='starter'?isStarter(p):p.module===mod).length;
+  const chips=[];
+  if(!searchText && relevant.length>0)chips.push({id:'matched',label:'Matched to brief',count:relevant.length});
+  chips.push(
+    {id:'all',label:'All',count:ranked.length},
+    {id:'starter',label:'Starter',count:countMod('starter')},
+    {id:'M1',label:'M1 Urban',count:countMod('M1')},
+    {id:'M2',label:'M2 Regulatory',count:countMod('M2')},
+    {id:'M3',label:'M3 Estate',count:countMod('M3')},
+    {id:'M4',label:'M4 Building',count:countMod('M4')},
+    {id:'M5',label:'M5 Empirical',count:countMod('M5')}
+  );
+  if(searchText && pathwayBankModule==='matched')pathwayBankModule='all';
+  if(!searchText && pathwayBankModule==='matched' && !relevant.length)pathwayBankModule='all';
+  if(bar){
+    bar.classList.remove('hidden');
+    bar.innerHTML=chips.map(c=>`<button type="button" class="pathway-filter-chip ${pathwayBankModule===c.id?'active':''}" data-pathway-module="${c.id}" role="tab" aria-selected="${pathwayBankModule===c.id}">${escapeHtml(c.label)} <span>${c.count}</span></button>`).join('');
+    bar.querySelectorAll('[data-pathway-module]').forEach(btn=>btn.onclick=()=>{
+      pathwayBankModule=btn.dataset.pathwayModule||'all';
+      pathwayBankShowAll=(pathwayBankModule==='all');
+      renderPathwayCards(search?.value||'');
+    });
+  }
+
+  let display;
+  if(pathwayBankModule==='matched' && !searchText && relevant.length){
+    display=pathwayBankShowAll?ranked:relevant;
+  }else if(pathwayBankModule==='starter'){
+    display=ranked.filter(item=>isStarter(item.pathway));
+  }else if(['M1','M2','M3','M4','M5'].includes(pathwayBankModule)){
+    display=ranked.filter(item=>item.pathway.module===pathwayBankModule);
+  }else{
+    display=ranked;
+  }
+
   root.innerHTML=display.length
     ? display.map(item=>pathCard(item.pathway,item.label)).join('')
-    : `<div class="empty-state-card">${searchText?'No pathways match this search. Try flexibility, privacy, community, shelter, threshold, POPS, LUSH, GFA, MRT, setback, or Pilot 01.':'No illustrative pathways are available. Your project remains unchanged.'}</div>`;
-  if(!searchText && relevant.length && relevant.length<ranked.length){
+    : `<div class="empty-state-card">${searchText?'No pathways match this search. Try flexibility, privacy, community, shelter, threshold, POPS, LUSH, GFA, MRT, setback, or Pilot 01.':'No pathways in this module filter. Choose All to inspect all pathways.'}</div>`;
+  if(!searchText && pathwayBankModule==='matched' && relevant.length && relevant.length<ranked.length){
     const more=document.createElement('div');more.style.gridColumn='1 / -1';more.style.textAlign='center';
     const button=document.createElement('button');button.type='button';button.className='secondary-button';
     button.textContent=pathwayBankShowAll?'Show related pathways only':`Browse all ${ranked.length} pathways (${ranked.length-relevant.length} beyond brief cues)`;
-    button.addEventListener('click',()=>{pathwayBankShowAll=!pathwayBankShowAll;renderPathwayCards(search?.value||'');});
+    button.addEventListener('click',()=>{pathwayBankModule='all';pathwayBankShowAll=true;renderPathwayCards(search?.value||'');});
     more.appendChild(button);root.appendChild(more);
   }
   root.querySelectorAll('[data-inspect-path]').forEach(b=>b.onclick=()=>inspectPathway(display.find(item=>item.pathway.id===b.dataset.inspectPath)?.pathway));
@@ -4163,7 +4203,7 @@ function openArchitecturalPropositions({startTab='digest'}={}){
     };
     const showDetail=i=>{
       selected=i;const {spec,svg}=choices[i];
-      output.innerHTML=`<div class="prop-comparison-tools"><button type="button" class="secondary-button compact" id="propBackToAll">← Back to all ${choices.length} options</button>${choices.length>1?`<label class="prop-choose-label">Pathway <select id="propChoosePath">${choices.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} · ${escapeHtml(x.spec.concept)}</option>`).join('')}</select></label>`:''}</div><h3>${escapeHtml(spec.title)}</h3><p class="prop-disclosure">${spec.fullPavilion?'Complete design study from one pathway':'Exploratory form study from project reasoning'}: ${escapeHtml(spec.layout)}. ${spec.translation==='speculative'?'This geometry is a system-proposed alternative. ':''}Documented support ${spec.documentedScore} points; not structurally, climatically or spatially verified.</p><div class="prop-render" id="propDetailRender"></div><div class="prop-annotation-list">${spec.annotations.map(a=>`<p><strong>${escapeHtml(a.heading)}:</strong> ${escapeHtml(a.form)}<br><em>${escapeHtml(a.grounded?'Recorded source: '+a.sourceText:'System assumption — needs designer review')}</em></p>`).join('')}</div><div class="prop-inline-actions"><button type="button" class="secondary-button compact" id="propSaveSingleSvg">Save SVG</button><button type="button" class="secondary-button compact" id="propPrintSingle">Print rationale sheet</button><button type="button" class="secondary-button compact" id="propMdSingle">Markdown rationale</button><button type="button" class="secondary-button compact" id="propCopyPrompt">Copy full-trace image prompt</button><button type="button" class="primary-button compact" id="propGenerateModel">Generate with image model</button><button type="button" class="primary-button compact" id="propInsertSingle">Insert image node</button></div>`;
+      output.innerHTML=`<div class="prop-comparison-tools"><button type="button" class="secondary-button compact" id="propBackToAll">← Back to all ${choices.length} options</button>${choices.length>1?`<label class="prop-choose-label">Pathway <select id="propChoosePath">${choices.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} · ${escapeHtml(x.spec.concept)}</option>`).join('')}</select></label>`:''}</div><h3>${escapeHtml(spec.title)}</h3><p class="prop-disclosure">${escapeHtml(spec.architecture||'Architectural Project')} · ${(spec.isCompleteScheme??spec.fullPavilion)?'Complete design study from one pathway':'Exploratory massing study from project reasoning'}: ${escapeHtml(spec.layout)}. ${spec.translation==='speculative'?'This geometry is a system-proposed alternative. ':''}Documented support ${spec.documentedScore} points; not structurally, climatically or spatially verified.</p><div class="prop-render" id="propDetailRender"></div><div class="prop-annotation-list">${spec.annotations.map(a=>`<p><strong>${escapeHtml(a.heading)}:</strong> ${escapeHtml(a.form)}<br><em>${escapeHtml(a.grounded?'Recorded source: '+a.sourceText:'System assumption — needs designer review')}</em></p>`).join('')}</div><div class="prop-inline-actions"><button type="button" class="secondary-button compact" id="propSaveSingleSvg">Save SVG</button><button type="button" class="secondary-button compact" id="propPrintSingle">Print rationale sheet</button><button type="button" class="secondary-button compact" id="propMdSingle">Markdown rationale</button><button type="button" class="secondary-button compact" id="propCopyPrompt">Copy full-trace image prompt</button><button type="button" class="primary-button compact" id="propGenerateModel">Generate with image model</button><button type="button" class="primary-button compact" id="propInsertSingle">Insert image node</button></div>`;
       output.querySelector('#propDetailRender').innerHTML=svg;
       output.querySelector('#propCopyPrompt').onclick=async()=>{
         const prompt=traceImagePrompt(ctx.state,spec);
@@ -4204,7 +4244,7 @@ function openArchitecturalPropositions({startTab='digest'}={}){
       const view=choices.slice(0,showCount);
       if(!view.length){output.innerHTML='<p class="prop-disclosure">This trace does not yet contain a documented spatial move. Add a Spatial Consequence to generate a source-led proposal rather than an arbitrary building.</p>';return;}
       const tied=showAggregate?all.filter(x=>x.score===view.at(-1)?.spec.documentedScore).length:0;
-      output.innerHTML=`<div class="prop-comparison-tools"><div><strong>${view.length} ${showAggregate?'distinct architectural form studies':'complete pathway design studies'}</strong><p class="prop-disclosure">${showAggregate?`Three to five differentiated form studies from project reasoning. The system may suggest alternative geometry from the same original thought; those options are not new participant records.`:`Each selectable path produces one complete design study, combining documented secondary moves rather than showing disconnected gestures.`}</p></div><div class="prop-inline-actions"><button type="button" class="secondary-button compact ${layout==='all'?'prop-active-layout':''}" id="propAllLayout">Compare side by side</button><button type="button" class="secondary-button compact ${layout==='single'?'prop-active-layout':''}" id="propSingleLayout">One at a time</button>${showAggregate&&all.length>3?`<button type="button" class="secondary-button compact" id="propToggleAll">${showCount===3?'Show up to 5':'Show 3'}</button>`:''}<button type="button" class="secondary-button compact" id="propPrintCompare">Print comparison</button><button type="button" class="primary-button compact" id="propPlaceBoard">Place design studies on map ↗</button></div></div><div class="prop-grid ${layout==='single'?'prop-grid-single':'prop-grid-compare'}">${(layout==='single'?view.slice(selected,selected+1):view).map((x,index)=>{const i=layout==='single'?selected:index;return `<article class="prop-option"><div class="prop-option-heading"><strong>${showAggregate?'FORM STUDY '+(i+1):'PATHWAY STUDY '+(i+1)}</strong><span>${x.spec.translation==='speculative'?'System alternative':`${x.spec.documentedScore} trace points`}</span></div><div class="prop-thumb" data-visual-index="${i}"></div><h3>${escapeHtml(x.spec.concept)}</h3><p class="prop-source-line"><b>Spatial move:</b> ${escapeHtml(x.spec.sourceStatement||'No recorded spatial move')}</p><p class="prop-disclosure">${x.spec.recordedClaims} sourced features · ${x.spec.assumptions.length} stated assumptions ${x.spec.fullPavilion?`· ${(x.spec.secondaryMoves||[]).length} other spatial move(s)`:''}</p><div class="prop-inline-actions"><button type="button" class="primary-button compact" data-prop-index="${i}">Inspect, export or insert →</button></div></article>`;}).join('')}</div>${layout==='single'&&view.length>1?`<div class="prop-inline-actions"><button type="button" id="propPrevSingle" class="secondary-button compact">← Previous</button><button type="button" id="propNextSingle" class="secondary-button compact">Next →</button></div>`:''}<p class="prop-disclosure">Trace scores describe documentary completeness, never design merit. Drawings are source-linked design studies, not replicas of participant work or validated built projects.</p>`;
+      output.innerHTML=`<div class="prop-comparison-tools"><div><strong>${view.length} ${showAggregate?'distinct architectural massing studies':'complete pathway design studies'}</strong><p class="prop-disclosure">${showAggregate?`Three to five differentiated massing studies from project reasoning. The system may suggest alternative geometry from the same original thought; those options are not new participant records.`:`Each selectable path produces one complete design study, combining documented secondary moves rather than showing disconnected gestures.`}</p></div><div class="prop-inline-actions"><button type="button" class="secondary-button compact ${layout==='all'?'prop-active-layout':''}" id="propAllLayout">Compare side by side</button><button type="button" class="secondary-button compact ${layout==='single'?'prop-active-layout':''}" id="propSingleLayout">One at a time</button>${showAggregate&&all.length>3?`<button type="button" class="secondary-button compact" id="propToggleAll">${showCount===3?'Show up to 5':'Show 3'}</button>`:''}<button type="button" class="secondary-button compact" id="propPrintCompare">Print comparison</button><button type="button" class="primary-button compact" id="propPlaceBoard">Place design studies on map ↗</button></div></div><div class="prop-grid ${layout==='single'?'prop-grid-single':'prop-grid-compare'}">${(layout==='single'?view.slice(selected,selected+1):view).map((x,index)=>{const i=layout==='single'?selected:index;return `<article class="prop-option"><div class="prop-option-heading"><strong>${showAggregate?'MASSING STUDY '+(i+1):'PATHWAY STUDY '+(i+1)}</strong><span>${x.spec.translation==='speculative'?'System alternative':`${x.spec.documentedScore} trace points`}</span></div><div class="prop-thumb" data-visual-index="${i}"></div><h3>${escapeHtml(x.spec.concept)}</h3><p class="prop-source-line"><b>Spatial move:</b> ${escapeHtml(x.spec.sourceStatement||'No recorded spatial move')}</p><p class="prop-disclosure">${escapeHtml(x.spec.architecture||'Architectural Project')} · ${x.spec.recordedClaims} sourced features · ${x.spec.assumptions.length} stated assumptions ${(x.spec.isCompleteScheme??x.spec.fullPavilion)?`· ${(x.spec.secondaryMoves||[]).length} other spatial move(s)`:''}</p><div class="prop-inline-actions"><button type="button" class="primary-button compact" data-prop-index="${i}">Inspect, export or insert →</button></div></article>`;}).join('')}</div>${layout==='single'&&view.length>1?`<div class="prop-inline-actions"><button type="button" id="propPrevSingle" class="secondary-button compact">← Previous</button><button type="button" id="propNextSingle" class="secondary-button compact">Next →</button></div>`:''}<p class="prop-disclosure">Trace scores describe documentary completeness, never design merit. Drawings are source-linked design studies, not replicas of participant work or validated built projects.</p>`;
       output.querySelector('#propAllLayout').onclick=()=>{layout='all';renderComparison();};
       output.querySelector('#propSingleLayout').onclick=()=>{layout='single';selected=Math.min(selected,view.length-1);renderComparison();};
       const toggler=output.querySelector('#propToggleAll');if(toggler)toggler.onclick=()=>{showCount=showCount===3?Math.min(5,all.length):3;selected=0;renderComparison();};

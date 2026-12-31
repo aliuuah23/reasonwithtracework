@@ -27,10 +27,75 @@ const patterns={
   universal:/barrier.free|universal design|step.free|accessible route|ramp gradient|tactile|nursing room|accessible lift/i,
   mixeduse:/mixed.use|podium.tower|vertical stacking|club sandwich|transfer deck|service separation|loading bay|structural grid|side core|enterprise district/i
 };
-const named={movement:'Clear-spine pavilion',privacy:'Privacy-gradient pavilion',capacity:'Expandable-occupation pavilion',climate:'Porous climatic pavilion',duration:'Temporal-zoning pavilion',social:'Individual / collective pavilion',pockets:'Distributed-pause pavilion',court:'Courtyard pavilion',tier:'Terraced forum',adaptable:'Reconfigurable pavilion',pops:'Civic POPS through-block plaza',skyrise:'LUSH skyrise-terrace block',transit:'Walk2Ride transit-spine hub',bluegreen:'ABC Waters blue-green precinct',universal:'Universal barrier-free threshold',mixeduse:'Stacked mixed-use estate block',generic:'Open shelter study'};
-const formLabels={movement:'Clear route with edge occupation',privacy:'Graduated screens and recessed seating',capacity:'Fixed perimeter + deployable seats',climate:'Ventilated canopy, open perimeter and selective shade',duration:'Quick perches at entry, longer-stay seating deeper within',social:'Quiet individual edge with shared central forum',pockets:'Multiple small occupation pockets',court:'Roof surrounding an open central court',tier:'Tiered occupation',adaptable:'Loose-fit reconfigurable arrangement',pops:'Porous 24-hour POPS plaza with active edges and clear sightlines',skyrise:'Stepped podium and communal sky terraces meeting LUSH replacement',transit:'Sheltered Walk2Ride spine integrating MRT link and cycling path',bluegreen:'Bioretention rain gardens, swales and raised flood-resilient plaza',universal:'Gentle step-free ramped civic threshold with accessible core',mixeduse:'Active podium, landscaped buffer deck, upper tower and isolated servicing',generic:'Undetermined spatial arrangement'};
+const named={movement:'Clear-spine pavilion',privacy:'Privacy-gradient pavilion',capacity:'Expandable-occupation pavilion',climate:'Porous climatic pavilion',duration:'Temporal-zoning pavilion',social:'Individual / collective pavilion',pockets:'Distributed-pause pavilion',court:'Courtyard pavilion',tier:'Terraced forum',adaptable:'Reconfigurable pavilion',greenery:'Planted canopy pavilion',pops:'Civic POPS through-block plaza',skyrise:'LUSH skyrise-terrace block',transit:'Walk2Ride transit-spine hub',bluegreen:'ABC Waters blue-green precinct',universal:'Universal barrier-free threshold',mixeduse:'Stacked mixed-use estate block',generic:'Open shelter study'};
+const buildingNamed={movement:'Clear-spine circulation block',privacy:'Acoustic & privacy-zoned block',capacity:'Flexible-capacity floorplate',climate:'Passively ventilated tropical block',duration:'Threshold-to-core spatial sequence',social:'Individual & collective programme zoning',pockets:'Clustered activity bays',court:'Courtyard-centred building block',tier:'Stepped atrium / terraced forum',adaptable:'Loose-fit modular floorplate',greenery:'Biophilic planted envelope',pops:'Civic POPS through-block plaza',skyrise:'LUSH skyrise-terrace block',transit:'Walk2Ride transit-spine hub',bluegreen:'ABC Waters blue-green precinct',universal:'Universal barrier-free threshold',mixeduse:'Stacked mixed-use estate block',generic:'Spatial organisation study'};
+const estateNamed={movement:'Continuous precinct pedestrian spine',privacy:'Public-to-private precinct gradient',capacity:'Overflow civic realm & flexible courts',climate:'Wind-corridor & shaded estate massing',duration:'Active edge to quiet precinct core',social:'Shared civic heart & quiet precinct edges',pockets:'Network of precinct plazas & nodes',court:'Perimeter-block courtyard precinct',tier:'Multi-level terraced estate deck',adaptable:'Modular expandable estate parcels',greenery:'Green spine & ecological corridor',pops:'Civic POPS through-block plaza',skyrise:'LUSH skyrise-terrace block',transit:'Walk2Ride transit-spine hub',bluegreen:'ABC Waters blue-green precinct',universal:'Universal barrier-free threshold',mixeduse:'Stacked mixed-use estate block',generic:'Estate spatial organisation study'};
+
+const formLabels={movement:'Clear route with edge occupation',privacy:'Graduated screens and recessed seating',capacity:'Fixed perimeter + deployable seats',climate:'Ventilated canopy, open perimeter and selective shade',duration:'Quick perches at entry, longer-stay seating deeper within',social:'Quiet individual edge with shared central forum',pockets:'Multiple small occupation pockets',court:'Roof surrounding an open central court',tier:'Tiered occupation',adaptable:'Loose-fit reconfigurable arrangement',greenery:'Integrated landscape planting and tree canopy',pops:'Porous 24-hour POPS plaza with active edges and clear sightlines',skyrise:'Stepped podium and communal sky terraces meeting LUSH replacement',transit:'Sheltered Walk2Ride spine integrating MRT link and cycling path',bluegreen:'Bioretention rain gardens, swales and raised flood-resilient plaza',universal:'Gentle step-free ramped civic threshold with accessible core',mixeduse:'Active podium, landscaped buffer deck, upper tower and isolated servicing',generic:'Undetermined spatial arrangement'};
+const buildingFormLabels={movement:'Continuous circulation spine flanked by active programme bays',privacy:'Acoustic and visual buffer layers stepping from public frontage to quiet rooms',capacity:'Modular structural grid with expandable shared floorplate zones',climate:'Deep shading ledges, cross-ventilation breezeways and porous tropical envelope',duration:'Public lobby threshold stepping inward to deeper focused spaces',social:'Shared central hall/atrium paired with quieter perimeter rooms',pockets:'Clustered activity bays linked by informal social pockets',court:'Perimeter building wings framing a daylit central courtyard',tier:'Stepped atrium terraces connecting multi-level civic and study decks',adaptable:'Loose-fit modular bay grid with demountable partitions and flexible cores',greenery:'Planted terraces, deep facade planters and shaded biophilic edges',pops:'Porous 24-hour POPS plaza with active edges and clear sightlines',skyrise:'Stepped podium and communal sky terraces meeting LUSH replacement',transit:'Sheltered Walk2Ride spine integrating MRT link and cycling path',bluegreen:'Bioretention rain gardens, swales and raised flood-resilient plaza',universal:'Gentle step-free ramped civic threshold with accessible core',mixeduse:'Active podium, landscaped buffer deck, upper tower and isolated servicing',generic:'Undetermined building massing and spatial layout'};
+const estateFormLabels={movement:'Unobstructed precinct pedestrian spine linking transit, plazas and active frontages',privacy:'Layered estate gradient from lively civic boundary to quieter inner precinct',capacity:'Flexible civic courts and overflow public realm absorbed within plot boundaries',climate:'Staggered estate massing aligning wind corridors and continuous shaded arcades',duration:'Active roadside frontages grading into calmer inner community spaces',social:'Shared civic heart framed by quieter residential or work edges',pockets:'Network of interconnected precinct plazas and shaded pocket courts',court:'Perimeter-block precinct enclosing landscaped shared courtyards',tier:'Multi-level terraced public deck linking ground plane and elevated walkways',adaptable:'Modular estate parcels with expandable infill bays and clear service corridors',greenery:'Continuous ecological green spine connecting parks, roofs and streetscape',pops:'Porous 24-hour POPS plaza with active edges and clear sightlines',skyrise:'Stepped podium and communal sky terraces meeting LUSH replacement',transit:'Sheltered Walk2Ride spine integrating MRT link and cycling path',bluegreen:'Bioretention rain gardens, swales and raised flood-resilient plaza',universal:'Gentle step-free ramped civic threshold with accessible core',mixeduse:'Active podium, landscaped buffer deck, upper tower and isolated servicing',generic:'Undetermined estate massing and precinct framework'};
+
+const SG_STRATEGIES=new Set(['pops','skyrise','transit','bluegreen','universal','mixeduse']);
+function strategyTitle(key,projectScale='pavilion'){
+  if(projectScale==='estate')return estateNamed[key]||estateNamed.generic;
+  if(projectScale==='building')return buildingNamed[key]||buildingNamed.generic;
+  return named[key]||named.generic;
+}
+function formLabelFor(key,projectScale='pavilion'){
+  if(projectScale==='estate')return estateFormLabels[key]||estateFormLabels.generic;
+  if(projectScale==='building')return buildingFormLabels[key]||buildingFormLabels.generic;
+  return formLabels[key]||formLabels.generic;
+}
+function secondaryFormFor(key,projectScale='pavilion'){
+  if(projectScale==='pavilion'){
+    return {privacy:'Graduated edge screening and seating intimacy',social:'Individual / collective occupation zones',movement:'An independent through-route',capacity:'Reconfigurable seating within shelter',climate:'Passive shade and ventilation layers',duration:'Short-stay perches versus deeper occupation',pockets:'Clustered smaller pause places',court:'Open planted centre',tier:'Changes of level for occupation',adaptable:'Moveable occupation modules',greenery:'Integrated landscape planting and shade trees',pops:'Porous 24-hour civic POPS plaza',skyrise:'Stepped LUSH sky terraces and rooftop greenery',transit:'Sheltered Walk2Ride transit and cycling spine',bluegreen:'ABC Waters rain gardens and flood-resilient plaza',universal:'Continuous barrier-free ramp and universal core',mixeduse:'Stacked mixed-use podium with isolated servicing'}[key];
+  }
+  if(projectScale==='estate'){
+    return {privacy:'Public-to-private precinct buffer gradient',social:'Shared civic heart with quieter precinct edges',movement:'Continuous pedestrian through-block spine',capacity:'Flexible overflow courts and civic aprons',climate:'Wind-corridor massing and shaded arcades',duration:'Active frontage stepping to calm inner courts',pockets:'Linked pocket plazas across parcels',court:'Shared landscaped courtyard blocks',tier:'Multi-level terraced estate deck',adaptable:'Modular expandable precinct parcels',greenery:'Continuous planted ecological corridor',pops:'Porous 24-hour civic POPS plaza',skyrise:'Stepped LUSH sky terraces and rooftop greenery',transit:'Sheltered Walk2Ride transit and cycling spine',bluegreen:'ABC Waters rain gardens and flood-resilient plaza',universal:'Continuous barrier-free ramp and universal core',mixeduse:'Stacked mixed-use podium with isolated servicing'}[key];
+  }
+  return {privacy:'Acoustic and visual privacy buffer zones',social:'Shared central hall with quieter perimeter rooms',movement:'Clear circulation spine separate from rooms',capacity:'Modular expandable floorplate bays',climate:'Cross-ventilation breezeways and deep shading ledges',duration:'Public lobby threshold stepping to quiet core',pockets:'Clustered activity bays and social pockets',court:'Daylit central courtyard void',tier:'Stepped atrium terraces and connected levels',adaptable:'Loose-fit modular grid and demountable partitions',greenery:'Planted terraces and biophilic facade edges',pops:'Porous 24-hour civic POPS plaza',skyrise:'Stepped LUSH sky terraces and rooftop greenery',transit:'Sheltered Walk2Ride transit and cycling spine',bluegreen:'ABC Waters rain gardens and flood-resilient plaza',universal:'Continuous barrier-free ramp and universal core',mixeduse:'Stacked mixed-use podium with isolated servicing'}[key];
+}
+
+function detectProjectContext(state={},nodes=[]){
+  const activeBuilding=Array.isArray(state?.buildings)?state.buildings.find(b=>b.id===state.activeBuildingId):null;
+  const metaText=[
+    state?.projectName,
+    state?.brief,
+    state?.siteName,
+    state?.siteLocation,
+    state?.sitePlanningConstraints,
+    state?.siteObservations,
+    state?.siteBrief,
+    activeBuilding?.name,
+    activeBuilding?.notes
+  ].map(text).filter(Boolean).join(' ');
+  const nodeText=(nodes||[]).filter(sourceNode).map(n=>text(n.label)).join(' ');
+  const combinedText=`${metaText} ${nodeText}`.trim();
+  const nonPavilionOverride=/\b(?:district|estate|precinct|enterprise|eco-district|business park|master plan|mixed.use|integrated hub|community hub|town hub|club sandwich|multi.storey|multi.building|tower|podium|punggol|jurong|sungei kadut|woodleigh|woodlands|tampines|kampung admiralty|pops|walk2ride|abc waters|housing|hdb|bto|hospital|learning hall)\b/i.test(metaText);
+  const isExplicitPavilion=/\bpavilion\b|garden shelter|temporary shelter|open-air shelter|campus pavilion/i.test(metaText) && !nonPavilionOverride;
+  let architecture='Architectural Project';
+  if(/mixed.use|integrated hub|community hub|town hub|club sandwich|civic hub/i.test(metaText))architecture='Integrated Hub';
+  else if(/district|estate|precinct|enterprise|eco-district|business park|master plan|punggol|jurong|sungei kadut|woodleigh|woodlands|tampines|kampung admiralty/i.test(metaText))architecture='Estate District';
+  else if(state?.activeWorkspace==='site' && !isExplicitPavilion)architecture='Site / Estate Precinct';
+  else if(isExplicitPavilion)architecture='Pavilion';
+  else if(/campus|university|polytechnic|hospital|health campus|medical/i.test(metaText))architecture='Campus';
+  else if(/industrial|factory|logistics|warehouse|manufacturing/i.test(metaText))architecture='Industrial Estate';
+  else if(/museum|gallery|civic|theatre|auditorium|library|community centre/i.test(metaText))architecture='Civic / Cultural Building';
+  else if(/housing|residential|hdb|bto|condo|dwelling|apartments?|flats?/i.test(metaText))architecture='Residential Block';
+  else if(/school|classroom|learning hall|learning centre|education/i.test(metaText))architecture='Learning Building';
+  else if(/plaza|public realm|public space|\bpops\b|waterfront|park|promenade/i.test(metaText))architecture='Public Realm';
+
+  const estateCue=/\b(?:district|estate|precinct|enterprise|eco-district|business park|master plan|punggol|jurong|sungei kadut|woodleigh|woodlands|tampines|kampung admiralty|pops|walk2ride|abc waters|multi.building)\b/i.test(combinedText);
+  const projectScale=architecture==='Pavilion'
+    ?'pavilion'
+    :(state?.activeWorkspace==='site'||['Estate District','Site / Estate Precinct','Campus','Industrial Estate','Public Realm'].includes(architecture)||estateCue)
+      ?'estate'
+      :'building';
+  return {architecture,projectScale,isExplicitPavilion,metaText,combinedText};
+}
+
 function decisive(nodes){return nodes.filter(n=>live(n)&&['consequence','interpretation','note'].includes(n.type));}
-function scoreStrategies(nodes){
+function scoreStrategies(nodes,projectScale='building'){
   const strategies=Object.keys(named).filter(k=>k!=='generic');
   const scores=Object.fromEntries(strategies.map(k=>[k,0]));
   const sources=Object.fromEntries(strategies.map(k=>[k,[]]));
@@ -46,16 +111,27 @@ function scoreStrategies(nodes){
     }
   }
   // Priority is conditional on documentary specificity rather than aesthetic preference.
-  const ordered=Object.keys(scores).sort((a,b)=>scores[b]-scores[a]||strategies.indexOf(a)-strategies.indexOf(b));
+  // For non-pavilion projects, Singapore estate/building patterns break ties ahead of legacy keys.
+  const ordered=Object.keys(scores).sort((a,b)=>{
+    if(scores[b]!==scores[a])return scores[b]-scores[a];
+    if(projectScale!=='pavilion'){
+      const sgDiff=Number(SG_STRATEGIES.has(b))-Number(SG_STRATEGIES.has(a));
+      if(sgDiff)return sgDiff;
+    }
+    return strategies.indexOf(a)-strategies.indexOf(b);
+  });
   const choice=ordered[0]&&scores[ordered[0]]>=3?ordered[0]:'generic';
   return {choice,scores,sources,ordered};
 }
-function buildingType(brief){const b=text(brief).toLowerCase();return /pavilion|canopy|shelter/.test(b)?'Pavilion':/mixed.use|integrated hub|community hub|town hub|club sandwich/.test(b)?'Integrated hub':/district|estate|precinct|enterprise|eco-district|business park/.test(b)?'Estate district':/campus|university/.test(b)?'Campus':/industrial|factory|logistics/.test(b)?'Industrial estate':/library/.test(b)?'Library':/house|housing|dwelling/.test(b)?'Housing':/school|classroom/.test(b)?'Learning space':/plaza|public space|park|pops/.test(b)?'Public realm':'Architectural project';}
-function optionScore(nodes,edges){
+function buildingType(brief,state=null,nodes=[]){
+  if(state)return detectProjectContext(state,nodes).architecture;
+  return detectProjectContext({brief},nodes).architecture;
+}
+function optionScore(nodes,edges,projectScale='building'){
   const kept=nodes.filter(n=>live(n)&&n.type!=='input');
   const types=new Set(kept.map(n=>n.type));
   const relevant=kept.filter(n=>n.type==='consequence');
-  const scored={spatialMove:Math.min(6,relevant.length*3),grounding:types.has('grounding')?2:0,interpretation:types.has('interpretation')?1:0,evaluation:types.has('evaluation')?2:0,goal:types.has('goal')?1:0,links:Math.min(4,edges.filter(e=>e.status!=='rejected'&&!e.meta?.artifact).length),specificity:scoreStrategies(kept).choice==='generic'?0:2};
+  const scored={spatialMove:Math.min(6,relevant.length*3),grounding:types.has('grounding')?2:0,interpretation:types.has('interpretation')?1:0,evaluation:types.has('evaluation')?2:0,goal:types.has('goal')?1:0,links:Math.min(4,edges.filter(e=>e.status!=='rejected'&&!e.meta?.artifact).length),specificity:scoreStrategies(kept,projectScale).choice==='generic'?0:2};
   return {score:Object.values(scored).reduce((a,b)=>a+b,0),criteria:scored};
 }
 function pathFromRoot(root,nodes,edges){
@@ -74,6 +150,7 @@ export function supportedOptions(state,scoped,max=12,{selectedRootId=null}={}){
   const nodes=(scoped?.nodes||state.nodes||[]).filter(sourceNode),edges=(scoped?.edges||state.edges||[]).filter(e=>!e.meta?.artifact);
   const working=nodes.filter(n=>n.type!=='input'&&live(n));
   if(!working.length)return [];
+  const {projectScale}=detectProjectContext(state,nodes);
   const branchMap=new Map();
   for(const n of working){const k=n.branchId||'untagged';if(!branchMap.has(k))branchMap.set(k,[]);branchMap.get(k).push(n);}
   let groups=[];
@@ -104,18 +181,18 @@ export function supportedOptions(state,scoped,max=12,{selectedRootId=null}={}){
     }
   }
   const results=groups.map(g=>{
-    const included=g.nodes.filter(sourceNode);const valid=scoreStrategies(included.filter(n=>n.type!=='input')).choice!=='generic' && included.some(n=>n.type==='consequence'||n.type==='note');
+    const included=g.nodes.filter(sourceNode);const valid=scoreStrategies(included.filter(n=>n.type!=='input'),projectScale).choice!=='generic' && included.some(n=>n.type==='consequence'||n.type==='note');
     if(!valid)return null;
     const candidateNodes=included.filter(n=>n.type!=='input');
     const move=candidateNodes.find(n=>n.type==='consequence'&&live(n))||candidateNodes.find(live)||candidateNodes[0];
-    const {score,criteria}=optionScore(included,g.edges);
-    const strategy=scoreStrategies(candidateNodes);
+    const {score,criteria}=optionScore(included,g.edges,projectScale);
+    const strategy=scoreStrategies(candidateNodes,projectScale);
     return {...g,title:(move?.label||'Unresolved route').slice(0,160),sourceIds:included.map(n=>n.id),score,criteria,strategy:strategy.choice,documentedNodes:candidateNodes.filter(live).length,rejected:!candidateNodes.some(live)};
   }).filter(Boolean).sort((a,b)=>b.score-a.score||b.documentedNodes-a.documentedNodes||a.id.localeCompare(b.id));
   return results.slice(0,max);
 }
 
-// D2.4: Keep whole-pavilion pathways and speculative project-scale translations distinct.
+// D2.4: Keep whole-project pathways and speculative project-scale translations distinct.
 // Alternatives here are SYSTEM translations, never new participant-authored branches.
 // Whole-map synthesis: combinations come from the entire visible Aggregate network,
 // not just a hotspot or a single branch. This is deterministic procedural inference;
@@ -124,7 +201,8 @@ export function aggregateFormOptions(state,scoped,{min=3,max=5}={}){
  const nodes=(scoped?.nodes||state.nodes||[]).filter(sourceNode).filter(live);
  const edges=(scoped?.edges||state.edges||[]).filter(e=>e.status!=='rejected'&&!e.meta?.artifact);
  if(!nodes.some(n=>n.type==='consequence'||n.type==='interpretation'||n.type==='note'))return [];
- const analysis=scoreStrategies(nodes);
+ const {projectScale}=detectProjectContext(state,nodes);
+ const analysis=scoreStrategies(nodes,projectScale);
  // The visible framework changes how supported evidence is prioritised, not what
  // participants are claimed to have said. Unsupported themes stay unsupported.
  const lens=state.frameworkId||'tracework';
@@ -193,7 +271,7 @@ export function aggregateFormOptions(state,scoped,{min=3,max=5}={}){
   const evidence=nodes.filter(n=>supporting.has(n.id));
   const evidenceIds=new Set(evidence.map(n=>n.id));
   const relevantEdges=edges.filter(e=>evidenceIds.has(e.source)&&evidenceIds.has(e.target));
-  const {score,criteria}=optionScore(evidence,relevantEdges);
+  const {score,criteria}=optionScore(evidence,relevantEdges,projectScale);
   const usedSourceIds=new Set();
   const components=[primary,secondary].filter(Boolean).map(k=>{
     const candidates=primaryNodes(k).sort((a,b)=>Number(b.type==='consequence')-Number(a.type==='consequence'));
@@ -202,7 +280,7 @@ export function aggregateFormOptions(state,scoped,{min=3,max=5}={}){
     return {key:k,score:analysis.scores[k],sourceId:chosen?.id||null,sourceText:chosen?.label||'',sameSource:!!chosen&&[...usedSourceIds].filter(id=>id===chosen.id).length>1};
   });
   result.push({id:`aggregate-combination-${i+1}`,strategy:primary,
-   title:secondary?`${formLabels[primary]} + ${formLabels[secondary]}`:formLabels[primary],
+   title:secondary?`${formLabelFor(primary,projectScale)} + ${formLabelFor(secondary,projectScale)}`:formLabelFor(primary,projectScale),
    formalVariant:family,aggregateThemes:components,aggregateNetworkCount:nodes.length,
    linkedEvidence:pairedConnected,sourceIds:[...evidenceIds],
    translation:secondary&&!pairedConnected?'speculative':'source-led',
@@ -210,8 +288,8 @@ export function aggregateFormOptions(state,scoped,{min=3,max=5}={}){
  }
  return result;
 }
-function expressedMoves(nodes){
-  const analysis=scoreStrategies(nodes.filter(live));
+function expressedMoves(nodes,projectScale='building'){
+  const analysis=scoreStrategies(nodes.filter(live),projectScale);
   return analysis.ordered.filter(k=>analysis.scores[k]>=3 && (analysis.sources[k]||[]).length)
     .map(k=>({key:k,score:analysis.scores[k],source:analysis.sources[k][0]}));
 }
@@ -220,26 +298,8 @@ function strategicNotes(strategy,nodes){
   const source=nodes.find(n=>live(n)&&n.type==='consequence'&&pattern?.test(n.label))||nodes.find(n=>live(n)&&n.type==='interpretation'&&pattern?.test(n.label));
   return source||nodes.find(n=>live(n)&&n.type==='consequence')||null;
 }
-export function makePropositionSpec({state,scoped,mode='focus-map',option=null,ordinal=1}){
-  const all=(option?.nodes||scoped?.nodes||[]).filter(sourceNode);
-  const nodes=all.filter(live);
-  const analysis=scoreStrategies(nodes);const strategy=option?.strategy||analysis.choice;
-  const moves=expressedMoves(nodes), secondary=moves.filter(m=>m.key!==strategy).slice(0,5);
-  const lead=strategicNotes(strategy,nodes);
-  const aggregateThemes=mode==='aggregate'?(option?.aggregateThemes||[]):[];
-  const architecture=buildingType(state.brief);
-  const brief=text(state.brief);
-  const checks=[
-    {key:'seating',label:'20 additional seats',active:/\b(?:20|twenty)\s+(?:additional|more|extra)?\s*seats|(?:add|additional|more)\s+(?:20|twenty)\s+seats/i.test(brief)},
-    {key:'route',label:'Unobstructed main route',active:/unobstruct|main\s+(?:pedestrian\s+)?route|circulation.*clear|clear.*(?:route|passage)/i.test(brief)},
-    {key:'shelter',label:'Sheltered footprint unchanged',active:/sheltered footprint|without increasing.*(?:footprint|shelter)|no larger sheltered/i.test(brief)},
-    {key:'occupation',label:'Individual and group use',active:/individual.*group|group.*individual|both.*(?:individual|group)/i.test(brief)}
-  ].filter(x=>x.active);
-  const strategyName=architecture==='Pavilion'?named[strategy]:named[strategy].replace(' pavilion',' spatial study');
-  const title=mode==='aggregate'
-    ?`Form study ${String(ordinal).padStart(2,'0')} · ${formLabels[strategy].split(' and ')[0]}`
-    :`${architecture} ${String(ordinal).padStart(2,'0')} · ${strategyName}`;
-  const featureDefinitions={
+function featuresFor(strategy,projectScale='pavilion'){
+  const pavilionFeatures={
     movement:[['Movement','Continuous through-route kept independent of occupation','movement'],['Occupation','Seating is concentrated in lateral pockets','movement'],['Shelter','Linear shelter spans route and edge pockets',null]],
     privacy:[['Gradient','Screens thicken from open edge to sheltered niches','privacy'],['Occupation','Partially recessed benches sit beyond screen layers','privacy'],['Shelter','Raised roof retains a collective spatial canopy',null]],
     capacity:[['Capacity','Fixed perimeter bench is supplemented by deployable seats','capacity'],['Movement','A dedicated clear passage limits loose furniture deployment','movement'],['Shelter','Increased occupation stays within the existing roof outline','capacity']],
@@ -250,6 +310,7 @@ export function makePropositionSpec({state,scoped,mode='focus-map',option=null,o
     court:[['Void','An unroofed centre makes an outdoor room','court'],['Movement','Covered ring mediates circulation around the void',null],['Occupation','Perimeter benches face the planted centre',null]],
     tier:[['Levels','Tiered seating gives multiple heights and collective outlook','tier'],['Circulation','Open side access avoids a stepped through-route',null],['Shelter','Canopy frames the terraced seating section',null]],
     adaptable:[['Adaptation','Freestanding movable modules permit reconfiguration','adaptable'],['Movement','A fixed movement corridor contains rearrangement',null],['Shelter','A stable roof covers alternative layouts',null]],
+    greenery:[['Greenery','Trees and planting integrate with seating and sheltered edges','greenery'],['Shade','Canopy overlaps landscape pockets without obstructing routes',null],['Threshold','Planted edge softens boundary transitions',null]],
     pops:[['Public plaza','Open 24-hour POPS plaza frames direct through-block sightlines','pops'],['Active edge','Retail or civic frontages flank shaded seating zones','pops'],['Shelter','High open canopy delivers tropical sun and rain comfort',null]],
     skyrise:[['Sky terraces','Stacked landscaped decks deliver LUSH replacement area','skyrise'],['Greenery','Deep planters and shade trees buffer west-facing facades','skyrise'],['Movement','Lift-accessible communal sky gardens connect stacked wings',null]],
     transit:[['Transit spine','Continuous sheltered Walk2Ride link joins MRT and precinct','transit'],['Active mobility','Dedicated cycling lane runs separated from walking flow','transit'],['Threshold','Deep arrival apron absorbs peak commuter interchange',null]],
@@ -258,7 +319,79 @@ export function makePropositionSpec({state,scoped,mode='focus-map',option=null,o
     mixeduse:[['Stacking','Active podium base supports quiet upper tower across buffer deck','mixeduse'],['Grid & core','Modular structural grid aligns vertical load paths and side cores','mixeduse'],['Servicing','Isolated back-of-house loading bay keeps public realm conflict-free',null]],
     generic:[['Unresolved form','The trace does not yet specify a spatial move',null]]
   };
-  const annotations=featureDefinitions[strategy].map(([heading,form,key])=>{
+  const buildingFeatures={
+    movement:[['Circulation spine','Continuous through-corridor kept independent of active rooms','movement'],['Programme bays','Occupied rooms and shared bays align along both edges','movement'],['Colonnade edge','Shaded ground frontage frames legible entry points',null]],
+    privacy:[['Acoustic gradient','Buffer corridors and louvred screens step toward quiet rooms','privacy'],['Quiet wing','Deep acoustic-zoned rooms sit away from public street edge','privacy'],['Frontage','Transparent active lobby anchors public arrival threshold',null]],
+    capacity:[['Modular grid','Repeatable structural bays allow internal walls to expand or open','capacity'],['Circulation core','Dedicated core and corridor keep overflow legible and safe','movement'],['Shared deck','Flexible upper/ground hall absorbs peak occupancy loads','capacity']],
+    climate:[['Breezeway','Split blocks align prevailing wind through shaded central void','climate'],['Shading ledges','Deep horizontal fins and eaves temper tropical sun and rain','climate'],['Cross-ventilation','Narrow floorplate depth supports daylight and airflow',null]],
+    duration:[['Public threshold','Active ground lobby absorbs quick drop-in and interchange','duration'],['Quiet core','Deeper study or work wings sustain longer-duration focus','duration'],['Transition zone','Shaded atrium mediates movement between both time scales',null]],
+    social:[['Shared atrium','Central collective hall anchors gathering and visual links','social'],['Perimeter rooms','Quiet individual wings flank the active core without isolation','social'],['Threshold','Open galleries and stairs link shared and focused zones',null]],
+    pockets:[['Activity bays','Articulated blocks create distinct programmatic bays','pockets'],['Pocket courts','Intervening courts separate noisy and quiet uses without corridors',null],['Link bridges','Selective upper decks connect clusters as one building',null]],
+    court:[['Central court','Perimeter wings enclose a daylit planted courtyard void','court'],['Gallery ring','Covered arcade mediates movement around the open core',null],['Active wings','Opaque services stay outer; living/learning rooms face in',null]],
+    tier:[['Terraced deck','Stepped atrium levels connect civic ground and upper study floors','tier'],['Side access','Continuous ramp/core path bypasses stepped social forum',null],['Daylight slot','Elevated roof clerestory washes deep terraced section',null]],
+    adaptable:[['Loose-fit bays','Repeatable structural frame supports interchangeable infill volumes','adaptable'],['Fixed spine','Permanent service and circulation core locks infrastructure','movement'],['Demountable walls','Internal layouts shift without altering primary structure',null]],
+    greenery:[['Green spine','Central planted corridor threads landscape through building wings','greenery'],['Sky planters','Deep perimeter planters shade facades and temper microclimate',null],['Biophilic edge','Planted thresholds connect indoor rooms to outdoor ground',null]],
+    pops:pavilionFeatures.pops,
+    skyrise:pavilionFeatures.skyrise,
+    transit:pavilionFeatures.transit,
+    bluegreen:pavilionFeatures.bluegreen,
+    universal:pavilionFeatures.universal,
+    mixeduse:pavilionFeatures.mixeduse,
+    generic:[['Unresolved massing','The trace does not yet specify a building-scale spatial move',null]]
+  };
+  const estateFeatures={
+    movement:[['Pedestrian spine','Continuous through-block estate spine links plots and transit','movement'],['Active frontages','Mixed-use block edges animate the primary walking route','movement'],['Porous crossings','Cross-links break long parcels into walkable blocks',null]],
+    privacy:[['Precinct gradient','Buffer blocks and green strips step from street to inner plots','privacy'],['Quiet core','Sensitive or residential wings occupy protected inner edges','privacy'],['Civic threshold','Lively perimeter interface manages public arrival and noise',null]],
+    capacity:[['Overflow courts','Flexible civic plazas absorb peak precinct events and crowd flow','capacity'],['Clear spine','Primary public axis stays free of temporary precinct clutter','movement'],['Parcel reserve','Buildable footprint accommodates future phased expansion','capacity']],
+    climate:[['Wind corridor','Staggered estate blocks align prevailing breezes through gaps','climate'],['Shaded arcades','Continuous covered ground edges keep walking thermally comfortable','climate'],['Microclimate','Tree canopy and narrow block heights limit heat-island buildup',null]],
+    duration:[['Active edge','High-turnover retail and transit frontage lines main street','duration'],['Inner precinct','Calmer civic and workplace plots occupy deeper block zones','duration'],['Transition court','Intermediate shaded plaza mediates public movement',null]],
+    social:[['Civic heart','Shared precinct hub anchors cross-community gathering','social'],['Quiet edges','Perimeter parcels support focused study, work or living','social'],['Threshold','Open sightlines link public heart to neighbouring estates',null]],
+    pockets:[['Plaza network','Articulated parcels frame linked pocket plazas and courts','pockets'],['Walkable grain','Multiple smaller routes distribute pedestrian load',null],['Shaded edges','Active ground floors support distinct micro-destinations',null]],
+    court:[['Perimeter blocks','Multi-building edges define sheltered shared courtyards','court'],['Ground portals','Porous entry arches keep courtyards publicly legible',null],['Landscape core','Car-free planted interior serves adjacent wings',null]],
+    tier:[['Multi-level deck','Terraced estate podium connects ground and elevated links','tier'],['Step-free route','Continuous sloped paths integrate level changes across plots',null],['Public outlook','Upper civic decks overlook precinct streets and greenery',null]],
+    adaptable:[['Modular parcels','Regular estate grid permits phased infill and future reuse','adaptable'],['Service spine','Dedicated infrastructure corridor keeps future plots flexible',null],['Shared public realm','Permanent plaza network anchors changing building programmes',null]],
+    greenery:[['Ecological spine','Continuous planted corridor connects parks and urban edges','greenery'],['Tree canopy','Layered street and court planting cools pedestrian routes',null],['Water-green link','Landscape corridor pairs shading with stormwater management',null]],
+    pops:pavilionFeatures.pops,
+    skyrise:pavilionFeatures.skyrise,
+    transit:pavilionFeatures.transit,
+    bluegreen:pavilionFeatures.bluegreen,
+    universal:pavilionFeatures.universal,
+    mixeduse:pavilionFeatures.mixeduse,
+    generic:[['Unresolved precinct','The trace does not yet specify an estate-scale spatial move',null]]
+  };
+  const table=projectScale==='estate'?estateFeatures:projectScale==='building'?buildingFeatures:pavilionFeatures;
+  return table[strategy]||table.generic;
+}
+
+export function makePropositionSpec({state,scoped,mode='focus-map',option=null,ordinal=1}){
+  const all=(option?.nodes||scoped?.nodes||[]).filter(sourceNode);
+  const nodes=all.filter(live);
+  const projectCtx=detectProjectContext(state,nodes);
+  const {architecture,projectScale}=projectCtx;
+  const analysis=scoreStrategies(nodes,projectScale);const strategy=option?.strategy||analysis.choice;
+  const moves=expressedMoves(nodes,projectScale), secondary=moves.filter(m=>m.key!==strategy).slice(0,5);
+  const lead=strategicNotes(strategy,nodes);
+  const aggregateThemes=mode==='aggregate'?(option?.aggregateThemes||[]):[];
+  const brief=projectCtx.metaText;
+  const checks=[
+    {key:'seating',label:'20 additional seats',active:/\b(?:20|twenty)\s+(?:additional|more|extra)?\s*seats|(?:add|additional|more)\s+(?:20|twenty)\s+seats/i.test(brief)},
+    {key:'route',label:'Unobstructed main route',active:/unobstruct|main\s+(?:pedestrian\s+)?route|circulation.*clear|clear.*(?:route|passage)/i.test(brief)},
+    {key:'shelter',label:'Sheltered footprint unchanged',active:/sheltered footprint|without increasing.*(?:footprint|shelter)|no larger sheltered/i.test(brief)},
+    {key:'occupation',label:'Individual and group use',active:/individual.*group|group.*individual|both.*(?:individual|group)/i.test(brief)},
+    {key:'barrierFree',label:'Barrier-free / universal access',active:/barrier.free|universal design|accessible|step.free|wheelchair|ramp/i.test(projectCtx.combinedText)},
+    {key:'lush',label:'LUSH greenery / skyrise replacement',active:/\blush\b|\blra\b|landscape replacement|green plot ratio|sky terrace|skyrise/i.test(projectCtx.combinedText)},
+    {key:'pops',label:'24-hour POPS / through-block permeability',active:/\bpops\b|privately.owned public|through.block|24.hour public/i.test(projectCtx.combinedText)},
+    {key:'transit',label:'Sheltered transit / Walk2Ride link',active:/walk2ride|\bmrt\b|bus interchange|sheltered walkway|sheltered link|active mobility|cycling/i.test(projectCtx.combinedText)},
+    {key:'bluegreen',label:'ABC Waters / flood resilience',active:/abc waters|rain garden|bioswale|swale|detention|crest level|drainage reserve|flood/i.test(projectCtx.combinedText)},
+    {key:'servicing',label:'Service & logistics separation',active:/loading bay|service separation|logistics|freight|back.of.house|bin centre|refuse/i.test(projectCtx.combinedText)},
+    {key:'microclimate',label:'Tropical daylight, shading & airflow',active:/daylight|shading|airflow|wind corridor|cross.vent|microclimat|urban heat/i.test(projectCtx.combinedText)}
+  ].filter(x=>x.active);
+  const strategyName=strategyTitle(strategy,projectScale);
+  const activeFormLabel=formLabelFor(strategy,projectScale);
+  const title=mode==='aggregate'
+    ?`Form study ${String(ordinal).padStart(2,'0')} · ${activeFormLabel.split(' and ')[0]}`
+    :`${architecture} ${String(ordinal).padStart(2,'0')} · ${strategyName}`;
+  const annotations=featuresFor(strategy,projectScale).map(([heading,form,key])=>{
     const supporting=key?nodes.find(n=>n.type==='consequence'&&patterns[key]?.test(n.label))||nodes.find(n=>n.type==='interpretation'&&patterns[key]?.test(n.label)):null;
     return {heading,form,sourceId:supporting?.id||null,sourceText:supporting?.label||'',grounded:!!supporting,
       status:supporting?'Interpretive geometry derived from stated spatial move':'System assumption — not specified by this pathway'};
@@ -267,48 +400,59 @@ export function makePropositionSpec({state,scoped,mode='focus-map',option=null,o
   // Do not attach the Focus typology's implied building pieces to abstract forms.
   if(mode==='aggregate'){
     const family=option?.formalVariant||'fold';
-    const familyLogic={
-      cluster:'A distributed set of activity islands shares circulation and selective thresholds',
-      ring:'A connected occupied perimeter frames a central void and controlled access',
-      petals:'Directional wings respond differently around an identifiable common focus',
-      ribbon:'Continuous bands organise routes, stopping places and intervening zones',
-      fold:'A succession of folded planes differentiates open, screened and occupied edges'
-    };
+    const familyLogic=projectScale==='pavilion'
+      ?{
+        cluster:'A distributed set of activity islands shares circulation and selective thresholds',
+        ring:'A connected occupied perimeter frames a central void and controlled access',
+        petals:'Directional wings respond differently around an identifiable common focus',
+        ribbon:'Continuous bands organise routes, stopping places and intervening zones',
+        fold:'A succession of folded planes differentiates open, screened and occupied edges'
+      }
+      :{
+        cluster:'Articulated multi-height building blocks linked by shaded pedestrian spines and pocket courts',
+        ring:'Perimeter multi-storey block framing a planted central civic courtyard with ground portals',
+        petals:'Radiating linear wings capturing breeze and daylight around a central civic or transit hub',
+        ribbon:'Continuous ground-plane transit and pedestrian spine with stepped podium blocks and link bridges',
+        fold:'Stepped sky-terrace podium rising into an offset upper tower with landscaped buffer deck'
+      };
     annotations.length=0;
     const first=aggregateThemes[0];const second=aggregateThemes[1];
-    annotations.push({heading:'Recorded intention A',form:formLabels[first?.key||strategy],
+    annotations.push({heading:'Recorded intention A',form:formLabelFor(first?.key||strategy,projectScale),
       sourceId:first?.sourceId||lead?.id||null,sourceText:first?.sourceText||lead?.label||'',
       grounded:Boolean(first?.sourceId||lead),status:'Recorded spatial intention; formalisation remains interpretive'});
     annotations.push({heading:second?'Recorded intention B':'Alternative interpretation',
-      form:second?formLabels[second.key]:'A different spatial organisation explored from the available evidence',
+      form:second?formLabelFor(second.key,projectScale):'A different spatial organisation explored from the available evidence',
       sourceId:second?.sourceId||null,sourceText:second?.sourceText||'',grounded:Boolean(second?.sourceId),
       status:second?'Recorded additional intention across the wider map':'Additional spatial relation is system-proposed'});
     annotations.push({heading:'Combined architectural hypothesis',form:familyLogic[family]||familyLogic.fold,
       sourceId:null,sourceText:'',grounded:false,
       status:option?.linkedEvidence?'Linked intentions within the trace; geometry is inferred':'Cross-branch synthesis; spatial relationship is proposed, not recorded'});
   }
-  // A whole pavilion also communicates sourced secondary moves, rather than only
+  // A complete scheme also communicates sourced secondary moves, rather than only
   // the single primary visual taxonomy. Secondary features are drawn below.
   if(mode!=='aggregate'){
     for(const m of secondary.slice(0,4)){
-      const form={privacy:'Graduated edge screening and seating intimacy',social:'Individual / collective occupation zones',movement:'An independent through-route',capacity:'Reconfigurable seating within shelter',climate:'Passive shade and ventilation layers',duration:'Short-stay perches versus deeper occupation',pockets:'Clustered smaller pause places',court:'Open planted centre',tier:'Changes of level for occupation',adaptable:'Moveable occupation modules',pops:'Porous 24-hour civic POPS plaza',skyrise:'Stepped LUSH sky terraces and rooftop greenery',transit:'Sheltered Walk2Ride transit and cycling spine',bluegreen:'ABC Waters rain gardens and flood-resilient plaza',universal:'Continuous barrier-free ramp and universal core',mixeduse:'Stacked mixed-use podium with isolated servicing'}[m.key];
-      if(form)annotations.push({heading:named[m.key].replace(' pavilion',''),form,sourceId:m.source.id,sourceText:m.source.label,grounded:true,status:'Additional recorded spatial move translated into the complete scheme'});
+      const form=secondaryFormFor(m.key,projectScale);
+      if(form)annotations.push({heading:strategyTitle(m.key,projectScale).replace(' pavilion',''),form,sourceId:m.source.id,sourceText:m.source.label,grounded:true,status:'Additional recorded spatial move translated into the complete scheme'});
     }
   }
-  const {score,criteria}=option?{score:option.score,criteria:option.criteria}:optionScore(nodes,scoped?.edges||[]);
-  return {id:`prop-${Date.now()}-${ordinal}`,title,mode,ordinal,architecture,strategy,concept:mode==='aggregate'?formLabels[strategy]:strategyName,
-    formalVariant:option?.formalVariant||(['movement','duration','adaptable'].includes(strategy)?'ribbon':['court','social','privacy'].includes(strategy)?'ring':['pockets','climate'].includes(strategy)?'petals':'fold'),
+  const {score,criteria}=option?{score:option.score,criteria:option.criteria}:optionScore(nodes,scoped?.edges||[],projectScale);
+  const focusNote=projectScale==='pavilion'
+    ?'Coordinated whole-project design option from this pathway. Roof, access route, spatial zoning and occupation are proposed together; seating, footprints, structural integrity, shelter and accessibility are NOT verified.'
+    :'Coordinated whole-project architectural study from this pathway. Massing, access routes, spatial zoning and interfaces are proposed together; dimensions, structural systems, code compliance and accessibility are NOT verified.';
+  return {id:`prop-${Date.now()}-${ordinal}`,title,mode,ordinal,architecture,projectScale,strategy,concept:mode==='aggregate'?activeFormLabel:strategyName,
+    formalVariant:option?.formalVariant||(['movement','duration','adaptable','transit'].includes(strategy)?'ribbon':['court','social','privacy','pops'].includes(strategy)?'ring':['pockets','climate','bluegreen','greenery'].includes(strategy)?'petals':'fold'),
     translation:option?.translation||'source-led',aggregateThemes,aggregateNetworkCount:option?.aggregateNetworkCount||0,
     frameworkLabel:getFramework(state.frameworkId||'tracework').label,
     evidencedMoves:analysis.ordered.filter(k=>analysis.scores[k]>=3&&(analysis.sources[k]||[]).length).slice(0,7).map(k=>({key:k,weight:analysis.scores[k],sources:analysis.sources[k].slice(0,3).map(n=>({id:n.id,label:n.label}))})),
     linkedEvidence:!!option?.linkedEvidence,
     secondaryMoves:secondary.map(x=>({key:x.key,sourceId:x.source.id,sourceText:x.source.label})),
-    fullPavilion:mode!=='aggregate',briefChecks:checks,
-    layout:mode==='aggregate'&&aggregateThemes[1]?`${formLabels[strategy]} × ${formLabels[aggregateThemes[1].key]}`:formLabels[strategy],branchId:option?.id||null,branchTitle:option?.title||lead?.label||'Visible trace',
+    fullPavilion:mode!=='aggregate',isCompleteScheme:mode!=='aggregate',briefChecks:checks,
+    layout:mode==='aggregate'&&aggregateThemes[1]?`${activeFormLabel} × ${formLabelFor(aggregateThemes[1].key,projectScale)}`:activeFormLabel,branchId:option?.id||null,branchTitle:option?.title||lead?.label||'Visible trace',
     documentedScore:score,scoreCriteria:criteria,annotations,sourceIds:[...new Set(all.map(n=>n.id))],
     recordedClaims:annotations.filter(a=>a.grounded).length,assumptions:annotations.filter(a=>!a.grounded).map(a=>a.form),
     sourceStatement:lead?.label||'',sourceStatementId:lead?.id||null,
-    note:mode==='aggregate'?`Whole-map synthesis from ${option?.aggregateNetworkCount||nodes.length} considered reasoning nodes. Recorded intentions are evidence; their spatial combination and form are hypotheses, not validated plans, participant drawings or free-form AI output.`:'Coordinated whole-project design option from this pathway. Roof, access route, spatial zoning and occupation are proposed together; seating, footprints, structural integrity, shelter and accessibility are NOT verified.',
+    note:mode==='aggregate'?`Whole-map synthesis from ${option?.aggregateNetworkCount||nodes.length} considered reasoning nodes. Recorded intentions are evidence; their spatial combination and form are hypotheses, not validated plans, participant drawings or free-form AI output.`:focusNote,
     frameworkId:state.frameworkId||'tracework',evidenceStatus:analysis.choice==='generic'?'Insufficient documented spatial direction':'Source-led spatial interpretation'};
 }
 const f=x=>Number(x.toFixed(2));
@@ -372,10 +516,93 @@ function arcBench(cx,cy,rx,ry,a1,a2){
  }
  return form;
 }
-function geometricTrace(kind){return {movement:'independent route and occupied edges',privacy:'layered crescent and nested threshold',capacity:'edge infrastructure and deployable field',climate:'open-air canopy and porous envelope',duration:'sequence of short and long stays',social:'shared forum with quieter perimeter',pockets:'dispersed inhabited islands',court:'occupied ring around open centre',tier:'stepped social terrain',adaptable:'mobile occupation fields',pops:'porous civic plaza and active edges',skyrise:'layered sky terraces and green roofscape',transit:'sheltered linear transit and mobility spine',bluegreen:'integrated stormwater swales and stepped crest',universal:'continuous step-free ramped arrival',mixeduse:'stacked podium-buffer-tower with separated service'}[kind]||'open investigation';}
+function geometricTrace(kind){return {movement:'independent route and occupied edges',privacy:'layered crescent and nested threshold',capacity:'edge infrastructure and deployable field',climate:'open-air canopy and porous envelope',duration:'sequence of short and long stays',social:'shared forum with quieter perimeter',pockets:'dispersed inhabited islands',court:'occupied ring around open centre',tier:'stepped social terrain',adaptable:'mobile occupation fields',greenery:'planted ecological spine and shaded edges',pops:'porous civic plaza and active edges',skyrise:'layered sky terraces and green roofscape',transit:'sheltered linear transit and mobility spine',bluegreen:'integrated stormwater swales and stepped crest',universal:'continuous step-free ramped arrival',mixeduse:'stacked podium-buffer-tower with separated service'}[kind]||'open investigation';}
+
+// Non-pavilion architectural massing helpers: crisp multi-storey prisms, slab lines, breezeways & planted decks.
+function archBlock(x,y,z,w,d,h,{top='#d6d0c1',front='#a9bdb9',side='#e2ddd0',floors=0,stroke='#5a7178'}={}){
+  let s=polygon([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],top,stroke,.9)
+    +polygon([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],front,stroke,.9)
+    +polygon([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],side,stroke,.85);
+  if(floors>1){
+    for(let i=1;i<floors;i++){
+      const lz=z+h*i/floors;
+      s+=segment([x,y+d,lz],[x+w,y+d,lz],'#637c82',.65,'opacity=".72"');
+      s+=segment([x+w,y,lz],[x+w,y+d,lz],'#7b8f94',.6,'opacity=".68"');
+    }
+  }
+  return s;
+}
+function plantedDeck(x,y,z,w,d){
+  return polygon([[x,y,z+.02],[x+w,y,z+.02],[x+w,y+d,z+.02],[x,y+d,z+.02]],'#b5cfb2','#6f9277',.75,'opacity=".92"');
+}
+
+// Non-pavilion Aggregate massing axonometrics: 5 distinct architectural/urban morphologies.
+function architecturalAggregateGraphicFor(spec){
+  const kind=spec.formalVariant||'fold';
+  let ground='',mass='',details='',trees='';
+  ground+=polygon([[-.45,-.45,-.24],[10.45,-.45,-.24],[10.45,10.45,-.24],[-.45,10.45,-.24]],'#dce5e1','#a5b6b2',1);
+  ground+=polygon([[0,0,0],[10,0,0],[10,10,0],[0,10,0]],'#eceee6','#9eb0ac',1.5);
+  for(let i=2;i<10;i+=2)ground+=segment([i,0,.01],[i,10,.01],'#d6dcd6',.55)+segment([0,i,.01],[10,i,.01],'#d6dcd6',.55);
+  if(kind==='cluster'){
+    // PRECINCT CLUSTER: articulated multi-height blocks linked by shaded pedestrian spines & pocket courts.
+    ground+=pathStrip(3.9,5.4,0,10,'#d7e4de')+routeDashes(4.65,.3,4.65,9.7);
+    ground+=pathStrip(0,10,4.2,5.4,'#e3e0d3');
+    mass+=archBlock(.7,.8,.05,2.7,2.8,2.2,{floors:3,top:'#dcd5c4',front:'#9cb5b3',side:'#e2dfd4'});
+    mass+=archBlock(6.0,.7,.05,3.2,2.9,3.1,{floors:4,top:'#c2d6d3',front:'#8ca6ab',side:'#d5e0de'});
+    mass+=archBlock(.8,6.1,.05,2.6,3.0,1.6,{floors:2,top:'#d4dec8',front:'#9db5aa',side:'#dde3d5'});
+    mass+=archBlock(6.2,6.2,.05,3.0,2.8,2.5,{floors:3,top:'#d9d2c1',front:'#a8b7b8',side:'#e0ddd2'});
+    details+=archBlock(3.4,1.9,1.35,2.6,.95,.42,{top:'#b9d3cf',front:'#7f9fa4',side:'#cde0dc'});
+    trees+=tree(4.6,7.7)+tree(1.9,4.7)+tree(8.3,4.7);
+  }else if(kind==='ring'){
+    // COURTYARD BLOCK: perimeter multi-storey block framing a planted central civic courtyard with ground portals.
+    ground+=plantedDeck(2.8,2.8,.03,4.4,4.4)+pathStrip(4.3,5.7,7.2,10,'#dce3db')+routeDashes(5,7.3,5,9.9);
+    mass+=archBlock(.8,.8,.05,8.4,1.9,2.7,{floors:3,top:'#c4d7d4',front:'#8da6ab',side:'#d7e2e0'});
+    mass+=archBlock(.8,2.7,.05,1.9,4.6,2.1,{floors:2,top:'#dcd5c4',front:'#a4b8b5',side:'#e3dfd3'});
+    mass+=archBlock(7.3,2.7,.05,1.9,4.6,2.4,{floors:3,top:'#d8d3c3',front:'#9cb2b2',side:'#e1ded3'});
+    mass+=archBlock(.8,7.3,.05,3.1,1.9,1.5,{floors:2,top:'#d4dec9',front:'#9db5ac',side:'#dde3d6'});
+    mass+=archBlock(6.1,7.3,.05,3.1,1.9,1.8,{floors:2,top:'#d9d2c0',front:'#a8b7b7',side:'#e0ddd2'});
+    trees+=tree(4.3,4.8)+tree(5.8,5.1);
+  }else if(kind==='petals'){
+    // RADIAL / FINGER BLOCKS: radiating linear wings capturing breeze & daylight around a central civic/transit hub.
+    ground+=halo(5,5,2.05,1.85,.04,'#e3e0cf',.9);
+    mass+=archBlock(3.8,3.8,.05,2.4,2.4,1.25,{floors:2,top:'#d8d1be',front:'#a5b8b4',side:'#e1dcd0'});
+    mass+=archBlock(.6,4.0,.05,2.8,1.9,2.6,{floors:3,top:'#bdd3cf',front:'#88a3a8',side:'#d3dfdd'});
+    mass+=archBlock(6.6,4.0,.05,2.8,1.9,2.2,{floors:3,top:'#dcd5c4',front:'#9fb4b2',side:'#e2dfd4'});
+    mass+=archBlock(4.0,.5,.05,2.0,2.8,2.9,{floors:4,top:'#c5d9d4',front:'#91a9ad',side:'#d8e3e1'});
+    mass+=archBlock(4.0,6.7,.05,2.0,2.8,1.9,{floors:2,top:'#d4dec8',front:'#9ab4aa',side:'#dce3d5'});
+    trees+=tree(2.1,2.2)+tree(7.9,2.3)+tree(2.2,8.0)+tree(7.8,7.9);
+  }else if(kind==='ribbon'){
+    // LINEAR SPINE / PODIUM: continuous ground-plane transit/pedestrian spine with stepped podium blocks & link bridges.
+    ground+=pathStrip(3.6,5.3,0,10,'#cde1dc')+pathStrip(5.3,6.2,0,10,'#e2d8c5')+routeDashes(4.45,.2,4.45,9.8);
+    mass+=archBlock(.8,.9,.05,2.6,8.2,1.65,{floors:2,top:'#dcd5c4',front:'#9fb5b3',side:'#e3e0d4'});
+    mass+=archBlock(1.0,2.0,1.7,2.2,2.8,1.5,{floors:2,top:'#bcd2ce',front:'#88a2a6',side:'#d2dedc'});
+    mass+=archBlock(6.5,.9,.05,2.7,8.2,2.05,{floors:3,top:'#cfdbd7',front:'#94aeb0',side:'#dce4e2'});
+    details+=archBlock(3.4,3.1,1.35,3.1,1.1,.4,{top:'#b8d2cd',front:'#7c9ba0',side:'#cde0dc'});
+    details+=archBlock(3.4,6.8,1.35,3.1,1.0,.4,{top:'#d7dfc8',front:'#8fa99f',side:'#d7e0d2'});
+    trees+=tree(5.0,1.3)+tree(5.0,8.7);
+  }else{
+    // TERRACED PODIUM-TOWER: stepped LUSH sky-terrace podium rising into an offset upper tower with landscaped buffer deck.
+    ground+=pathStrip(8.1,9.5,0,10,'#d7e3dc')+routeDashes(8.8,.3,8.8,9.7);
+    mass+=archBlock(.8,1.0,.05,7.0,7.6,1.15,{floors:2,top:'#d9d2bf',front:'#a8b9b6',side:'#e1ddd0'});
+    details+=plantedDeck(1.0,1.2,1.2,6.6,7.2);
+    mass+=archBlock(1.3,1.6,1.22,5.6,5.8,.95,{floors:1,top:'#c8d9bf',front:'#93b0a6',side:'#d7e2d5'});
+    mass+=archBlock(1.8,2.0,2.17,3.4,3.6,2.25,{floors:3,top:'#b9d1cd',front:'#85a0a6',side:'#d0dddd'});
+    mass+=archBlock(5.4,2.1,2.17,1.4,3.4,2.45,{floors:3,top:'#9eb3b7',front:'#7a9097',side:'#c6d2d5'});
+    trees+=tree(2.3,6.7)+tree(6.3,6.5)+tree(4.0,7.8);
+  }
+  const moves=new Set([spec.strategy,...(spec.aggregateThemes||[]).map(m=>m.key),...(spec.secondaryMoves||[]).map(m=>m.key)]);
+  if(moves.has('bluegreen'))ground+=pathStrip(.1,.9,.5,9.5,'#a7ced1');
+  if(moves.has('transit')&&kind!=='ribbon')ground+=routeDashes(9.1,.2,9.1,9.8);
+  if(moves.has('skyrise')||moves.has('greenery'))trees+=tree(.45,1.0)+tree(9.45,9.1);
+  if(moves.has('universal'))ground+=pathStrip(1.0,2.1,8.6,10,'#d3e4dd');
+  ground+=human(9.8,8.1)+human(.15,5.3);
+  return {shapes:ground+mass+details+trees,markers:{},geometry:geometricTrace(spec.strategy)};
+}
+
 // Aggregate deliberately tests distinct formal hypotheses, rather than five
 // variations of the same roof template. Its geometry is not a participant claim.
 function abstractGraphicFor(spec){
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalAggregateGraphicFor(spec);
  const kind=spec.formalVariant||'fold';let ground='',furn='',roof='',wall='',humanParts='',markers={};
  ground+=halo(5,5,5,4.75,-.19,'#e9efe9',.94);
  for(let r=2;r<=4;r++)ground+=`<ellipse cx="${P(5,5)[0]}" cy="${P(5,5)[1]}" rx="${r*37}" ry="${r*19}" fill="none" stroke="#cbd9d3" stroke-width="1" stroke-dasharray="4 6"/>`;
@@ -476,13 +703,66 @@ function abstractGraphicFor(spec){
 }
 // The orthographic inset and the axonometric draw from the same spatial strategy.
 // It is a programme-and-access check diagram, not a scaled measured drawing.
+function architecturalSchemePlan(spec){
+  const kind=spec.strategy,moves=new Set([kind,...(spec.secondaryMoves||[]).map(m=>m.key)]);
+  const x=91,y=199,size=112,at=(u,v)=>[x+u/10*size,y+v/10*size];
+  const rect=(u,v,w,h,fill,stroke='#5a767b',sw=1.1)=>`<rect x="${(x+u/10*size).toFixed(1)}" y="${(y+v/10*size).toFixed(1)}" width="${(w/10*size).toFixed(1)}" height="${(h/10*size).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="1.5"/>`;
+  const line=(x1,y1,x2,y2,clr='#337e82',width=2.2,dash='')=>{const p=at(x1,y1),q=at(x2,y2);return `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" fill="none" stroke="${clr}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;};
+  let art=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#f1f4f1" stroke="#92a9a8" stroke-width="1.2"/>`;
+  const b1='#b9d1cc',b2='#dfd6c3',g='#c4dbb9',w='#a9cdd0';
+  switch(kind){
+    case 'movement':
+      art+=rect(.8,.9,2.8,8.2,b1)+rect(6.4,.9,2.8,8.2,b2)+line(5,0,5,10,'#2c7d82',2.8,'5 3');break;
+    case 'privacy':
+      art+=rect(.8,.8,8.4,2.0,b2)+rect(.8,3.6,8.4,1.2,g)+rect(1.0,5.6,8.0,3.4,b1);break;
+    case 'capacity':
+      art+=rect(.9,1.0,5.6,8.0,b1)+rect(6.8,1.0,2.3,3.6,b2)+rect(6.8,5.4,2.3,3.6,'#d8e2dc','#5a767b',1);break;
+    case 'climate':
+      art+=rect(.8,1.0,3.4,3.4,b1)+rect(5.8,1.6,3.4,3.4,b2)+rect(.8,5.8,3.4,3.2,b2)+rect(5.8,6.0,3.4,3.0,b1)+line(5,0,5,10,'#4e9597',1.8,'3 3');break;
+    case 'duration':
+      art+=rect(.8,.8,8.4,2.4,b2)+rect(.8,3.8,8.4,1.4,'#e4efe8','#89a59f',.8)+rect(1.0,5.8,8.0,3.2,b1);break;
+    case 'social':
+      art+=rect(.8,1.0,2.4,8.0,b1)+rect(3.8,2.2,2.4,5.6,'#e3e0cf')+rect(6.8,1.0,2.4,8.0,b2);break;
+    case 'pockets':
+      art+=rect(.8,.9,3.2,3.1,b1)+rect(6.0,.8,3.2,3.0,b2)+rect(.9,6.0,3.1,3.1,b2)+rect(6.0,6.1,3.2,3.0,b1)+rect(4.1,4.1,1.8,1.8,g);break;
+    case 'court':
+      art+=rect(.8,.8,8.4,8.4,b1)+rect(2.8,2.8,4.4,4.4,g,'#6a8e72',1);break;
+    case 'tier':
+      art+=rect(.9,.9,8.2,2.4,b1)+rect(.9,3.7,6.8,2.2,b2)+rect(.9,6.3,5.2,2.6,g)+line(8.7,.2,8.7,9.8,'#2c7d82',2.4,'4 3');break;
+    case 'adaptable':
+      for(const u of [.9,3.8,6.7])for(const v of [.9,3.8,6.7])art+=rect(u,v,2.3,2.3,(u+v)%2<1?b1:b2);
+      break;
+    case 'greenery':
+      art+=rect(.8,.9,2.8,8.2,b1)+rect(4.0,.4,2.0,9.2,g,'#63886c',1)+rect(6.4,.9,2.8,8.2,b2);break;
+    case 'pops':
+      art+=rect(.8,.9,2.0,3.2,b2)+rect(.8,5.9,2.0,3.2,b2)+rect(7.2,.9,2.0,3.2,b2)+rect(7.2,5.9,2.0,3.2,b2)+rect(3.0,2.5,4.0,5.0,'#dce7df','#6c938c',1)+line(5,0,5,10,'#2c7d82',2.6,'5 3');break;
+    case 'skyrise':
+      art+=rect(.9,.9,8.2,8.2,g,'#658b6f',1)+rect(1.9,1.9,6.2,6.2,b2)+rect(3.0,3.0,4.0,4.0,b1);break;
+    case 'transit':
+      art+=rect(.7,.9,2.4,8.2,b2)+rect(6.9,.9,2.4,8.2,b1)+rect(3.4,0,1.6,10,'#cde1dc','#6d9691',.8)+rect(5.1,0,1.4,10,'#e2d8c5','#9a8f7a',.8)+line(4.2,0,4.2,10,'#2c7d82',2.3,'4 3');break;
+    case 'bluegreen':
+      art+=rect(1.0,.5,2.4,9.0,w,'#588e96',1)+rect(3.8,1.0,1.4,8.0,g,'#658c70',.8)+rect(5.6,1.5,3.4,7.0,b2);break;
+    case 'universal':
+      art+=rect(.9,0,1.6,10,'#d4e4de','#5f8e88',.8)+line(1.7,.2,1.7,9.8,'#2c7d82',2.5,'4 3')+rect(3.0,1.2,4.2,7.6,b2)+rect(7.5,2.4,1.7,5.2,b1);break;
+    case 'mixeduse':
+      art+=rect(.9,1.0,8.2,7.6,b2)+rect(1.8,2.0,4.2,4.4,b1)+rect(6.4,2.0,1.9,4.4,'#9fb3b7')+rect(.9,8.8,2.2,1.0,'#d7d2c2','#737f82',.8);break;
+    default:
+      art+=rect(1.2,1.2,7.6,7.6,'#dfe7e4','#6d878c',1);break;
+  }
+  if(moves.has('movement')&&kind!=='movement'&&kind!=='pops'&&kind!=='transit'&&kind!=='universal')art+=line(9.35,0,9.35,10,'#2c7d82',2.2,'4 3');
+  if(moves.has('bluegreen')&&kind!=='bluegreen')art+=rect(.2,.5,.5,9.0,w,'#588e96',.6);
+  if(moves.has('greenery')&&kind!=='greenery'&&kind!=='skyrise')art+=rect(.2,7.9,9.6,1.2,g,'#699072',.6);
+  return art;
+}
+
 function schemePlan(spec){
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalSchemePlan(spec);
  const kind=spec.strategy,moves=new Set([kind,...(spec.secondaryMoves||[]).map(m=>m.key)]);
  const x=91,y=199,size=112,at=(u,v)=>[x+u/10*size,y+v/10*size];
  const ellipse=(u,v,rx,ry,fill)=>{const [cx,cy]=at(u,v);return `<ellipse cx="${cx}" cy="${cy}" rx="${rx*size/10}" ry="${ry*size/10}" fill="${fill}" stroke="#698e8d" stroke-width="1"/>`;};
  const line=(x1,y1,x2,y2,clr='#488787',width=2,dash='')=>{const p=at(x1,y1),q=at(x2,y2);return `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" fill="none" stroke="${clr}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;};
  let art=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#f3f5f1" stroke="#97aead" stroke-width="1.2"/>`;
- const clusters={movement:[[2.3,2],[7.5,2],[2.3,7.5],[7.5,7.5]],privacy:[[2.4,2],[3,5],[2.2,8]],capacity:[[2,2],[7.7,2],[2,8],[7.7,8]],climate:[[3,2],[7.3,3.3],[3,7.4]],duration:[[2,2],[7.2,4],[2,7.8]],social:[[2.2,2.5],[7,5],[2.5,8]],pockets:[[2.2,2.5],[7.5,3],[3,8]],court:[[5,2],[8,5],[5,8],[2,5]],tier:[[3,2],[3,5],[3,8]],adaptable:[[2.4,2],[7,3.2],[3,7.7]],pops:[[1.8,2.2],[8.2,2.2],[1.8,7.8],[8.2,7.8]],skyrise:[[2.5,2.5],[7.5,2.5],[5,5],[5,7.8]],transit:[[2.1,2.2],[2.1,7.8],[7.9,2.2],[7.9,7.8]],bluegreen:[[2.2,2.5],[7.8,2.5],[2.4,7.6]],universal:[[2.5,3],[7.5,3],[5,7.2]],mixeduse:[[2.4,2.4],[7.6,2.4],[2.4,7.5],[7.6,7.5]]};
+ const clusters={movement:[[2.3,2],[7.5,2],[2.3,7.5],[7.5,7.5]],privacy:[[2.4,2],[3,5],[2.2,8]],capacity:[[2,2],[7.7,2],[2,8],[7.7,8]],climate:[[3,2],[7.3,3.3],[3,7.4]],duration:[[2,2],[7.2,4],[2,7.8]],social:[[2.2,2.5],[7,5],[2.5,8]],pockets:[[2.2,2.5],[7.5,3],[3,8]],court:[[5,2],[8,5],[5,8],[2,5]],tier:[[3,2],[3,5],[3,8]],adaptable:[[2.4,2],[7,3.2],[3,7.7]],greenery:[[2.2,2.2],[7.8,2.2],[5,5],[2.2,7.8],[7.8,7.8]],pops:[[1.8,2.2],[8.2,2.2],[1.8,7.8],[8.2,7.8]],skyrise:[[2.5,2.5],[7.5,2.5],[5,5],[5,7.8]],transit:[[2.1,2.2],[2.1,7.8],[7.9,2.2],[7.9,7.8]],bluegreen:[[2.2,2.5],[7.8,2.5],[2.4,7.6]],universal:[[2.5,3],[7.5,3],[5,7.2]],mixeduse:[[2.4,2.4],[7.6,2.4],[2.4,7.5],[7.6,7.5]]};
  if(kind==='court')art+=ellipse(5,5,2.15,2.15,'#d6e5d2');
  if(kind==='social')art+=ellipse(6.5,5,2,1.8,'#c8ded5');
  if(kind==='privacy'){for(const r of [2.6,3.5,4.6])art+=`<path d="M${at(1,5)[0]} ${at(1,5)[1]-r*size/20}Q${at(5,5)[0]} ${at(5,5)[1]} ${at(1,5)[0]} ${at(1,5)[1]+r*size/20}" fill="none" stroke="#93aeab" stroke-width="2"/>`;}
@@ -503,9 +783,93 @@ function schemePlan(spec){
  }
  return art;
 }
+// Non-pavilion Aggregate Plan, Section & Elevation: urban/building block footprints & level profiles.
+function architecturalAggregatePlan(spec){
+  const family=spec.formalVariant||'fold',x=72,y=222,s=137;
+  const p=(u,v)=>`${(x+u*s).toFixed(1)},${(y+v*s).toFixed(1)}`;
+  const r=(u,v,w,h,fill='#b7d0cb',stroke='#497a82',sw=1.3)=>`<rect x="${(x+u*s).toFixed(1)}" y="${(y+v*s).toFixed(1)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="1.5"/>`;
+  const lane='fill="none" stroke="#2f7f85" stroke-width="2.4" stroke-dasharray="5 4"';
+  let shape=`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="7" fill="#f3f5f1" stroke="#a6bab8" stroke-width="1.1"/>`;
+  if(family==='cluster'){
+    shape+=r(.08,.09,.28,.28,'#dad2bf')+r(.59,.08,.33,.29,'#b7d0cb')+r(.09,.60,.27,.31,'#c7d9bf')+r(.61,.62,.30,.28,'#d7d1bf');
+    shape+=`<path d="M${p(.47,.04)} L${p(.47,.96)} M${p(.04,.48)} L${p(.96,.48)}" ${lane}/>`;
+  }else if(family==='ring'){
+    shape+=r(.08,.08,.84,.84,'#b7d0cb')+r(.29,.29,.42,.42,'#c8dec2','#688e71',1.2);
+    shape+=`<path d="M${p(.5,.71)} L${p(.5,.98)}" ${lane}/>`;
+  }else if(family==='petals'){
+    shape+=r(.37,.37,.26,.26,'#dfd4bd')+r(.06,.39,.26,.22,'#b7d0cb')+r(.68,.39,.26,.22,'#c9d9bf')+r(.39,.06,.22,.26,'#b7d0cb')+r(.39,.68,.22,.26,'#d8d1be');
+    shape+=`<circle cx="${x+s*.5}" cy="${y+s*.5}" r="4.5" fill="#2f7f85"/>`;
+  }else if(family==='ribbon'){
+    shape+=r(.08,.08,.26,.84,'#dad2bf')+r(.66,.08,.26,.84,'#b7d0cb')+r(.34,.31,.32,.11,'#a7c5c0')+r(.34,.68,.32,.10,'#c6d8c0');
+    shape+=`<path d="M${p(.49,.02)} L${p(.49,.98)}" ${lane}/>`;
+  }else{
+    shape+=r(.09,.10,.71,.78,'#dad2bf')+r(.16,.17,.57,.58,'#c6d9bf')+r(.23,.22,.34,.35,'#b7d0cb')+r(.60,.22,.14,.35,'#9db1b5');
+    shape+=`<path d="M${p(.87,.04)} L${p(.87,.96)}" ${lane}/>`;
+  }
+  const combo=new Set([spec.strategy,...(spec.aggregateThemes||[]).map(m=>m.key)]);
+  if(combo.has('bluegreen'))shape+=r(.02,.06,.05,.88,'#a3cbd0','#528b92',.7);
+  if(combo.has('pops'))shape+=r(.38,.40,.24,.20,'#e5e4d2','#6b8f88',.8);
+  if(combo.has('skyrise')||combo.has('greenery'))shape+=r(.09,.89,.82,.07,'#b5cfa9','#648a6b',.7);
+  if(combo.has('universal'))shape+=`<circle cx="${x+s*.5}" cy="${y+s*.86}" r="3.5" fill="#3a7f82"/>`;
+  const title={cluster:'PRECINCT CLUSTER',ring:'COURTYARD BLOCK',petals:'RADIAL / FINGER BLOCKS',ribbon:'LINEAR SPINE / PODIUM',fold:'TERRACED PODIUM-TOWER'}[family]||'MASSING PLAN';
+  return `<rect x="44" y="150" width="189" height="238" rx="12" fill="#fff" fill-opacity=".97" stroke="#d5e1df"/>
+ <text x="58" y="172" font-size="11" font-family="Arial" font-weight="700" letter-spacing=".3" fill="#506974">MASSING PLAN / FOOTPRINT</text>
+ <text x="58" y="191" font-size="10" font-family="Arial" fill="#547581">${title}</text>
+ ${shape}
+ <circle cx="68" cy="374" r="3.5" fill="#2f7f85"/><text x="78" y="378" font-size="9" font-family="Arial" fill="#617883">key spatial nodes</text>
+`;
+}
+
+function architecturalAggregateSection(spec){
+  const family=spec.formalVariant||'fold',x=58,y=444,w=159,h=105;
+  const X=u=>x+w*u,Y=v=>y+h*v;
+  const L=(pts,color='#547980',sw=2,fill='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${sw}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const B=(u,v,bw,bh,fill='#c3d5d1')=>`<rect x="${X(u).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(w*bw).toFixed(1)}" height="${(h*bh).toFixed(1)}" fill="${fill}" stroke="#547980" stroke-width="1.2"/>`;
+  let art=`<rect x="44" y="418" width="189" height="162" rx="11" fill="#fff" fill-opacity=".97" stroke="#d5e1df"/>`;
+  art+=L([[0,.86],[1,.86]],'#6e8580',1.6);
+  if(family==='cluster'){
+    art+=B(.04,.44,.25,.42,'#d9d2bf')+B(.35,.22,.22,.64,'#b7d0cb')+B(.65,.52,.30,.34,'#c8d9bf')+B(.29,.48,.06,.09,'#9ebcb8');
+  }else if(family==='ring'){
+    art+=B(.05,.32,.22,.54,'#b7d0cb')+B(.73,.38,.22,.48,'#d9d2bf');
+    art+=`<rect x="${X(.29)}" y="${Y(.78)}" width="${w*.42}" height="${h*.08}" fill="#b7d0ab" stroke="none"/>`;
+    art+=`<text x="${X(.5)}" y="${Y(.64)}" text-anchor="middle" font-size="7.5" fill="#5e7f77" font-family="Arial">courtyard</text>`;
+  }else if(family==='petals'){
+    art+=B(.04,.42,.24,.44,'#b7d0cb')+B(.36,.60,.28,.26,'#dfd4bd')+B(.72,.30,.24,.56,'#c6d8bf');
+  }else if(family==='ribbon'){
+    art+=B(.04,.46,.32,.40,'#dad2bf')+B(.10,.26,.18,.20,'#b7d0cb')+B(.64,.38,.32,.48,'#c6d7d4')+B(.36,.50,.28,.10,'#a6c6c1');
+  }else{
+    art+=B(.06,.60,.82,.26,'#dad2bf')+B(.14,.40,.62,.20,'#c6d8bf')+B(.24,.16,.30,.24,'#b7d0cb')+B(.56,.14,.14,.26,'#9db1b5');
+  }
+  const paired=new Set([spec.strategy,...(spec.aggregateThemes||[]).map(m=>m.key)]);
+  if(paired.has('skyrise')||paired.has('greenery'))for(const u of [.12,.45,.75])art+=`<circle cx="${X(u)}" cy="${Y(.58)}" r="3.4" fill="#7aa67f"/>`;
+  if(paired.has('bluegreen'))art+=`<rect x="${X(.01)}" y="${Y(.86)}" width="${w*.12}" height="${h*.07}" fill="#8fc2c7"/>`;
+  art+=`<text x="57" y="570" font-size="8.6" font-family="Arial" fill="#788d91">Diagrammatic massing &amp; level profile</text>`;
+  return art;
+}
+
+function architecturalAggregateElevation(spec){
+  const family=spec.formalVariant||'fold',x=58,y=620,w=159,h=155;
+  const X=u=>x+w*u,Y=v=>y+h*v;
+  const B=(u,v,bw,bh,fill='#c3d5d1')=>{
+    let s=`<rect x="${X(u).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(w*bw).toFixed(1)}" height="${(h*bh).toFixed(1)}" fill="${fill}" stroke="#547980" stroke-width="1.2"/>`;
+    const floors=Math.max(2,Math.round(bh/.14));
+    for(let i=1;i<floors;i++){const fy=Y(v+bh*i/floors);s+=`<line x1="${X(u).toFixed(1)}" y1="${fy.toFixed(1)}" x2="${X(u+bw).toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#6c878d" stroke-width=".7" opacity=".65"/>`;}
+    return s;
+  };
+  let art=`<path d="M${X(0)} ${Y(.83)} L${X(1)} ${Y(.83)}" stroke="#6e8580" stroke-width="1.6"/>`;
+  if(family==='cluster')art+=B(.05,.46,.22,.37,'#dad2bf')+B(.31,.24,.18,.59,'#b7d0cb')+B(.54,.50,.21,.33,'#c8d9bf')+B(.79,.36,.16,.47,'#d7d2c2');
+  else if(family==='ring')art+=B(.08,.34,.84,.49,'#b7d0cb')+`<rect x="${X(.41)}" y="${Y(.60)}" width="${w*.18}" height="${h*.23}" fill="#eef3ef" stroke="#547980" stroke-width="1.1"/>`;
+  else if(family==='petals')art+=B(.06,.38,.25,.45,'#c6d8bf')+B(.35,.55,.30,.28,'#dfd4bd')+B(.69,.28,.25,.55,'#b7d0cb');
+  else if(family==='ribbon')art+=B(.04,.48,.92,.35,'#dad2bf')+B(.10,.26,.28,.22,'#b7d0cb')+B(.60,.30,.24,.18,'#c6d8bf');
+  else art+=B(.06,.60,.88,.23,'#dad2bf')+B(.15,.42,.66,.18,'#c6d8bf')+B(.26,.18,.34,.24,'#b7d0cb')+B(.62,.16,.14,.26,'#9db1b5');
+  art+=`<text x="58" y="783" font-size="10" font-family="Arial" fill="#708b8d">Diagrammatic street / block elevation</text>`;
+  return art;
+}
+
 // Explicit aggregate diagram: morphology and occupation paths are presented
 // beside the axonometric so a formal hypothesis can be evaluated in plan.
 function aggregateFormPlan(spec){
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalAggregatePlan(spec);
  const family=spec.formalVariant||'fold',x=72,y=222,s=137;
  const dot=(u,v,r=4)=>`<circle cx="${x+u*s}" cy="${y+v*s}" r="${r}" fill="#c4a37c" stroke="#90785b" stroke-width=".7"/>`;
  const p=(u,v)=>`${(x+u*s).toFixed(1)},${(y+v*s).toFixed(1)}`;
@@ -580,6 +944,7 @@ function aggregateFormPlan(spec){
 // Section through the speculative family, separate from the plan and axonometric.
 // The section is a tectonic suggestion, not a construction drawing.
 function aggregateFormSection(spec){
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalAggregateSection(spec);
  const family=spec.formalVariant||'fold', x=58,y=444, w=159,h=105;
  const X=u=>x+w*u,Y=v=>y+h*v;
  const L=(pts,color='#62888a',sw=2,fill='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${sw}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -617,6 +982,7 @@ function aggregateFormSection(spec){
 }
 
 function aggregateFormElevation(spec){
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalAggregateElevation(spec);
  const family=spec.formalVariant||'fold', x=58,y=620, w=159,h=155;
  const X=u=>x+w*u,Y=v=>y+h*v;
  const L=(pts,color='#62888a',sw=2,fill='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${sw}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -647,8 +1013,147 @@ function aggregateFormElevation(spec){
  return art;
 }
 
+// Non-pavilion Focus axonometrics: multi-mass building/estate diagrams for ALL strategies + SG regulatory patterns.
+function architecturalGraphicFor(spec){
+  const kind=spec.strategy;let ground='',mass='',details='',trees='',markers={};
+  ground+=polygon([[-.45,-.45,-.24],[10.45,-.45,-.24],[10.45,10.45,-.24],[-.45,10.45,-.24]],'#dce6e2','#a5b6b2',1);
+  ground+=polygon([[0,0,0],[10,0,0],[10,10,0],[0,10,0]],'#eceee6','#9eb0ac',1.5);
+  for(let i=2;i<10;i+=2)ground+=segment([i,0,.01],[i,10,.01],'#d7ddd7',.55)+segment([0,i,.01],[10,i,.01],'#d7ddd7',.55);
+  switch(kind){
+    case 'movement':
+      ground+=pathStrip(3.9,6.1,0,10,'#d4e3de')+routeDashes(5,.2,5,9.8);
+      mass+=archBlock(.7,.9,.05,2.8,8.2,2.5,{floors:3,top:'#dcd5c4',front:'#9cb5b3',side:'#e2dfd4'});
+      mass+=archBlock(6.5,.9,.05,2.8,8.2,2.9,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d5e0de'});
+      details+=roofPlate(3.5,.9,6.5,9.1,1.1,{color:'#c4d7d4',translucent:true});
+      trees+=tree(5.0,1.2)+tree(5.0,8.7);
+      markers={'Circulation spine':[5,5,.1],'Pedestrian spine':[5,5,.1],'Programme bays':[2.1,5,2.0],'Active frontages':[7.9,5,2.0],'Colonnade edge':[6.4,2.0,1.2],'Porous crossings':[5,8.5,.1]};break;
+    case 'privacy':
+      ground+=plantedDeck(.8,3.6,.04,8.4,1.3);
+      mass+=archBlock(.8,.7,.05,8.4,2.2,1.6,{floors:2,top:'#dfd7c4',front:'#a8b9b6',side:'#e2dfd4'});
+      mass+=archBlock(1.0,5.5,.05,8.0,3.6,2.8,{floors:3,top:'#bdd3cf',front:'#8ca5aa',side:'#d5e1de'});
+      details+=pane(.9,4.2,9.1,4.2,1.3,'#8ea9a2',.65);
+      trees+=tree(2.4,4.2)+tree(7.6,4.2);
+      markers={'Acoustic gradient':[5,4.2,1.3],'Precinct gradient':[5,4.2,1.3],'Quiet wing':[5,7.3,2.6],'Quiet core':[5,7.3,2.6],'Frontage':[5,1.8,1.5],'Civic threshold':[5,1.8,1.5]};break;
+    case 'capacity':
+      ground+=pathStrip(6.4,6.9,0,10,'#dce5e0');
+      mass+=archBlock(.8,.9,.05,5.4,8.2,2.3,{floors:3,top:'#c2d6d3',front:'#8fa9ad',side:'#d6e1df'});
+      mass+=archBlock(6.9,.9,.05,2.3,3.7,1.9,{floors:2,top:'#dcd5c4',front:'#a4b7b5',side:'#e2ded3'});
+      details+=polygon([[6.9,5.3,.06],[9.2,5.3,.06],[9.2,9.1,.06],[6.9,9.1,.06]],'#e3e4d3','#6d8f8b',1.2,'stroke-dasharray="4 3"');
+      markers={'Modular grid':[3.5,5,2.3],'Overflow courts':[8.0,7.2,.2],'Circulation core':[6.6,5,.1],'Clear spine':[6.6,5,.1],'Shared deck':[8.0,2.7,1.9],'Parcel reserve':[8.0,7.2,.2]};break;
+    case 'climate':
+      ground+=routeDashes(5,.2,5,9.8);
+      mass+=archBlock(.7,.9,.05,3.5,3.6,2.8,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d6e1df'});
+      mass+=archBlock(5.8,1.3,.05,3.5,3.6,2.2,{floors:3,top:'#dcd5c4',front:'#a2b6b4',side:'#e2dfd4'});
+      mass+=archBlock(.7,5.7,.05,3.5,3.4,1.9,{floors:2,top:'#d5dfc9',front:'#99b3a9',side:'#dde3d5'});
+      mass+=archBlock(5.8,5.9,.05,3.5,3.2,2.6,{floors:3,top:'#c4d7d4',front:'#8ea7ac',side:'#d7e2e0'});
+      trees+=tree(5.0,3.1)+tree(5.0,7.3);
+      markers={Breezeway:[5.0,5.0,.2],'Wind corridor':[5.0,5.0,.2],'Shading ledges':[2.4,2.6,2.6],'Shaded arcades':[7.5,3.1,2.1],'Cross-ventilation':[7.5,7.4,2.3],Microclimate:[5.0,7.3,1.8]};break;
+    case 'duration':
+      ground+=pathStrip(.8,9.2,3.4,5.0,'#dce5de')+routeDashes(1.2,4.2,8.8,4.2);
+      mass+=archBlock(.8,.7,.05,8.4,2.3,1.7,{floors:2,top:'#dfd5c0',front:'#a8b8b5',side:'#e3dfd3'});
+      mass+=archBlock(1.0,5.4,.05,8.0,3.6,2.9,{floors:3,top:'#bed3cf',front:'#8da6ab',side:'#d5e0de'});
+      trees+=tree(2.4,4.2)+tree(7.5,4.2);
+      markers={'Public threshold':[5,1.8,1.6],'Active edge':[5,1.8,1.6],'Quiet core':[5,7.2,2.7],'Inner precinct':[5,7.2,2.7],'Transition zone':[5,4.2,.1],'Transition court':[5,4.2,.1]};break;
+    case 'social':
+      ground+=halo(5,5,1.8,1.8,.05,'#e3e0cf',.92);
+      mass+=archBlock(.7,.9,.05,2.4,8.2,2.4,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d6e1df'});
+      mass+=archBlock(6.9,.9,.05,2.4,8.2,2.7,{floors:3,top:'#dcd5c4',front:'#a2b6b4',side:'#e2dfd4'});
+      details+=archBlock(3.5,2.6,.05,3.0,4.8,1.15,{floors:1,top:'#d6d2c1',front:'#a9b8b4',side:'#e1ddd0'});
+      trees+=tree(5.0,1.4)+tree(5.0,8.5);
+      markers={'Shared atrium':[5,5,1.2],'Civic heart':[5,5,1.2],'Perimeter rooms':[1.9,5,2.3],'Quiet edges':[8.1,5,2.6],Threshold:[5,8.5,.2]};break;
+    case 'pockets':
+      mass+=archBlock(.7,.8,.05,3.2,3.1,2.2,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d6e1df'});
+      mass+=archBlock(6.0,.7,.05,3.3,3.0,2.8,{floors:3,top:'#dcd5c4',front:'#a3b6b4',side:'#e2dfd4'});
+      mass+=archBlock(.8,6.0,.05,3.1,3.2,1.8,{floors:2,top:'#d4dec8',front:'#9cb5aa',side:'#dde3d5'});
+      mass+=archBlock(6.0,6.1,.05,3.2,3.0,2.4,{floors:3,top:'#d9d2c0',front:'#a6b7b7',side:'#e0ddd2'});
+      ground+=plantedDeck(4.0,4.0,.04,2.0,2.0);
+      trees+=tree(5.0,5.0)+tree(2.3,4.9)+tree(7.7,4.9);
+      markers={'Activity bays':[2.3,2.3,2.2],'Plaza network':[5.0,5.0,.2],'Pocket courts':[5.0,5.0,.2],'Walkable grain':[7.6,7.6,2.4],'Link bridges':[7.6,2.2,2.8],'Shaded edges':[2.3,7.6,1.8]};break;
+    case 'court':
+      ground+=plantedDeck(2.8,2.8,.03,4.4,4.4)+pathStrip(4.3,5.7,7.2,10,'#dce3db')+routeDashes(5,7.3,5,9.9);
+      mass+=archBlock(.8,.8,.05,8.4,1.9,2.7,{floors:3,top:'#c4d7d4',front:'#8da6ab',side:'#d7e2e0'});
+      mass+=archBlock(.8,2.7,.05,1.9,4.6,2.2,{floors:2,top:'#dcd5c4',front:'#a4b8b5',side:'#e3dfd3'});
+      mass+=archBlock(7.3,2.7,.05,1.9,4.6,2.4,{floors:3,top:'#d8d3c3',front:'#9cb2b2',side:'#e1ded3'});
+      mass+=archBlock(.8,7.3,.05,3.2,1.9,1.6,{floors:2,top:'#d4dec9',front:'#9db5ac',side:'#dde3d6'});
+      mass+=archBlock(6.0,7.3,.05,3.2,1.9,1.8,{floors:2,top:'#d9d2c0',front:'#a8b7b7',side:'#e0ddd2'});
+      trees+=tree(4.4,4.8)+tree(5.7,5.2);
+      markers={'Central court':[5,5,.1],'Landscape core':[5,5,.1],'Gallery ring':[5,1.7,2.6],'Perimeter blocks':[1.7,5,2.2],'Active wings':[8.2,5,2.4],'Ground portals':[5,8.8,.1]};break;
+    case 'tier':
+      ground+=pathStrip(8.1,9.5,0,10,'#d4e4de')+routeDashes(8.8,.2,8.8,9.8);
+      mass+=archBlock(.8,.8,.05,7.0,2.5,2.9,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d6e1df'});
+      mass+=archBlock(.8,3.3,.05,6.6,2.4,2.0,{floors:2,top:'#dcd5c4',front:'#a2b6b4',side:'#e2dfd4'});
+      mass+=archBlock(.8,5.7,.05,6.0,2.5,1.1,{floors:1,top:'#d5dfc9',front:'#98b2a8',side:'#dde3d5'});
+      trees+=tree(2.4,7.0)+tree(5.8,4.6);
+      markers={'Terraced deck':[4.0,4.5,2.0],'Multi-level deck':[4.0,4.5,2.0],'Side access':[8.8,5,.1],'Step-free route':[8.8,5,.1],'Daylight slot':[4.0,2.0,2.9],'Public outlook':[4.0,7.0,1.1]};break;
+    case 'adaptable':
+      for(const u of [.9,3.8,6.7])for(const v of [.9,3.8,6.7]){
+        mass+=archBlock(u,v,.05,2.3,2.3,u===3.8&&v===3.8?2.6:1.5+(u+v)%1.1,{floors:u===3.8&&v===3.8?3:2,top:(Math.round(u+v)%2===0)?'#c3d7d3':'#dcd5c4',front:'#94aeb0',side:'#dce3e0'});
+      }
+      markers={'Loose-fit bays':[5.0,5.0,2.6],'Modular parcels':[5.0,5.0,2.6],'Fixed spine':[2.0,5.0,1.8],'Service spine':[2.0,5.0,1.8],'Demountable walls':[7.8,7.8,1.8],'Shared public realm':[7.8,7.8,1.8]};break;
+    case 'greenery':
+      ground+=plantedDeck(3.8,.4,.04,2.4,9.2);
+      mass+=archBlock(.7,.9,.05,2.8,8.2,2.4,{floors:3,top:'#c2d6d3',front:'#8ca6ab',side:'#d6e1df'});
+      mass+=archBlock(6.5,.9,.05,2.8,8.2,2.7,{floors:3,top:'#dcd5c4',front:'#a2b6b4',side:'#e2dfd4'});
+      trees+=tree(5.0,2.0)+tree(5.0,5.0)+tree(5.0,8.0);
+      markers={'Green spine':[5.0,5.0,.2],'Ecological spine':[5.0,5.0,.2],'Sky planters':[2.1,5.0,2.4],'Tree canopy':[5.0,2.0,2.2],'Biophilic edge':[7.9,5.0,2.7],'Water-green link':[5.0,8.0,1.5]};break;
+    case 'pops':
+      ground+=pathStrip(3.6,6.4,0,10,'#e6e4d3')+routeDashes(5,0,5,10);
+      ground+=halo(5,5,2.2,1.9,.07,'#d9e5dd',.9);
+      for(const [x,y] of [[1.0,1.2],[1.0,6.0],[7.2,1.2],[7.2,6.0]])mass+=archBlock(x,y,.06,1.8,2.6,3.0,{floors:4,top:'#d9d2bf',front:'#b0c0bc',side:'#e0ddd2'});
+      details+=roofPlate(2.8,2.2,7.2,7.8,3.4,{color:'#bed6d2',translucent:true});
+      trees+=tree(5.0,1.2)+tree(5.0,8.7);
+      markers={'Public plaza':[5,5,.1],'Active edge':[1.9,2.5,2.0],Shelter:[6.8,2.8,3.4]};break;
+    case 'skyrise':
+      ground+=pathStrip(8.0,9.4,0,10,'#d5e2db');
+      mass+=archBlock(1.0,1.4,.06,7.0,7.2,1.1,{floors:2,top:'#c7d8be',front:'#a1b8b0',side:'#d8e1d5'});
+      mass+=archBlock(1.6,2.0,1.16,5.8,5.6,1.0,{floors:2,top:'#d6dfc9',front:'#94aea9',side:'#dce3d7'});
+      mass+=archBlock(2.4,2.6,2.16,4.0,3.8,1.55,{floors:2,top:'#b8d0cb',front:'#87a1a6',side:'#d0dddd'});
+      trees+=tree(2.0,7.6)+tree(6.6,6.6)+tree(3.8,4.0);
+      markers={'Sky terraces':[3.8,4.0,2.7],Greenery:[6.6,6.6,1.4],Movement:[8.7,5,.1]};break;
+    case 'transit':
+      ground+=pathStrip(3.2,4.9,0,10,'#cde1dc')+pathStrip(5.1,6.2,0,10,'#e2d8c5')+routeDashes(4.05,0,4.05,10)+routeDashes(5.65,0,5.65,10);
+      for(const y of [1.2,6.2])mass+=archBlock(.8,y,.06,2.0,2.8,2.6,{floors:3,top:'#dcd4c1',front:'#a4b8b5',side:'#e2dfd4'});
+      for(const y of [1.8,6.6])mass+=archBlock(6.8,y,.06,2.1,2.2,2.4,{floors:3,top:'#cfdbd6',front:'#98aeb0',side:'#dce4e2'});
+      details+=roofPlate(3.0,1.2,6.5,8.8,3.2,{color:'#bed6d2',translucent:true});
+      markers={'Transit spine':[4.05,5,.1],'Active mobility':[5.65,5,.1],Threshold:[4.7,1.2,3.2]};break;
+    case 'bluegreen':
+      ground+=pathStrip(2.1,4.1,0,10,'#b5d4d6')+pathStrip(6.2,9.2,0,10,'#e6e0cf');
+      for(const y of [1.2,4.3,7.3])ground+=halo(3.1,y+1.0,.85,1.1,.03,'#9fc8c7',.92);
+      for(let k=0;k<3;k++)details+=prism(4.3+k*.55,1.6,.05,.52,6.8,.16+k*.16,'#d2c6ad','#b5ab96');
+      mass+=archBlock(6.2,2.8,.06,3.0,4.4,2.8,{floors:3,top:'#c4d7d4',front:'#90a9ad',side:'#d7e2e0'});
+      trees+=tree(3.1,2.4)+tree(3.1,8.1)+tree(8.2,5.0);
+      markers={Bioretention:[3.1,5.2,.1],'Crest level':[5.1,5.0,.45],Ecology:[8.2,5.0,1.2]};break;
+    case 'universal':
+      ground+=pathStrip(1.0,2.5,0,10,'#d4e4de')+routeDashes(1.75,0,1.75,10);
+      for(let k=0;k<4;k++)details+=prism(2.8,1.0+k*2.0,.05,4.2,1.9,.18+k*.22,'#e2d8c5','#b8b1a3');
+      mass+=archBlock(7.2,2.4,.06,2.0,5.2,2.7,{floors:3,top:'#c4d5d2',front:'#94adae',side:'#d8e2e0'});
+      details+=roofPlate(1.2,2.2,7.3,8.6,3.4,{color:'#c2d7d2',translucent:true});
+      markers={'Step-free route':[1.75,4.5,.1],Amenities:[8.2,4.8,1.6],Wayfinding:[4.8,6.5,.8]};break;
+    case 'mixeduse':
+      mass+=archBlock(1.0,1.2,.06,8.0,7.6,1.15,{floors:2,top:'#dbd3bf',front:'#a8b8b5',side:'#e1ddd0'});
+      details+=plantedDeck(1.2,1.4,1.21,7.6,7.2);
+      mass+=archBlock(2.0,2.0,1.26,4.4,4.2,2.6,{floors:3,top:'#b8d0d0',front:'#86a1a7',side:'#d1dddd'});
+      mass+=archBlock(6.6,2.0,1.26,1.8,4.2,2.8,{floors:3,top:'#9eb2b6',front:'#788e95',side:'#c6d2d5'});
+      ground+=pathStrip(1.0,2.6,8.2,10,'#d7d2c2')+routeDashes(1.8,8.3,1.8,9.9);
+      markers={Stacking:[4.2,4.1,3.2],'Grid & core':[7.5,4.1,3.0],Servicing:[1.8,9.0,.1]};break;
+    default:
+      mass+=archBlock(1.8,2.0,.05,6.4,6.0,2.2,{floors:2,top:'#d6ddd9',front:'#9fb4b2',side:'#e0e4e1'});
+      ground+=routeDashes(5,0,5,2.0);
+      markers={'Unresolved massing':[5,5,2.2],'Unresolved precinct':[5,5,2.2],'Unresolved form':[5,5,.1]};break;
+  }
+  const secondary=new Set((spec.secondaryMoves||[]).map(m=>m.key));
+  if(secondary.has('movement')&&kind!=='movement'&&kind!=='pops'&&kind!=='transit'&&kind!=='universal')ground+=routeDashes(9.1,.2,9.1,9.8);
+  if(secondary.has('greenery')&&kind!=='greenery'&&kind!=='skyrise')trees+=tree(.4,1.2)+tree(9.5,8.8);
+  if(secondary.has('bluegreen')&&kind!=='bluegreen')ground+=pathStrip(.1,.8,.4,9.6,'#a3cbd0');
+  if(secondary.has('climate')&&kind!=='climate')details+=segment([.9,1.1,2.9],[.9,8.9,2.9],'#5e9c9b',1.1,'stroke-dasharray="4 4"');
+  if(secondary.has('tier')&&kind!=='tier')details+=prism(.9,8.4,.05,2.6,.5,.25,'#c9bfa9','#a59e8d');
+  ground+=human(9.6,9.1)+human(4.9,.9);
+  return {shapes:ground+mass+details+trees,markers};
+}
+
 function graphicFor(spec){
  if(spec.mode==='aggregate')return abstractGraphicFor(spec);
+ if(spec.projectScale && spec.projectScale!=='pavilion')return architecturalGraphicFor(spec);
  const kind=spec.strategy;let ground='',furn='',wall='',roof='',humanParts='',markers={};
  ground+=polygon([[-.45,-.45,-.24],[10.45,-.45,-.24],[10.45,10.45,-.24],[-.45,10.45,-.24]],'#dce8e2','#aabbad',1);
  ground+=polygon([[0,0,0],[10,0,0],[10,10,0],[0,10,0]],'#eff0e7','#a8b4b0',1.7);
@@ -733,6 +1238,12 @@ function graphicFor(spec){
    for(const [x,y] of [[2.3,3.3],[7.6,6]])wall+=pane(x,y,x+1.6,y+1.1,1.5,'#c1caca',.72);
    roof+=curvedRibbon(3.0,8,3.4,2.4)+curvedRibbon(6.5,8,3.4,2.4)+columns([[1,1],[9,1],[1,9],[9,9]],3.4);
    markers={Adaptation:[2.5,4.5,.55],Movement:[5.15,5,.06],Shelter:[7,1,3.4]};break;
+  case 'greenery':
+   ground+=halo(5,5,2.8,2.8,.05,'#c6dbc0',.92)+pathStrip(4.4,5.6,0,10,'#d7e5dc')+routeDashes(5,0,5,10);
+   furn+=seat(1.6,3.2,1.8,.5,false)+seat(6.6,6.1,1.8,.5,false);
+   roof+=halo(5,5,4.3,4.2,3.3,'#c5d8cf',.75)+columns([[1.4,1.4],[8.6,1.4],[1.4,8.6],[8.6,8.6]],3.3);
+   humanParts+=tree(2.4,2.4)+tree(7.8,2.8)+tree(2.6,7.8);
+   markers={Greenery:[5,5,.1],Shade:[2.4,2.4,2.4],Threshold:[5,1.2,.1]};break;
   case 'pops':
    ground+=pathStrip(3.6,6.4,0,10,'#e6e4d3')+routeDashes(5,0,5,10);
    ground+=halo(5,5,2.2,1.9,.07,'#d9e5dd',.9);
@@ -799,8 +1310,9 @@ function aggregateEvidenceDrawing(spec){
  // inform one designer-reviewable combination. A link here is a proposal,
  // never presented as a participant-authored causal connection.
  const pairs=spec.aggregateThemes||[];
- const first=pairs[0] ? formLabels[pairs[0].key]||pairs[0].sourceText : 'Recorded intention to identify';
- const second=pairs[1] ? formLabels[pairs[1].key]||pairs[1].sourceText : 'Further recorded intention needed';
+ const scale=spec.projectScale||'pavilion';
+ const first=pairs[0] ? formLabelFor(pairs[0].key,scale)||pairs[0].sourceText : 'Recorded intention to identify';
+ const second=pairs[1] ? formLabelFor(pairs[1].key,scale)||pairs[1].sourceText : 'Further recorded intention needed';
  const outcome=spec.annotations?.[2]?.form||'Spatial relationship to be tested';
  const panel=(x,width,kicker,description,source,bg,stroke)=>`<rect x="${x}" y="881" width="${width}" height="101" rx="12" fill="${bg}" stroke="${stroke}"/>
   <text x="${x+15}" y="901" font-size="11" font-weight="700" letter-spacing=".5" fill="#466b72">${escape(kicker)}</text>
@@ -823,12 +1335,14 @@ function aggregateEvidenceDrawing(spec){
    const y=897+i*30;
    const intensity=Math.min(200,28+(m.weight||3)*5);
    return `<circle cx="911" cy="${y-4}" r="5" fill="${i%2?'#b99d70':'#408f91'}"/>
-    ${multi(formLabels[m.key]||m.key,927,y,{size:12.5,max:47,lines:2,line:14,color:'#2f515c'})}
+    ${multi(formLabelFor(m.key,scale)||m.key,927,y,{size:12.5,max:47,lines:2,line:14,color:'#2f515c'})}
     <rect x="1339" y="${y-10}" width="${Math.min(85,intensity/3)}" height="9" rx="4" fill="${i%2?'#dac39c':'#9ecbc5'}"/>`;
  }).join('');
  return {diagram,row};
 }
 function renderDetailedAggregateSVG(spec){
+ const scale=spec.projectScale||'pavilion';
+ const isPavilion=scale==='pavilion';
  const {shapes}=abstractGraphicFor(spec), pins=(spec.annotations||[]).slice(0,3).map((a,i)=>{
    const positions=[[3,3,.65],[8,7,.6],[5,5,3.3]],p=P(...positions[i]);
    return `<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#ffffff" stroke="#28586a" stroke-width="2"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#28586a">${i+1}</text>`;
@@ -855,11 +1369,11 @@ function renderDetailedAggregateSVG(spec){
   ${multi(spec.title,34,70,{size:27,max:78,lines:1,weight:'700'})}
   ${multi(spec.layout,34,99,{size:14,max:110,lines:1,color:'#58727c'})}
   <rect x="28" y="119" width="843" height="470" rx="16" fill="#e7efeb" stroke="#bdcec9"/>
-  <text x="48" y="145" font-size="12" font-weight="700" letter-spacing="1" fill="#4a7077">01 · ARCHITECTURAL ASSEMBLY / SPATIAL HYPOTHESIS</text>
+  <text x="48" y="145" font-size="12" font-weight="700" letter-spacing="1" fill="#4a7077">01 · ${isPavilion?'ARCHITECTURAL ASSEMBLY / SPATIAL HYPOTHESIS':'ARCHITECTURAL MASSING / SPATIAL HYPOTHESIS'}</text>
   <g transform="translate(103,-24) scale(1.18)">${shapes}${pins}</g>
-  ${drawingCard(28,602,285,323,'02 · FORM PLAN','Spatial organisation, not to scale',plan,'translate(16,493) scale(1.10)')}
-  ${drawingCard(325,602,270,323,'03 · SECTION','Roof and occupation in profile',section,'translate(296,175) scale(1.16)')}
-  ${drawingCard(608,602,263,323,'04 · ELEVATION','Edge / access and thresholds',elevation,'translate(579,-15) scale(1.15)')}
+  ${drawingCard(28,602,285,323,isPavilion?'02 · FORM PLAN':'02 · MASSING PLAN','Spatial organisation, not to scale',plan,'translate(16,493) scale(1.10)')}
+  ${drawingCard(325,602,270,323,'03 · SECTION',isPavilion?'Roof and occupation in profile':'Massing, levels and spatial profile',section,'translate(296,175) scale(1.16)')}
+  ${drawingCard(608,602,263,323,'04 · ELEVATION',isPavilion?'Edge / access and thresholds':'Block frontage and level profile',elevation,'translate(579,-15) scale(1.15)')}
   <text x="895" y="147" font-size="13" letter-spacing=".9" font-weight="700" fill="#456b74">ARCHITECTURAL FEATURES / RECORDED REASONING</text>
   ${labels}
   <rect x="891" y="737" width="552" height="57" rx="10" fill="#e6efeb"/>
@@ -871,31 +1385,24 @@ function renderDetailedAggregateSVG(spec){
   <text x="907" y="869" font-size="11" fill="#6b858a">Relative documentary support · not design quality</text>
   ${row}
   <path d="M30 1155 H1450" stroke="#cbdad7"/>
-  ${multi('SOURCE SYNTHESIS: '+(spec.aggregateThemes||[]).map(m=>formLabels[m.key]).join(' + '),38,1180,{size:15,max:150,lines:2,line:21,color:'#385967'})}
+  ${multi('SOURCE SYNTHESIS: '+(spec.aggregateThemes||[]).map(m=>formLabelFor(m.key,scale)).join(' + '),38,1180,{size:15,max:150,lines:2,line:21,color:'#385967'})}
   <text x="38" y="1250" font-size="12" fill="#748b8d">Framework: ${escape(spec.frameworkLabel||'TRACEWORK Grammar')} · Interpretive geometry, not a verified or measured design. Authored reasoning is unchanged; review form decisions before use.</text>
  </svg>`;
 }
 export function renderPropositionSVG(spec,{width=1180,height=790}={}){
   if(spec.mode==='aggregate')return renderDetailedAggregateSVG(spec);
+  const scale=spec.projectScale||'pavilion';
+  const isPavilion=scale==='pavilion';
   const {shapes,markers}=graphicFor(spec);const anns=(spec.annotations||[]).slice(0,3);
-  // In Aggregate each evidence pin has its own position; D2.6 previously
-  // piled all three atop one another, obscuring the architectural geometry.
-  const pinPlaces=spec.mode==='aggregate'?({
-    cluster:[[2.3,3.0,1.0],[8.1,7.5,.55],[5.1,5,3.0]],
-    ring:[[1.3,5,.4],[8.2,5,.7],[5,8.0,3.3]],
-    petals:[[2.2,2.1,.7],[8,7,.6],[5,5,3.85]],
-    ribbon:[[2.2,2.65,.5],[7.7,7.3,.5],[5,3.5,3.2]],
-    fold:[[1.7,3,.6],[8,6.8,.6],[4.7,5,4.0]]
-   })[spec.formalVariant]||[[2.3,3,.6],[8,7,.6],[5,5,3.5]]:null;
-  const pins=anns.map((a,i)=>{const p=P(...(pinPlaces?.[i]||markers[a.heading]||[5,5,.1]));return `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="#28586a" stroke-width="2"/><text x="${p[0]}" y="${p[1]+4.3}" text-anchor="middle" font-size="11" font-weight="700" fill="#28586a" font-family="Arial">${i+1}</text>`;}).join('');
+  const pins=anns.map((a,i)=>{const p=P(...(markers[a.heading]||[5,5,.1]));return `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="#28586a" stroke-width="2"/><text x="${p[0]}" y="${p[1]+4.3}" text-anchor="middle" font-size="11" font-weight="700" fill="#28586a" font-family="Arial">${i+1}</text>`;}).join('');
   const notes=anns.map((a,i)=>{const y=190+i*152;return `<rect x="767" y="${y}" width="375" height="137" rx="11" fill="#fff" stroke="#d6e2e0"/><circle cx="788" cy="${y+24}" r="12" fill="#254d60"/><text x="788" y="${y+28.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Arial">${i+1}</text>${multi(a.heading,810,y+28,{size:17,weight:'700',max:36,lines:1})}${multi(a.form,783,y+53,{size:12,max:53,lines:2,line:17})}${multi(a.grounded?'SOURCE: '+a.sourceText:'SYSTEM ASSUMPTION — verify before use',783,y+94,{size:10,max:65,lines:2,line:14,color:a.grounded?'#37706f':'#956b48'})}`;}).join('');
   const score=Number.isFinite(Number(spec.documentedScore))?`Trace completeness: ${spec.documentedScore} pts`:'Trace completeness: not scored';
   const isAggregate=spec.mode==='aggregate';
-  const register=(spec.secondaryMoves||[]).slice(0,4).map((m,i)=>`<text x="${270+(i%2)*235}" y="${154+Math.floor(i/2)*19}" font-family="Arial" font-size="10" fill="#4f6b71">• ${escape(named[m.key].replace(' pavilion',''))}</text>`).join('');
-  const plan=isAggregate?aggregateFormPlan(spec):`<rect x="44" y="152" width="189" height="197" rx="12" fill="#fff" fill-opacity=".97" stroke="#d5e1df"/>
-    <text x="58" y="175" font-size="11" font-family="Arial" font-weight="700" letter-spacing=".4" fill="#506974">PROGRAMME PLAN</text>
+  const register=(spec.secondaryMoves||[]).slice(0,4).map((m,i)=>`<text x="${270+(i%2)*235}" y="${154+Math.floor(i/2)*19}" font-family="Arial" font-size="10" fill="#4f6b71">• ${escape(strategyTitle(m.key,scale).replace(' pavilion',''))}</text>`).join('');
+  const plan=`<rect x="44" y="152" width="189" height="197" rx="12" fill="#fff" fill-opacity=".97" stroke="#d5e1df"/>
+    <text x="58" y="175" font-size="11" font-family="Arial" font-weight="700" letter-spacing=".4" fill="#506974">${isPavilion?'PROGRAMME PLAN':'SCHEMATIC BLOCK PLAN'}</text>
     ${schemePlan(spec)}
-    <text x="57" y="334" font-size="9" font-family="Arial" fill="#5c797b">${spec.briefChecks?.some(c=>c.key==='seating')?'• 20 indicative seat loci':'• occupation + access zoning'}</text>
+    <text x="57" y="334" font-size="9" font-family="Arial" fill="#5c797b">${isPavilion&&spec.briefChecks?.some(c=>c.key==='seating')?'• 20 indicative seat loci':'• massing + access zoning'}</text>
     <text x="57" y="347" font-size="8" font-family="Arial" fill="#82969b">Diagram · not dimensionally tested</text>`;
   const checks=(spec.briefChecks||[]).slice(0,4);
   const checkBand=!isAggregate&&checks.length?`<rect x="765" y="594" width="378" height="52" rx="9" fill="#f5f4ed" stroke="#e0dbce"/>
@@ -903,7 +1410,7 @@ export function renderPropositionSVG(spec,{width=1180,height=790}={}){
     ${checks.map((c,i)=>`<text x="${778+(i%2)*184}" y="${624+Math.floor(i/2)*15}" font-family="Arial" font-size="10" fill="#526c72">□ ${escape(c.label)}</text>`).join('')}`:'';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 1180 790" role="img" aria-label="${escape(spec.title)}: ${escape(spec.layout)}">
   <rect width="1180" height="790" fill="#f7f8f6"/>
-  <text x="37" y="32" font-family="Arial" font-size="12" fill="#517080" letter-spacing="1.7">TRACEWORK / ${isAggregate?'ABSTRACT FORM TRANSLATION':'COMPLETE DESIGN STUDY'} / ${spec.ordinal}</text>
+  <text x="37" y="32" font-family="Arial" font-size="12" fill="#517080" letter-spacing="1.7">TRACEWORK / ${isPavilion?'COMPLETE DESIGN STUDY':'ARCHITECTURAL DESIGN STUDY'} / ${spec.ordinal}</text>
   ${multi(spec.title,37,72,{size:26,max:66,lines:1,weight:'700',color:'#223e4c'})}
   ${multi(spec.layout,38,101,{size:13,max:90,lines:1,color:'#56717e'})}
   <rect x="24" y="132" width="725" height="557" rx="15" fill="#e8eeeb" stroke="#d3ddda"/>
@@ -918,16 +1425,17 @@ export function renderPropositionSVG(spec,{width=1180,height=790}={}){
     ${multi('B  '+(spec.aggregateThemes?.[1]?formLabels[spec.aggregateThemes[1].key]:'Alternative spatial reading'),263,643,{size:10,max:79,lines:1,color:'#406675'})}
     ${multi('FORM  '+(spec.annotations?.[2]?.form||'Form relationship requires testing'),263,658,{size:9.5,max:83,lines:1,color:'#406675'})}
     <text x="263" y="674" font-family="Arial" font-size="8.5" fill="#906f4c">Spatial synthesis is inferred · access and performance untested</text>`:''}
-  <text x="47" y="704" font-family="Arial" font-size="11" fill="#526a77">${isAggregate?'FORM + PLAN + SECTION + ELEVATION · SPECULATIVE SPATIAL TRANSLATION':'PROGRAMME + SITE STUDY · ROUTES, SHELTER AND OCCUPANCY REQUIRE CHECKING'}</text>
+  <text x="47" y="704" font-family="Arial" font-size="11" fill="#526a77">${isPavilion?'PROGRAMME + SITE STUDY · ROUTES, SHELTER AND OCCUPANCY REQUIRE CHECKING':'ARCHITECTURAL STUDY · MASSING, ACCESS, CODES AND PERFORMANCE REQUIRE CHECKING'}</text>
   <text x="767" y="151" font-family="Arial" font-size="12" font-weight="700" fill="#536e78" letter-spacing=".8">ARCHITECTURAL FEATURES AND REASONING</text>
   ${notes}
   ${checkBand}
   <rect x="765" y="653" width="378" height="40" rx="7" fill="#e6eeeb"/>${multi(score+' · '+(spec.translation==='speculative'?'ALTERNATIVE TRANSLATION':'SOURCE-LED'),777,678,{size:12,max:57,lines:1,weight:'700'})}
   <path d="M28 719H1144" stroke="#d3dedb"/>
-  ${multi(isAggregate?'SYNTHESIS: '+(spec.aggregateThemes||[]).map(m=>formLabels[m.key]).join(' + '):'SOURCE MOVE: '+(spec.sourceStatement||'No specified spatial consequence'),38,748,{size:12,max:164,lines:2,line:17,color:'#405a63'})}
+  ${multi('SOURCE MOVE: '+(spec.sourceStatement||'No specified spatial consequence'),38,748,{size:12,max:164,lines:2,line:17,color:'#405a63'})}
   <text x="39" y="784" font-family="Arial" font-size="10" fill="#70838a">System-generated study, not a participant drawing. Proposals and source reasoning must be evaluated by the designer.</text>
   </svg>`;
 }
 export function propositionMarkdown(spec){
-  return `# ${spec.title}\n\n**Whole-map synthesis:** ${spec.mode==='aggregate'?(spec.aggregateThemes||[]).map(m=>`${m.key}: ${m.sourceText} [${m.sourceId}]`).join(' + '):'Not applicable to selected Focus route'}\n**Aggregate network considered:** ${spec.aggregateNetworkCount||'—'} nodes\n**Evidence relation:** ${spec.linkedEvidence?'Connected within the source network':'Cross-branch or single-direction speculative composition'}\n\n**Brief checks (NOT verified):** ${spec.briefChecks?.length?spec.briefChecks.map(c=>c.label).join('; '):'No stated measurable checks extracted'}\n\n**Map scope:** ${spec.mode.replaceAll('-',' ')}\n**Spatial direction:** ${spec.layout}\n**Documented branch:** ${spec.branchTitle}\n**Documentary support:** ${spec.documentedScore??'not scored'} (not architectural quality)\n**Status:** ${spec.fullPavilion?'Complete pathway design configuration':'Aggregate abstract form study'}; ${spec.translation==='speculative'?'speculative alternative geometry':'source-led spatial translation'}, not participant drawing or validated design\n\n## Primary source statement\n${spec.sourceStatement||'No sufficiently specific design move recorded'}\n\n## Architectural translation\n${spec.annotations.map((a,i)=>`${i+1}. **${a.heading}:** ${a.form}\n   - ${a.grounded?`Linked statement [${a.sourceId}]: ${a.sourceText}`:'System assumption, not recorded evidence'}`).join('\n')}\n\n## Scoring basis\n${Object.entries(spec.scoreCriteria||{}).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\n## Verification required\n${spec.note}\n`;
+  const isComplete=spec.isCompleteScheme ?? spec.fullPavilion;
+  return `# ${spec.title}\n\n**Project scale / typology:** ${spec.architecture||'Architectural Project'} (${spec.projectScale||'building'})\n**Whole-map synthesis:** ${spec.mode==='aggregate'?(spec.aggregateThemes||[]).map(m=>`${m.key}: ${m.sourceText} [${m.sourceId}]`).join(' + '):'Not applicable to selected Focus route'}\n**Aggregate network considered:** ${spec.aggregateNetworkCount||'—'} nodes\n**Evidence relation:** ${spec.linkedEvidence?'Connected within the source network':'Cross-branch or single-direction speculative composition'}\n\n**Brief checks (NOT verified):** ${spec.briefChecks?.length?spec.briefChecks.map(c=>c.label).join('; '):'No stated measurable checks extracted'}\n\n**Map scope:** ${spec.mode.replaceAll('-',' ')}\n**Spatial direction:** ${spec.layout}\n**Documented branch:** ${spec.branchTitle}\n**Documentary support:** ${spec.documentedScore??'not scored'} (not architectural quality)\n**Status:** ${isComplete?'Complete pathway design configuration':'Aggregate architectural massing study'}; ${spec.translation==='speculative'?'speculative alternative geometry':'source-led spatial translation'}, not participant drawing or validated design\n\n## Primary source statement\n${spec.sourceStatement||'No sufficiently specific design move recorded'}\n\n## Architectural translation\n${spec.annotations.map((a,i)=>`${i+1}. **${a.heading}:** ${a.form}\n   - ${a.grounded?`Linked statement [${a.sourceId}]: ${a.sourceText}`:'System assumption, not recorded evidence'}`).join('\n')}\n\n## Scoring basis\n${Object.entries(spec.scoreCriteria||{}).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\n## Verification required\n${spec.note}\n`;
 }
