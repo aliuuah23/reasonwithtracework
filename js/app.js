@@ -3456,7 +3456,23 @@ function deleteDrawingStage(id){
     }
   });
 }
-// G3: Drawing Overlays — compare any two stages transparently and/or inspect an uploaded transparent overlay layer.
+// G3.1: Drawing Overlay Resize & Alignment — compare stages or inspect uploaded overlays with PowerPoint-style drag & corner resize.
+function normalizeOverlayTransform(t){
+  const clamp=(v,min,max,fb)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fb;
+  return {
+    cx:clamp(Number(t?.cx),-0.5,1.5,0.5),
+    cy:clamp(Number(t?.cy),-0.5,1.5,0.5),
+    scale:clamp(Number(t?.scale),0.15,4.0,1)
+  };
+}
+function roundOverlayTransform(t){
+  const n=normalizeOverlayTransform(t);
+  return {
+    cx:Math.round(n.cx*10000)/10000,
+    cy:Math.round(n.cy*10000)/10000,
+    scale:Math.round(n.scale*10000)/10000
+  };
+}
 function openDrawingOverlayModal(stageId=null){
   const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
   if(!list.length){toast('Add a drawing stage first.');return;}
@@ -3476,10 +3492,13 @@ function openDrawingOverlayModal(stageId=null){
   let baseId=defaultBaseId();
   let opacity=Number.isFinite(Number(activeTop?.overlayOpacity))?Math.max(0,Math.min(100,Number(activeTop.overlayOpacity))):50;
   let blendMode=activeTop?.overlayBlendMode==='normal'?'normal':'multiply';
+  let baseTransform=normalizeOverlayTransform(activeTop?.overlayBaseTransform);
+  let topTransform=normalizeOverlayTransform(activeTop?.overlayTopTransform);
+  let selectedLayer='top';
   const optionsHtml=selectedId=>list.map((d,i)=>`<option value="${escapeHtml(d.id)}" ${d.id===selectedId?'selected':''}>Stage ${i+1}: ${escapeHtml((d.title||`Untitled drawing ${i+1}`).slice(0,48))}</option>`).join('');
   openModal(`<div class="prop-modal drawing-stage-modal drawing-overlay-modal">
     <h2 id="modalTitle">Drawing overlay viewer</h2>
-    <p class="prop-disclosure">Inspect successive drawings transparently with adjustable opacity and blend mode. Stage comparisons reuse existing images with zero extra storage.</p>
+    <p class="prop-disclosure">Inspect successive drawings transparently with adjustable opacity, blend mode, and corner-handle resize. Stage comparisons reuse existing images with zero extra storage.</p>
     <div class="drawing-overlay-mode-bar" id="overlayModeBar">
       <button type="button" class="drawing-overlay-mode-btn ${viewMode==='stage'?'active':''}" id="overlayModeStage" ${canCompareStages?'':'disabled'}>Stage comparison</button>
       <button type="button" class="drawing-overlay-mode-btn ${viewMode==='layer'?'active':''}" id="overlayModeLayer" ${hasOverlayLayer()?'':'disabled'}>Uploaded overlay layer</button>
@@ -3504,9 +3523,23 @@ function openDrawingOverlayModal(stageId=null){
         </select>
       </label>
     </div>
+    <div class="drawing-overlay-transform-bar" id="overlayTransformBar">
+      <button type="button" class="drawing-overlay-layer-btn active" id="overlayEditTopBtn">Adjust Top</button>
+      <button type="button" class="drawing-overlay-layer-btn is-base" id="overlayEditBaseBtn">Adjust Base</button>
+      <button type="button" class="drawing-overlay-layer-btn is-neutral" id="overlayHideFrameBtn">Hide frame</button>
+      <button type="button" class="drawing-overlay-reset-btn" id="overlayResetFitBtn">Reset fit</button>
+      <span class="drawing-overlay-transform-hint">Drag inside box to move · drag corners to resize</span>
+    </div>
     <div class="drawing-overlay-viewport" id="overlayViewport">
-      <img class="drawing-overlay-img" id="overlayBaseImg" alt="Base drawing">
+      <img class="drawing-overlay-img is-base" id="overlayBaseImg" alt="Base drawing">
       <img class="drawing-overlay-img is-top" id="overlayTopImg" alt="Overlay drawing">
+      <div class="drawing-overlay-selection" id="overlaySelectionBox">
+        <span class="drawing-overlay-selection-tag" id="overlaySelectionTag">Top · 100%</span>
+        <span class="drawing-overlay-handle is-nw" data-handle="nw" title="Resize from top-left"></span>
+        <span class="drawing-overlay-handle is-ne" data-handle="ne" title="Resize from top-right"></span>
+        <span class="drawing-overlay-handle is-sw" data-handle="sw" title="Resize from bottom-left"></span>
+        <span class="drawing-overlay-handle is-se" data-handle="se" title="Resize from bottom-right"></span>
+      </div>
     </div>
     <div class="drawing-overlay-legend" id="overlayLegend"></div>
     <div class="inspector-drawing-change" id="overlayNotes"></div>
@@ -3517,6 +3550,7 @@ function openDrawingOverlayModal(stageId=null){
       <button type="button" class="secondary-button" data-close-modal>Close</button>
     </div>
   </div>`,{onOpen:m=>{
+    const viewport=m.querySelector('#overlayViewport');
     const baseSelect=m.querySelector('#overlayBaseSelect');
     const topSelect=m.querySelector('#overlayTopSelect');
     const baseWrap=m.querySelector('#overlayBaseWrap');
@@ -3525,11 +3559,136 @@ function openDrawingOverlayModal(stageId=null){
     const blendSelect=m.querySelector('#overlayBlendSelect');
     const baseImg=m.querySelector('#overlayBaseImg');
     const topImg=m.querySelector('#overlayTopImg');
+    const selectionBox=m.querySelector('#overlaySelectionBox');
+    const selectionTag=m.querySelector('#overlaySelectionTag');
+    const editTopBtn=m.querySelector('#overlayEditTopBtn');
+    const editBaseBtn=m.querySelector('#overlayEditBaseBtn');
+    const hideFrameBtn=m.querySelector('#overlayHideFrameBtn');
+    const resetFitBtn=m.querySelector('#overlayResetFitBtn');
     const legend=m.querySelector('#overlayLegend');
     const notes=m.querySelector('#overlayNotes');
     const modeStageBtn=m.querySelector('#overlayModeStage');
     const modeLayerBtn=m.querySelector('#overlayModeLayer');
     const swapBtn=m.querySelector('#overlaySwapBtn');
+    const clampVal=(v,min,max)=>Math.max(min,Math.min(max,v));
+    const getImageBox=(img,transform)=>{
+      const vpW=viewport.clientWidth||1;
+      const vpH=viewport.clientHeight||1;
+      const nw=img?.naturalWidth||vpW;
+      const nh=img?.naturalHeight||vpH;
+      const fitRatio=Math.min(vpW/nw,vpH/nh);
+      const fitW=nw*fitRatio;
+      const fitH=nh*fitRatio;
+      const w=fitW*transform.scale;
+      const h=fitH*transform.scale;
+      const left=transform.cx*vpW-w/2;
+      const top=transform.cy*vpH-h/2;
+      return {left,top,w,h,fitW,fitH,vpW,vpH};
+    };
+    const applyImgBox=(img,box)=>{
+      img.style.left=`${box.left}px`;
+      img.style.top=`${box.top}px`;
+      img.style.width=`${box.w}px`;
+      img.style.height=`${box.h}px`;
+    };
+    const layoutImages=()=>{
+      const baseBox=getImageBox(baseImg,baseTransform);
+      const topBox=getImageBox(topImg,topTransform);
+      applyImgBox(baseImg,baseBox);
+      applyImgBox(topImg,topBox);
+      editTopBtn.classList.toggle('active',selectedLayer==='top');
+      editBaseBtn.classList.toggle('active',selectedLayer==='base');
+      hideFrameBtn.classList.toggle('active',selectedLayer==='none');
+      if(selectedLayer==='none'){
+        selectionBox.classList.add('is-hidden');
+        selectionBox.classList.remove('is-base');
+      }else{
+        const isBase=selectedLayer==='base';
+        const box=isBase?baseBox:topBox;
+        const pct=Math.round((isBase?baseTransform.scale:topTransform.scale)*100);
+        selectionBox.classList.remove('is-hidden');
+        selectionBox.classList.toggle('is-base',isBase);
+        selectionBox.style.left=`${box.left}px`;
+        selectionBox.style.top=`${box.top}px`;
+        selectionBox.style.width=`${box.w}px`;
+        selectionBox.style.height=`${box.h}px`;
+        selectionTag.textContent=`${isBase?'Base':'Top'} · ${pct}%`;
+      }
+    };
+    const onResize=()=>{
+      if(!viewport.isConnected){window.removeEventListener('resize',onResize);return;}
+      layoutImages();
+    };
+    window.addEventListener('resize',onResize);
+    baseImg.onload=layoutImages;
+    topImg.onload=layoutImages;
+    let drag=null;
+    selectionBox.addEventListener('pointerdown',e=>{
+      if(selectedLayer==='none'||e.button!==0)return;
+      e.preventDefault();
+      const handleEl=e.target.closest('.drawing-overlay-handle');
+      const handle=handleEl?.dataset.handle||'move';
+      const targetTransform=selectedLayer==='base'?baseTransform:topTransform;
+      const targetImg=selectedLayer==='base'?baseImg:topImg;
+      const box=getImageBox(targetImg,targetTransform);
+      const vpRect=viewport.getBoundingClientRect();
+      const cornerMap={
+        se:{ax:box.left,ay:box.top,sx:1,sy:1},
+        sw:{ax:box.left+box.w,ay:box.top,sx:-1,sy:1},
+        ne:{ax:box.left,ay:box.top+box.h,sx:1,sy:-1},
+        nw:{ax:box.left+box.w,ay:box.top+box.h,sx:-1,sy:-1}
+      };
+      drag={
+        pointerId:e.pointerId,
+        handle,
+        layer:selectedLayer,
+        startX:e.clientX,
+        startY:e.clientY,
+        startCx:targetTransform.cx,
+        startCy:targetTransform.cy,
+        vpRect,
+        box,
+        corner:cornerMap[handle]||null
+      };
+      try{selectionBox.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    selectionBox.addEventListener('pointermove',e=>{
+      if(!drag||e.pointerId!==drag.pointerId)return;
+      const tObj=drag.layer==='base'?baseTransform:topTransform;
+      const {vpW,vpH,fitW,fitH}=drag.box;
+      if(drag.handle==='move'){
+        tObj.cx=clampVal(drag.startCx+(e.clientX-drag.startX)/vpW,-0.5,1.5);
+        tObj.cy=clampVal(drag.startCy+(e.clientY-drag.startY)/vpH,-0.5,1.5);
+      }else if(drag.corner){
+        const {ax,ay,sx,sy}=drag.corner;
+        const px=e.clientX-drag.vpRect.left;
+        const py=e.clientY-drag.vpRect.top;
+        const denom=fitW*fitW+fitH*fitH||1;
+        const proj=((px-ax)*sx*fitW+(py-ay)*sy*fitH)/denom;
+        const newScale=clampVal(proj,0.15,4.0);
+        const newW=newScale*fitW;
+        const newH=newScale*fitH;
+        tObj.scale=newScale;
+        tObj.cx=clampVal((ax+sx*newW/2)/vpW,-0.5,1.5);
+        tObj.cy=clampVal((ay+sy*newH/2)/vpH,-0.5,1.5);
+      }
+      layoutImages();
+    });
+    const endDrag=e=>{
+      if(!drag||e.pointerId!==drag.pointerId)return;
+      try{selectionBox.releasePointerCapture(e.pointerId);}catch(_){}
+      drag=null;
+    };
+    selectionBox.addEventListener('pointerup',endDrag);
+    selectionBox.addEventListener('pointercancel',endDrag);
+    editTopBtn.onclick=()=>{selectedLayer='top';layoutImages();};
+    editBaseBtn.onclick=()=>{selectedLayer='base';layoutImages();};
+    hideFrameBtn.onclick=()=>{selectedLayer='none';layoutImages();};
+    resetFitBtn.onclick=()=>{
+      baseTransform={cx:0.5,cy:0.5,scale:1};
+      topTransform={cx:0.5,cy:0.5,scale:1};
+      layoutImages();
+    };
     const render=()=>{
       const curList=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
       const tIdx=curList.findIndex(d=>d.id===activeTop.id);
@@ -3537,8 +3696,12 @@ function openDrawingOverlayModal(stageId=null){
       activeTop=tStage;
       const bIdx=curList.findIndex(d=>d.id===baseId);
       const bStage=bIdx>=0?curList[bIdx]:null;
-      modeLayerBtn.disabled=!tStage?.overlayData;
-      if(viewMode==='layer'&&!tStage?.overlayData&&canCompareStages)viewMode='stage';
+      const stageHasOverlay=Boolean(tStage?.overlayData);
+      modeStageBtn.disabled=!canCompareStages;
+      modeLayerBtn.disabled=!stageHasOverlay;
+      modeStageBtn.title=canCompareStages?'Stack two drawing stages from this sequence':'Add a second drawing stage to compare stages';
+      modeLayerBtn.title=stageHasOverlay?'Stack this drawing beneath its uploaded transparent overlay PNG':'Locked: upload a transparent overlay PNG via Edit drawing / attach overlay first';
+      if(viewMode==='layer'&&!stageHasOverlay&&canCompareStages)viewMode='stage';
       modeStageBtn.classList.toggle('active',viewMode==='stage');
       modeLayerBtn.classList.toggle('active',viewMode==='layer');
       baseWrap.style.display=viewMode==='stage'?'flex':'none';
@@ -3564,6 +3727,7 @@ function openDrawingOverlayModal(stageId=null){
         notes.style.display='block';
         notes.innerHTML=`<p>No drawing change or reasoning recorded for Stage ${tIdx+1} yet.</p>`;
       }
+      layoutImages();
     };
     modeStageBtn.onclick=()=>{if(!canCompareStages)return;viewMode='stage';render();};
     modeLayerBtn.onclick=()=>{if(!activeTop?.overlayData)return;viewMode='layer';render();};
@@ -3578,6 +3742,8 @@ function openDrawingOverlayModal(stageId=null){
       }
       if(Number.isFinite(Number(next.overlayOpacity))){opacity=Math.max(0,Math.min(100,Number(next.overlayOpacity)));opacityRange.value=String(opacity);}
       if(next.overlayBlendMode==='normal'||next.overlayBlendMode==='multiply'){blendMode=next.overlayBlendMode;blendSelect.value=blendMode;}
+      baseTransform=normalizeOverlayTransform(next.overlayBaseTransform);
+      topTransform=normalizeOverlayTransform(next.overlayTopTransform);
       render();
     };
     baseSelect.onchange=()=>{baseId=baseSelect.value;render();};
@@ -3590,6 +3756,9 @@ function openDrawingOverlayModal(stageId=null){
       if(!nextTop)return;
       activeTop=nextTop;
       baseId=oldTopId;
+      const prevBaseT=baseTransform;
+      baseTransform=topTransform;
+      topTransform=prevBaseT;
       topSelect.value=activeTop.id;
       baseSelect.value=baseId;
       render();
@@ -3605,6 +3774,8 @@ function openDrawingOverlayModal(stageId=null){
             overlayBaseId:viewMode==='stage'?baseId:(arr[idx].overlayBaseId||''),
             overlayOpacity:opacity,
             overlayBlendMode:blendMode,
+            overlayBaseTransform:roundOverlayTransform(baseTransform),
+            overlayTopTransform:roundOverlayTransform(topTransform),
             updatedAt:new Date().toISOString()
           };
           draft.drawingSequence=arr;
@@ -3616,6 +3787,7 @@ function openDrawingOverlayModal(stageId=null){
       toast('Overlay settings saved.');
     };
     render();
+    requestAnimationFrame(layoutImages);
   }});
 }
 function openDrawingStageModal({editId=null,focusChange=false}={}){

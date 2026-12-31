@@ -1,3 +1,33 @@
+# TRACEWORK — G3.1 (31 December 2026)
+
+**G3.1: Drawing Overlay Resize & Alignment.** Built directly on **G3** (G3 tested by user 31 Dec 2026; resize/alignment and disabled-button styling requested as G3.1). **G3.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G4–G7 have not started.**
+
+- **PowerPoint-style corner resize & drag alignment for both overlay layers (`js/app.js`, `css/components.css`):**
+  - Added layer selector toolbar above the overlay viewport: **`Adjust Top`** (amber frame), **`Adjust Base`** (blue frame), **`Hide frame`**, and **`Reset fit`**.
+  - Added a live selection frame with 4 corner handles (`nw`, `ne`, `sw`, `se`) and a size pill (`Top · 100%` / `Base · 100%`). Drag inside the frame to reposition; drag any corner handle to resize proportionally with the opposite corner pinned (`0.15x`–`4.0x`).
+  - Kept `#overlayBaseImg` and `#overlayTopImg` as direct siblings inside `#overlayViewport` (no stacking-context wrapper) so **`Multiply (linework)`** blending works accurately while resizing or moving either image.
+  - **`Swap base / top`** swaps both layers' saved transforms so aligned drawings remain in place. **`Save overlay settings`** persists `overlayBaseTransform` and `overlayTopTransform` (`cx`, `cy`, `scale`) alongside `overlayBaseId`, `overlayOpacity`, and `overlayBlendMode`.
+- **Disabled button clarity (`css/components.css`, `js/app.js`):**
+  - Added `.drawing-overlay-mode-btn:disabled` styling (muted grey, `opacity: .45`, `cursor: not-allowed`) and descriptive hover tooltips on **`Stage comparison`** and **`Uploaded overlay layer`** so locked buttons are immediately distinguishable from clickable ones.
+- **Exact files changed (5):** `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. `js/ui/trace-panel.js` stays at `g3-drawing-overlays`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G3 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_G3.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G3.1 — Drawing Overlay Resize & Alignment`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G3.1 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**) with at least **2 drawing stages**.
+3. Open top-nav **`My Trace`** → **`Drawing / Event Sequence`** and click **`Overlay compare`** (or **`Overlay`** on Stage 2).
+4. Confirm **`Uploaded overlay layer`** now appears **greyed out with a `not-allowed` cursor** when the active stage has no uploaded overlay PNG (hover to see the tooltip explaining why).
+5. Confirm **`Adjust Top`** is active with an **amber selection frame** and 4 corner handles (`Top · 100%`). Drag inside the frame to move the top image and drag any corner handle to resize it proportionally while keeping the opposite corner pinned.
+6. Click **`Adjust Base`**. Confirm the selection frame switches to **blue** (`Base · 100%`). Move and resize the base image so both drawings line up.
+7. Click **`Hide frame`** to inspect the clean alignment (confirm **`Multiply (linework)`** and **`Overlay opacity`** still blend cleanly). Click **`Save overlay settings`**, close the modal, reopen **`Overlay`**, and confirm both image sizes/positions persisted.
+8. Click **`Reset fit`** to confirm both layers snap back to centered `100%`, and click **`Swap base / top`** after resizing to confirm positions swap cleanly with **zero Console errors**.
+
+---
+
 # TRACEWORK — G3 (31 December 2026)
 
 **G3: Drawing Overlays.** Built directly on the user-accepted **G2.2** baseline (all G2.2 live browser tests passed). **G3 is not yet deployed, browser-tested, or user-accepted. G4–G7 have not started.**
