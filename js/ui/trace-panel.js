@@ -134,10 +134,12 @@ export function renderTraceDashboard(state){
   }
   for(const b of buildings){
     const count=buildingNodes.filter(n=>n.meta?.buildingId===b.id).length;
-    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-building">Building</span><strong>${esc(b.name||'Untitled building')}</strong><span class="trace-workspace-meta">${count} node${count===1?'':'s'}</span></div>`);
+    const exportBtn=count?`<button type="button" class="secondary-button compact trace-workspace-export-btn is-building" data-export-building-map="${esc(b.id)}">Export building map</button>`:'';
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-building">Building</span><strong>${esc(b.name||'Untitled building')}</strong><span class="trace-workspace-meta">${count} node${count===1?'':'s'}</span>${exportBtn}</div>`);
   }
   if(unassignedNodes.length){
-    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge">Unassigned</span><strong>Unassigned (Building Design)</strong><span class="trace-workspace-meta">${unassignedNodes.length} node${unassignedNodes.length===1?'':'s'}</span></div>`);
+    const exportBtn=`<button type="button" class="secondary-button compact trace-workspace-export-btn is-building" data-export-building-map="__unassigned__">Export building map</button>`;
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge">Unassigned</span><strong>Unassigned (Building Design)</strong><span class="trace-workspace-meta">${unassignedNodes.length} node${unassignedNodes.length===1?'':'s'}</span>${exportBtn}</div>`);
   }
   if(crossMapEdges.length){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-cross">Cross-map</span><strong>Cross-map relationships</strong><span class="trace-workspace-meta">⇄ ${crossMapEdges.length} saved link${crossMapEdges.length===1?'':'s'}</span></div>`);

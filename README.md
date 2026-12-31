@@ -1,3 +1,40 @@
+# TRACEWORK — G5 (31 December 2026)
+
+**G5: Building Map Export & Scoped JSON Export.** Built directly on **G4** (G4 packaged; user confirmed export workflow stays in top-nav **`My Trace`** and requested scoped JSON export alongside SVG/PNG/PDF). **G5 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G6–G7 have not started.**
+
+- **Building Design map export (`js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `css/components.css`):**
+  - Extended `openMapExport()` (**`Export reasoning map`**) with a violet **`Building map (N)`** scope button and a **`Building`** selector listing every named building (plus **`Unassigned (Building Design)`** when unassigned nodes exist).
+  - Exports individual Building Design maps via `createStateMapSnapshot()` with a violet top accent bar (`#6d4aff`), **`BUILDING DESIGN MAP`** badge, project title, `Building: <name>` (plus optional `· Site: <name>`) subtitle, metadata count, and bottom ontology/wire legend strip.
+  - Filenames save as `<project>-building-<slug>-map.svg` / `.png` / `.json` (avoiding duplicate `building-building-` prefixes; unassigned saves as `-building-unassigned-map.*`). High-resolution PNG uses `scale: 3` (clamped safely by `8192px` / `24MP`).
+  - Added violet **`Export building map`** buttons inside top-nav **`My Trace`** → **`Saved workspaces`** for every building with nodes and for **`Unassigned (Building Design)`** (auto-renders preview on open).
+- **Scoped JSON export across Current view, Site Analysis, and Building Design (`js/graph/map-export.js`, `js/app.js`, `css/components.css`, `index.html`):**
+  - Added **`JSON · Scoped trace data`** (`exportMapJSON()`) as the 4th export button in a balanced 2×2 grid alongside **`SVG · Editable vector`**, **`PNG · High-resolution image`**, and **`PDF · Vector print`**.
+  - Exports only the nodes, internal connections (no broken cross-map edges), relevant hotspots, scope-matched drawing stages, comments, and `exportMeta` matching the active preview and **`Hide rejected pathways`** toggle. Output passes `auditProject()` and re-imports cleanly via **`My Trace`** → **`Import saved JSON`** without overwriting existing traces.
+  - Full-project **`Export project`** in **`My Trace`** remains unchanged.
+- **Stay inside `My Trace` & defensive snapshot hardening (`index.html`, `js/app.js`, `js/graph/map-export.js`):**
+  - Updated **`Export map · SVG, PNG, PDF and JSON`** (`#exportMapTraceButton`) in **`My Trace`** so clicking it opens **`Export reasoning map`** directly inside **`My Trace`** without switching back to **Workspace**.
+  - Left D3.1's existing **`⇩ Export map`** (`#exportMapButton`) in **Workspace** untouched; added no new export buttons to **Workspace**.
+  - Fixed `nodeData()` in `js/graph/map-export.js` to clamp card width before wrapping text, routed hidden-workspace **`Current view`** snapshots through `createStateMapSnapshot(currentViewTrace(liveState))`, and parameterised `emptyMessage` in `createStateMapSnapshot()`.
+- **Exact files changed (7):** `index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G4 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_G5_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G5 — Building Map Export`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G5 (start in top-nav `My Trace`; do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a multi-building test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**).
+3. Click top-nav **`My Trace`**. Confirm the top toolbar shows **`Export project`**, **`Import saved JSON`**, **`Project check`**, **`Export map · SVG, PNG, PDF and JSON`**, and **`Reset local data`**. Confirm **`Saved workspaces`** shows **`Export site map`** on the **Site Analysis** tile and violet **`Export building map`** buttons on each building tile that has nodes (and on **`Unassigned (Building Design)`** if present).
+4. Click **`Export building map`** on a building tile. Confirm you stay inside **`My Trace`**, **`Export reasoning map`** opens directly on **`Building map (N)`** with that building selected in the **`Building`** dropdown, the preview already rendered with the violet **`BUILDING DESIGN MAP`** badge, `Building: <name>` subtitle, ontology/wire legend strip, and a 2×2 export format grid (**`SVG`**, **`PNG`**, **`PDF`**, **`JSON`**).
+5. Switch the **`Building`** dropdown to a second building and confirm the preview and description update live to that building's nodes and connections. Toggle **`Hide rejected pathways`**, **`Automatically arrange export`**, and **`Include building title banner & legend`**; confirm the preview updates live each time.
+6. Click **`SVG · Editable vector`**, **`PNG · High-resolution image`**, **`PDF · Vector print`**, and **`JSON · Scoped trace data`**. Confirm SVG, PNG (high-res), and JSON download with `-building-<slug>-map.*` filenames (no duplicate `building-building-` prefix), and PDF opens A3 landscape print preview.
+7. Switch scope to **`Site Analysis map (N)`** and **`Current view`** inside the same modal; confirm preview works without leaving **`My Trace`** and export **`JSON · Scoped trace data`** for each.
+8. Close the modal. Still in **`My Trace`**, click **`Import saved JSON`**, select the Building scoped JSON you downloaded in step 6, and confirm it passes validation with **zero structural errors** and imports cleanly as a separate copy showing only that building's nodes and internal edges (no empty **Site Analysis · 0 nodes** card).
+9. Click **`Export map · SVG, PNG, PDF and JSON`** in the **`My Trace`** toolbar and confirm it opens the modal while keeping you on **`My Trace`**. Click **`Export project`** and confirm full-project JSON export still works with **zero Console errors**.
+
+---
+
 # TRACEWORK — G4 (31 December 2026)
 
 **G4: Site Map Export.** Built directly on **G3.1** (user passed G3/G3.1 on 31 Dec 2026 and authorised advancing to G4). **G4 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G5–G7 have not started.**

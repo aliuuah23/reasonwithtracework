@@ -3050,3 +3050,61 @@ html.tutorial-tour-active{overflow:hidden}
   border-color: #0d7377;
   background: #d5ecec;
 }
+
+/* G5 — Building Map Export & Scoped JSON Export */
+.export-map-choice-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 520px) {
+  .export-map-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.map-export-scope-btn.is-building.active {
+  background: #5b46c4;
+  border-color: #5b46c4;
+  color: #fff;
+}
+.map-export-scope-btn.is-building:not(.active):not(:disabled) {
+  background: #f1edff;
+  border-color: #b5a6f2;
+  color: #4c33b8;
+}
+.map-export-building-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f7f5ff;
+  border: 1px solid #d8cff9;
+}
+.map-export-building-row[hidden] {
+  display: none;
+}
+.map-export-building-row label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4c33b8;
+}
+.map-export-building-row select {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid #b5a6f2;
+  background: #fff;
+  color: var(--text);
+  font-size: 12px;
+}
+.trace-workspace-export-btn.is-building {
+  border-color: #b5a6f2;
+  color: #4c33b8;
+  background: #f1edff;
+}
+.trace-workspace-export-btn.is-building:hover {
+  border-color: #5b46c4;
+  background: #e5deff;
+}

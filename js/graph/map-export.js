@@ -5,6 +5,7 @@ const SVGNS='http://www.w3.org/2000/svg';
 const TYPES={input:'#7788b8',interpretation:'#5b57c8',grounding:'#338a95',consequence:'#c78d42',evaluation:'#bf6684',goal:'#4c9a74',note:'#7b8190'};
 const escape=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const safeName=s=>String(s||'TRACEWORK').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,52)||'TRACEWORK';
+export const safeExportName=safeName;
 function saveBlob(blob,filename){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);
@@ -35,9 +36,10 @@ function nodeData(root){
     const label=el.querySelector('.node-label')?.textContent?.trim()||'Untitled reasoning move';
     const role=el.querySelector('.node-type')?.textContent?.trim()||el.dataset.type||'Node';
     const status=el.querySelector('.node-status')?.textContent?.trim()||'';
+    const w=Math.max(210,el.offsetWidth||230);
     return {id:el.dataset.id||'',type:el.dataset.type||'note',label,role,status,
-      x:el.offsetLeft,y:el.offsetTop,w:Math.max(210,el.offsetWidth||230),
-      h:Math.max(92,el.offsetHeight||92,34+wrapText(role,el.offsetWidth-34,'700 11px Arial').length*13+wrapText(label,el.offsetWidth-30,'600 13px Arial').length*19+27),rejected:el.classList.contains('rejected'),
+      x:el.offsetLeft,y:el.offsetTop,w,
+      h:Math.max(92,el.offsetHeight||92,34+wrapText(role,w-34,'700 11px Arial').length*13+wrapText(label,w-30,'600 13px Arial').length*19+27),rejected:el.classList.contains('rejected'),
       selected:el.classList.contains('selected'),locked:el.classList.contains('locked'),
       artifactKind:el.dataset.artifact||'',isDrawingStage:el.dataset.drawingStage==='true'||el.classList.contains('is-drawing-stage'),
       imageData:el.querySelector('.node-artifact-image')?.getAttribute('src')||'',
@@ -190,7 +192,7 @@ function svgSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,framew
   <text x="32" y="48" font-family="Arial,sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(viewLabel)} • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} nodes</text>
   <g transform="translate(${-box.left},${-box.top+66})">${wires}${cards}</g>
   </svg>`;
-  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,title,fileSuffix:'map'};
+  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,nodeIds:nodes.map(n=>n.id),edgeIds:edgeData.map(e=>e.id),viewLabel,title,fileSuffix:'map'};
 }
 function signalStrokeWidth(band){
   if(band==='frequent')return 3.2;
@@ -247,13 +249,14 @@ export function createStateMapSnapshot({
   subtitle='',
   includeLegend=true,
   fileSuffix='site-map',
+  emptyMessage='',
   roleResolver=null,
   signalResolver=null,
   showWireSignals=true
 }={}){
   const original=stateNodeData(rawNodes,roleResolver);
   const filtered=omitRejected?original.filter(n=>!n.rejected):original;
-  if(!filtered.length)throw Error('No Site Analysis nodes remain with these export settings. Uncheck Hide rejected pathways.');
+  if(!filtered.length)throw Error(emptyMessage||'No nodes remain with these export settings. Uncheck Hide rejected pathways.');
   const nodeIds=new Set(filtered.map(n=>n.id));
   const rawById=new Map(rawNodes.map(n=>[n.id,n]));
   const edgeData=rawEdges.filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target)&&(!omitRejected||e.status!=='rejected'));
@@ -286,7 +289,7 @@ export function createStateMapSnapshot({
   const contentH=graphBottom+headerH+footerH;
   const mode=arrange?'Auto-arranged export':'Saved layout';
   const rejection=omitRejected?' • Rejected pathways hidden':'';
-  const title=String(projectName||'TRACEWORK Site Analysis Map');
+  const title=String(projectName||'TRACEWORK Reasoning Map');
   const badgeText=String(scopeBadge||'SITE ANALYSIS MAP').toUpperCase();
   const badgeW=Math.max(120,Math.ceil(badgeText.length*6.8)+22);
   const headerSvg=includeLegend
@@ -307,7 +310,7 @@ export function createStateMapSnapshot({
   <g transform="translate(${-box.left+contentOffsetX},${-box.top+headerH})">${wires}${cards}</g>
   ${footerSvg}
   </svg>`;
-  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,title,fileSuffix:fileSuffix||'site-map'};
+  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,nodeIds:nodes.map(n=>n.id),edgeIds:edgeData.map(e=>e.id),viewLabel,title,fileSuffix:fileSuffix||'site-map'};
 }
 export function createMapSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,frameworkLabel,omitRejected=false,arrange=true}){
   return svgSnapshot({surface,edges,projectEdges,projectName,viewLabel,frameworkLabel,omitRejected,arrange});
@@ -315,6 +318,9 @@ export function createMapSnapshot({surface,edges,projectEdges=[],projectName,vie
 export function exportMapSVG(snap){
   const suffix=snap.fileSuffix||'map';
   saveBlob(new Blob([snap.svg],{type:'image/svg+xml;charset=utf-8'}),`${safeName(snap.title)}-${suffix}.svg`);
+}
+export function exportMapJSON(data,filename='TRACEWORK-map.json'){
+  saveBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),filename);
 }
 export async function exportMapPNG(snap,{scale=2}={}){
   const suffix=snap.fileSuffix||'map';
