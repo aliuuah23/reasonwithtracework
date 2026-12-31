@@ -1,10 +1,10 @@
 import { interpretationPrompt, groundingPrompt, consequencePrompt, evaluationPrompt, goalPrompt } from '../input/prompt-engine.js';
 import { typeLabels } from '../core/ontology.js';
-import { findRelatedPathways } from '../evidence/pathway-bank.js?v=g8-sg-repository';
-import { findCaseStudies } from '../evidence/case-studies.js?v=g8-sg-repository';
-import { operationalSuggestions } from '../reasoning/operational-design.js';
-import { spatialMiniMarkup } from '../reasoning/spatial-literacy.js?v=c2.3-recovery';
-import { researchMarkup } from '../reasoning/reading-suggestions.js?v=c2.0';
+import { findRelatedPathways } from '../evidence/pathway-bank.js?v=g8-2-guidance-and-bank-polish';
+import { findCaseStudies } from '../evidence/case-studies.js?v=g8-2-guidance-and-bank-polish';
+import { operationalSuggestions } from '../reasoning/operational-design.js?v=g8-2-guidance-and-bank-polish';
+import { spatialMiniMarkup } from '../reasoning/spatial-literacy.js?v=g8-2-guidance-and-bank-polish';
+import { researchMarkup } from '../reasoning/reading-suggestions.js?v=g8-2-guidance-and-bank-polish';
 import { provenanceLabel, inferLegacyProvenance, getFramework, frameworkRoleForNode, frameworkCategories, frameworkGuidance, categoryColor } from '../core/frameworks.js';
 import { nodeGuidance } from '../core/node-guidance.js';
 import { roleClarifications, evidenceLabel, inferredEvidenceKind } from '../core/reasoning-transparency.js';
@@ -46,11 +46,59 @@ export function renderEmptyInspector(){
   root.innerHTML=`<div class="inspector-empty"><div class="mini-trace"></div><h3>Inspect the reasoning.</h3><p>Select a hotspot or a node. TRACEWORK reveals the next useful question without deciding the answer for you.</p></div>`;
 }
 
+function cleanProjectTitle(name=''){
+  return String(name||'')
+    .replace(/\bTRACEWORK\s*[—–-]\s*/gi,'')
+    .replace(/\([A-Z]\d+(?:\.\d+)*\)/g,'')
+    .replace(/\bShared Quick Brief Test\b/gi,'')
+    .replace(/\bSite\s*\+\s*Building\s*·\s*(?:Short|Long)\s*Test\b/gi,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+export function buildGuidanceContext(item,state){
+  const nodeText=String(item?.label||item?.text||'').trim();
+  const tagText=Array.isArray(item?.meta?.tags)?item.meta.tags.filter(Boolean).join(' '):'';
+  const isHotspot=Boolean(item && !item.type && item.text);
+  let phraseText='';
+  if(isHotspot){
+    phraseText=String(item.text||'').trim();
+  }else if(state){
+    const hsById=item?.meta?.hotspotId?state.hotspots?.find(h=>h.id===item.meta.hotspotId)?.text:'';
+    const branchInput=(!hsById && item?.branchId && item?.type!=='input')
+      ? state.nodes?.find(n=>n.type==='input' && n.branchId===item.branchId)?.label
+      : '';
+    const selectedHs=(!hsById && !branchInput && state.selectedHotspotId)
+      ? state.hotspots?.find(h=>h.id===state.selectedHotspotId)?.text
+      : '';
+    phraseText=String(hsById||branchInput||selectedHs||'').trim();
+  }
+  const distinctPhrase=phraseText && phraseText.toLowerCase()!==nodeText.toLowerCase()?phraseText:'';
+  const projectTitle=cleanProjectTitle(state?.projectName||'');
+  const siteName=String(state?.siteName||state?.siteProject?.name||'').trim();
+  const siteLocation=String(state?.siteLocation||state?.siteProject?.location||'').trim();
+  const buildingId=item?.meta?.buildingId||state?.activeBuildingId||state?.selectedBuildingId||'';
+  const rawBuilding=buildingId?String(state?.buildings?.find(b=>b.id===buildingId)?.name||'').trim():'';
+  const activeBuildingName=/^building\s+[a-z0-9]$/i.test(rawBuilding)?'':rawBuilding;
+  const primaryText=[nodeText,tagText,distinctPhrase].filter(Boolean).join(' ');
+  const projectContext=[
+    projectTitle,
+    siteName,
+    siteLocation,
+    activeBuildingName,
+    state?.sitePlanningConstraints||'',
+    state?.siteObservations||'',
+    String(state?.brief||'').slice(0,800)
+  ].filter(Boolean).join(' ');
+  return {nodeText,phraseText:distinctPhrase,primaryText,projectTitle,siteName,siteLocation,activeBuildingName,projectContext};
+}
+
 export async function renderHotspotInspector(hotspot,state,handlers){
   const request=++inspectorRequest;
   const key=`${state?.projectId||'project'}:hotspot:${hotspot.id}:${state?.frameworkId||'tracework'}`;
   const framework=getFramework(state?.frameworkId||'tracework');
-  const [related,cases]=await Promise.all([findRelatedPathways(hotspot.text),findCaseStudies({text:`${hotspot.text} ${hotspot.concept||''}`,type:'input'})]);
+  const ctx=buildGuidanceContext(hotspot,state);
+  const [related,cases]=await Promise.all([findRelatedPathways(hotspot.text),findCaseStudies({text:`${ctx.primaryText} ${hotspot.concept||''}`.trim(),context:ctx.projectContext,type:'input',limit:3})]);
   const root=document.getElementById('inspectorContent');
 
   if(framework.id!=='tracework' && framework.id!=='freeform'){
@@ -63,10 +111,10 @@ export async function renderHotspotInspector(hotspot,state,handlers){
       <div class="framework-lens-note"><strong>${esc(framework.label)}</strong><span>${esc(framework.source||'')}</span><p>${esc(framework.description)}</p></div>
       ${frameworkNextForm({status:'active',label:hotspot.text},framework,role,guide)}
       ${roleExplanationMarkup({type:'input',label:hotspot.text,meta:{provenance:'brief',evidenceKind:'brief'}},framework,role)}
-    ${spatialMiniMarkup(hotspot.text,'input')}
-      ${operationalMarkup(hotspot.text,'input',framework.label)}
+    ${spatialMiniMarkup(hotspot.text,'input',ctx)}
+      ${operationalMarkup(hotspot.text,'input',framework.label,ctx)}
       ${caseStudyMarkup(cases)}
-    ${researchMarkup(hotspot.text,{compact:true})}
+    ${researchMarkup(hotspot.text,{compact:true,context:ctx})}
       ${related.length?`<div class="inspector-section"><h4>Related pathways</h4>${related.map(r=>`<button class="choice-chip" data-related-path="${r.id}">${esc(r.concept)} · ${esc(r.steps[0].text)}</button>`).join('')}</div>`:''}`;
     restoreInspectorDraft(root,key);
     root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=hotspot.text;b.dataset.spatialType='input';});
@@ -86,10 +134,10 @@ export async function renderHotspotInspector(hotspot,state,handlers){
     <label class="field-label">Write or Extend the Interpretation</label><div class="custom-answer guided-answer-stack"><textarea class="field-textarea" id="customInterpretation" rows="3" placeholder="Describe what this wording means in this project…"></textarea><button class="primary-button compact" id="addCustomInterpretation">Add interpretation →</button></div><div class="guided-validation" id="interpretationValidation"></div></div>
     <div class="inspector-section"><h4>Useful context to make explicit</h4><div class="node-meta-list"><div class="node-meta"><span>Who?</span><span>${esc(p.who.slice(0,2).join(' · '))}</span></div><div class="node-meta"><span>When?</span><span>${esc(p.when.slice(0,2).join(' · '))}</span></div></div></div>
     ${roleExplanationMarkup({type:'input',label:hotspot.text,meta:{provenance:'brief',evidenceKind:'brief'}},framework,null)}
-    ${spatialMiniMarkup(hotspot.text,'input')}
-      ${operationalMarkup(hotspot.text,'input',framework.label)}
+    ${spatialMiniMarkup(hotspot.text,'input',ctx)}
+      ${operationalMarkup(hotspot.text,'input',framework.label,ctx)}
       ${caseStudyMarkup(cases)}
-    ${researchMarkup(hotspot.text,{compact:true})}
+    ${researchMarkup(hotspot.text,{compact:true,context:ctx})}
     ${related.length?`<div class="inspector-section"><h4>Related pathways</h4>${related.map(r=>`<button class="choice-chip" data-related-path="${r.id}">${esc(r.concept)} · ${esc(r.steps[0].text)}</button>`).join('')}</div>`:''}`;
   restoreInspectorDraft(root,key);
   root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=hotspot.text;b.dataset.spatialType='input';});
@@ -128,21 +176,22 @@ export async function renderNodeInspector(node,state,handlers){
   const draftKey=node.type==='input'&&node.meta?.hotspotId
     ?`${state?.projectId||'project'}:hotspot:${node.meta.hotspotId}:${state?.frameworkId||'tracework'}`
     :key;
+  const ctx=buildGuidanceContext(node,state);
   if(node.type==='note'){
     const alternativeFramework=getFramework(state?.frameworkId||'freeform');
     const alternativeRole=alternativeFramework.id!=='freeform'&&alternativeFramework.id!=='tracework'?frameworkRoleForNode(node,alternativeFramework.id):null;
     const suggestion=node.meta?.suggestedType||'interpretation';
-    const cases=await findCaseStudies({text:node.label,type:suggestion});
+    const cases=await findCaseStudies({text:ctx.primaryText,context:ctx.projectContext,type:suggestion,limit:3});
     if(!shouldRenderInspector(root,key,request,draftKey))return;
     root.innerHTML=`
       <div class="inspector-head" style="--node-color:${colors.note}"><span class="inspector-type"><i></i>Loose note</span><h3>${esc(node.label)}</h3><p>Unclassified on purpose. Keep it loose, or convert it when its role becomes clearer.</p></div>
       <div class="inspector-section"><h4>Optional classification</h4><span class="classification-chip" style="--node-color:${colors[suggestion]||colors.note}"><i></i>${esc(typeLabels[suggestion]||suggestion)}</span><p style="color:var(--muted);font-size:11px;line-height:1.5;margin:9px 0 0">${esc(node.meta?.classificationReason||'The wording resembles this reasoning role.')}</p><div class="inspector-actions"><button class="primary-button compact" id="convertNote">Convert to ${esc(typeLabels[suggestion]||suggestion)}</button></div></div>
       ${crossMapSectionMarkup(node,state,crossMapLinks,handlers)}
       ${roleExplanationMarkup(node,alternativeFramework,alternativeRole,state)}
-      ${spatialMiniMarkup(node.label,'note')}
-      ${operationalMarkup(node.label,'note','Freeform')}
+      ${spatialMiniMarkup(node.label,'note',ctx)}
+      ${operationalMarkup(node.label,'note','Freeform',ctx)}
       ${caseStudyMarkup(cases)}
-    ${researchMarkup(node.label,{compact:true})}
+    ${researchMarkup(node.label,{compact:true,context:ctx})}
       <div class="inspector-section"><h4>Note actions</h4><div class="inspector-actions"><button class="secondary-button" id="editNode">Edit</button></div></div>`;
     restoreInspectorDraft(root,key);
     root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=node.label;b.dataset.spatialType='note';});
@@ -167,7 +216,7 @@ export async function renderNodeInspector(node,state,handlers){
   const next=(framework.id!=='tracework'&&framework.id!=='freeform')
     ? frameworkNextForm(node,framework,frameworkRole,guide)
     : nextForm(node,state,inputPrompt);
-  const cases=await findCaseStudies({text:`${node.label} ${(node.meta?.tags||[]).join(' ')}`,type:node.type});
+  const cases=await findCaseStudies({text:ctx.primaryText,context:ctx.projectContext,type:node.type,limit:3});
   const progress=framework.arrangement==='network'
     ? progressRoles.map(r=>`<span class="${r.id===activeRoleId?'done':''}"></span>`).join('')
     : progressRoles.map((r,i)=>`<span class="${frameworkProgressDone(progressRoles,activeRoleId,i)?'done':''}"></span>`).join('');
@@ -178,10 +227,10 @@ export async function renderNodeInspector(node,state,handlers){
     ${crossMapSectionMarkup(node,state,crossMapLinks,handlers)}
     ${roleExplanationMarkup(node,framework,frameworkRole)}
     ${next}
-    ${spatialMiniMarkup(node.label,node.type)}
-    ${operationalMarkup(node.label,node.type,framework.label)}
+    ${spatialMiniMarkup(node.label,node.type,ctx)}
+    ${operationalMarkup(node.label,node.type,framework.label,ctx)}
     ${caseStudyMarkup(cases)}
-    ${researchMarkup(node.label,{compact:true})}
+    ${researchMarkup(node.label,{compact:true,context:ctx})}
     <div class="inspector-section"><h4>Path actions</h4><div class="inspector-actions">${node.type==='interpretation'?'<button class="secondary-button action-help" id="branchFromNode" data-help="Alternative reading = create another interpretation of the same source language. Use this when the wording itself could plausibly mean something else.">Alternative reading</button>':''}${node.type!=='goal'?'<button class="secondary-button action-help" id="forkFromNode" data-help="Fork next step = keep this node, but create another possible downstream move from it. The current reading stays the same; what happens next changes.">Fork next step</button>':''}${node.type==='input' && node.meta?.hotspotId?'<button class="secondary-button action-help" id="editInputHotspot">✎ Edit source selection</button>':''}<button class="secondary-button action-help" id="editNode" data-help="Edit the wording or reasoning role of this node. You can also double-click the node on the canvas.">Edit</button>${node.type!=='input'?(node.status==='rejected'?'<button class="secondary-button action-help" id="restoreBranch" data-help="Bring this retained reasoning route back into active consideration.">Restore path</button>':'<button class="secondary-button action-help" id="rejectBranch" data-help="Keep this route visible as reasoning history, but stop treating it as part of the active design direction.">Reject path</button>'):''}</div></div>`;
   root.querySelectorAll('.spatial-open-modal').forEach(b=>{b.dataset.spatialText=node.label;b.dataset.spatialType=node.type;});
   bindCrossMapSection(root,node,handlers);
@@ -269,8 +318,8 @@ function bindCrossMapSection(root,node,handlers){
     if(window.confirm('Disconnect this cross-map relationship? Both nodes remain intact in their workspaces, and Ctrl+Z can restore the link.'))handlers?.onDisconnectEdge?.(edgeId);
   }));
 }
-function operationalMarkup(text,type,frameworkLabel){
-  const s=operationalSuggestions(text,type,frameworkLabel);
+function operationalMarkup(text,type,frameworkLabel,ctx=null){
+  const s=operationalSuggestions(text,type,frameworkLabel,ctx);
   return `<section class="inspector-section operational-reading" aria-label="Spatial translation suggestions">
     <h4>Operational Design</h4>
     <p class="operational-disclaimer">These are questions for spatialising this wording, not generated design solutions.</p>

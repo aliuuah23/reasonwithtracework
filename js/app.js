@@ -29,16 +29,16 @@ import { renderGraph } from './graph/graph-renderer.js?v=g1-3-drawing-node-colou
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
-import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/pathway-bank.js?v=g8-sg-repository';
-import { loadCaseStudies } from './evidence/case-studies.js?v=g8-sg-repository';
+import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/pathway-bank.js?v=g8-2-guidance-and-bank-polish';
+import { loadCaseStudies } from './evidence/case-studies.js?v=g8-2-guidance-and-bank-polish';
 import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js?v=g8-sg-repository';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
-import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=g8-sg-repository';
+import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector, buildGuidanceContext } from './ui/panels.js?v=g8-2-guidance-and-bank-polish';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=g7-2-tutorials-update';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
-import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
+import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=g8-2-guidance-and-bank-polish';
 import { bindTutorialTriggers, maybeOpenFirstVisitTutorial, maybeOpenFrameworkTutorial, resetTutorialProgress, closeActiveTutorial } from './ui/tutorials.js?v=g7-2-tutorials-update';
 
 const $ = s => document.querySelector(s);
@@ -3084,7 +3084,7 @@ function renderPathwayBlank(){
   if(search){search.value='';search.disabled=true;search.placeholder='Open a trace to search its pathways';search.closest('.search-field')?.classList.add('hidden');}
   const bar=$('#pathwayModuleBar');
   if(bar){bar.classList.add('hidden');bar.innerHTML='';}
-  const context=$('#pathwayContextNote');if(context)context.textContent='Open a project with its own brief to explore and insert illustrative reasoning routes.';
+  const context=$('#pathwayContextNote');if(context){context.classList.remove('hidden');context.textContent='Open a project with its own brief to explore and insert illustrative reasoning routes.';}
   root.innerHTML=emptySubview('Open a design brief first','The Pathway Bank belongs to the active workspace. Open a project to see examples in relation to its brief.');
   wireEmptyStateActions(root);
 }
@@ -3118,6 +3118,15 @@ function renderDiscussionBlank(){
   if(preview){preview.classList.add('hidden');preview.innerHTML='';}
 }
 
+const MODULE_DISPLAY_LABELS={M1:'Urban',M2:'Regulatory',M3:'Estate',M4:'Building',M5:'Empirical'};
+const moduleDisplayLabel=mod=>MODULE_DISPLAY_LABELS[mod]||mod||'Starter';
+const formatModuleBadge=(mod,scale)=>{
+  if(!mod)return 'Starter';
+  const label=moduleDisplayLabel(mod);
+  if(!scale||scale.toLowerCase()===label.toLowerCase())return label;
+  return `${label} · ${scale}`;
+};
+
 async function renderPathwayCards(query=''){
   const state=getState();
   const bar=$('#pathwayModuleBar');
@@ -3125,9 +3134,8 @@ async function renderPathwayCards(query=''){
   if(pathwayBankProjectId!==state.projectId){pathwayBankProjectId=state.projectId;pathwayBankShowAll=false;pathwayBankModule='matched';const field=$('#pathwaySearch');if(field)field.value='';query='';}
   const search=$('#pathwaySearch');
   if(search){search.disabled=false;search.placeholder='Search examples in this project…';search.closest('.search-field')?.classList.remove('hidden');}
-  const hot=state.hotspots?.find(h=>h.id===state.selectedHotspotId);
   const info=$('#pathwayContextNote');
-  if(info)info.textContent=`Current project: ${state.projectName||'Untitled'} · ${hot?`Selected phrase: “${hot.text}”`:'Select a phrase in Workspace before inserting a route'}. Examples are ranked from wording cues in this brief, not AI semantic retrieval or participant records.`;
+  if(info){info.textContent='';info.classList.add('hidden');}
   const searchText=String(query||'').trim();
   const matches=await searchPathways(searchText);
   const ranked=rankPathwaysForBrief(matches,state);
@@ -3142,11 +3150,11 @@ async function renderPathwayCards(query=''){
   chips.push(
     {id:'all',label:'All',count:ranked.length},
     {id:'starter',label:'Starter',count:countMod('starter')},
-    {id:'M1',label:'M1 Urban',count:countMod('M1')},
-    {id:'M2',label:'M2 Regulatory',count:countMod('M2')},
-    {id:'M3',label:'M3 Estate',count:countMod('M3')},
-    {id:'M4',label:'M4 Building',count:countMod('M4')},
-    {id:'M5',label:'M5 Empirical',count:countMod('M5')}
+    {id:'M1',label:moduleDisplayLabel('M1'),count:countMod('M1')},
+    {id:'M2',label:moduleDisplayLabel('M2'),count:countMod('M2')},
+    {id:'M3',label:moduleDisplayLabel('M3'),count:countMod('M3')},
+    {id:'M4',label:moduleDisplayLabel('M4'),count:countMod('M4')},
+    {id:'M5',label:moduleDisplayLabel('M5'),count:countMod('M5')}
   );
   if(searchText && pathwayBankModule==='matched')pathwayBankModule='all';
   if(!searchText && pathwayBankModule==='matched' && !relevant.length)pathwayBankModule='all';
@@ -3187,7 +3195,7 @@ async function renderPathwayCards(query=''){
 
 function pathCard(p,relevance='Explore another interpretation'){
   const color=t=>`var(--${t})`;
-  const metaBadge=p.module?`${p.module}${p.scale?` · ${p.scale}`:''}`:'Starter';
+  const metaBadge=formatModuleBadge(p.module,p.scale);
   return `<article class="pathway-card"><div class="pathway-card-head"><span class="pathway-source">${escapeHtml(metaBadge)} · ${escapeHtml(relevance)}</span><span class="status-chip">${escapeHtml(p.status)}</span></div><h3>${escapeHtml(p.concept)}</h3><div class="pathway-mini">${p.steps.slice(0,4).map(s=>`<div class="pathway-step" style="--step-color:${color(s.type)}"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}</div><div class="pathway-card-actions"><button class="secondary-button" data-inspect-path="${p.id}">Inspect</button><button class="primary-button compact" data-use-path="${p.id}">Use as starting point</button></div></article>`;
 }
 
@@ -3195,7 +3203,7 @@ function inspectPathway(p){
   if(!p)return;
   const safeUrl=/^https:\/\//i.test(p.sourceUrl||'')?p.sourceUrl:'';
   const extra=p.clause||p.input||p.interpretiveDemand||safeUrl
-    ? `<div class="pathway-meta-detail" style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:#f4f7f6;font-size:12px;line-height:1.5;color:#334155">${p.module?`<strong>${escapeHtml(p.module)}${p.scale?` · ${escapeHtml(p.scale)}`:''}</strong><br>`:''}${p.input?`<div><b>Input:</b> ${escapeHtml(p.input)}</div>`:''}${p.interpretiveDemand?`<div><b>Interpretive demand:</b> ${escapeHtml(p.interpretiveDemand)}</div>`:''}${safeUrl?`<div style="margin-top:4px"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Official source ↗</a></div>`:''}</div>`
+    ? `<div class="pathway-meta-detail" style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:#f4f7f6;font-size:12px;line-height:1.5;color:#334155">${p.module?`<strong>${escapeHtml(formatModuleBadge(p.module,p.scale))}</strong><br>`:''}${p.input?`<div><b>Input:</b> ${escapeHtml(p.input)}</div>`:''}${p.interpretiveDemand?`<div><b>Interpretive demand:</b> ${escapeHtml(p.interpretiveDemand)}</div>`:''}${safeUrl?`<div style="margin-top:4px"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Official source ↗</a></div>`:''}</div>`
     : '';
   openModal(`<h2 id="modalTitle">${escapeHtml(p.concept)}</h2><p>${escapeHtml(p.source)} · ${escapeHtml(p.status)}. This is a reasoning precedent, not a prescribed solution.</p>${extra}${p.steps.map(s=>`<div class="pathway-step" style="--step-color:var(--${s.type});margin:12px 0"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}<div class="modal-actions"><button class="secondary-button" data-close-modal>Close</button><button class="primary-button compact" id="modalUsePath">Use as starting point</button></div>`,{onOpen:m=>m.querySelector('#modalUsePath').onclick=()=>{closeModal();usePathway(p);}});
 }
@@ -6756,7 +6764,11 @@ function openNodeQuickLink(id){
 }
 
 function showSpatialRead(text,type,focusedText=''){
-  openModal(spatialReadModalMarkup(text,type,caseStudies,focusedText),{onOpen:modal=>bindSpatialModal(modal,{onSearch:query=>showSpatialRead(text,type,query)})});
+  const state=getState();
+  const active=state.nodes?.find(n=>n.id===state.activeNodeId)||state.nodes?.find(n=>selectedNodeIds.has(n.id));
+  const hot=state.hotspots?.find(h=>h.id===state.selectedHotspotId);
+  const ctx=buildGuidanceContext(active||hot||{label:text,type},state);
+  openModal(spatialReadModalMarkup(text,type,caseStudies,focusedText,ctx),{onOpen:modal=>bindSpatialModal(modal,{onSearch:query=>showSpatialRead(text,type,query)})});
 }
 function showSpatialReadForNode(id){
   const node=getState().nodes.find(n=>n.id===id);

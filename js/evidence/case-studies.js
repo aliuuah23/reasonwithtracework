@@ -6,27 +6,41 @@ export async function loadCaseStudies(){
   return cache;
 }
 
-// Rank by the words the designer actually used, not by the project typology
-// or the broad role of the node. A match is a comparison prompt, not a design answer.
-export async function findCaseStudies({text='',type='',limit=3}={}){
+// Rank by the words the designer actually used, refined by open project context.
+// A match is a comparison prompt, not a design answer.
+export async function findCaseStudies({text='',context='',type='',limit=3}={}){
   const items=await loadCaseStudies();
-  const terms=new Set(expand(tokenise(text)));
-  if(!terms.size)return [];
+  const primaryTerms=new Set(expand(tokenise(text)));
+  const contextTerms=new Set(expand(tokenise(context)));
+  for(const t of primaryTerms)contextTerms.delete(t);
+  if(!primaryTerms.size && !contextTerms.size)return [];
   return items.map(item=>{
     const feature=normalise(`${item.feature||''} ${(item.tags||[]).join(' ')} ${(item.moves||[]).join(' ')}`);
-    const context=normalise(`${item.name||''} ${item.note||''} ${item.whyRelevant||''}`);
+    const ctxText=normalise(`${item.name||''} ${item.note||''} ${item.whyRelevant||''}`);
     const featureTokens=new Set(tokenise(feature));
-    const contextTokens=new Set(tokenise(context));
-    let score=0;const matched=[];
-    for(const term of terms){
+    const contextTokens=new Set(tokenise(ctxText));
+    let score=0;
+    const primaryMatched=[];
+    const contextMatched=[];
+    for(const term of primaryTerms){
       const word=stem(term);
-      if([...featureTokens].some(t=>stem(t)===word)){score+=4;matched.push(term);}
-      else if([...contextTokens].some(t=>stem(t)===word)){score+=1;matched.push(term);}
+      if([...featureTokens].some(t=>stem(t)===word)){score+=4;primaryMatched.push(term);}
+      else if([...contextTokens].some(t=>stem(t)===word)){score+=1;primaryMatched.push(term);}
     }
-    // Require at least one actual lexical/semantic architectural feature match.
-    return {...item,_score:score,_matched:[...new Set(matched)]};
+    let ctxBonus=0;
+    for(const term of contextTerms){
+      if(ctxBonus>=4)break;
+      const word=stem(term);
+      if([...featureTokens].some(t=>stem(t)===word)){ctxBonus+=1.5;contextMatched.push(term);}
+      else if([...contextTokens].some(t=>stem(t)===word)){ctxBonus+=0.5;contextMatched.push(term);}
+    }
+    const cappedBonus=Math.min(4,ctxBonus);
+    const total=score+cappedBonus;
+    const matched=[...new Set([...primaryMatched,...contextMatched.slice(0,2)])];
+    // Require either an explicit primary feature match or strong combined primary+context relevance.
+    return {...item,_score:total,_primaryScore:score,_matched:matched};
   }).filter(item=>item._score>=4)
-    .sort((a,b)=>b._score-a._score || b._matched.length-a._matched.length || a.name.localeCompare(b.name))
+    .sort((a,b)=>b._score-a._score || b._primaryScore-a._primaryScore || b._matched.length-a._matched.length || a.name.localeCompare(b.name))
     .slice(0,limit);
 }
 const synonyms={
@@ -54,6 +68,7 @@ const synonyms={
  accessible:['barrier','universal','ramp','access'],barrier:['accessible','universal','ramp'],ramp:['accessible','barrier','circulation'],
  fire:['egress','escape','service','access'],egress:['fire','circulation','vertical'],
  drainage:['water','swale','climate','greenery'],water:['drainage','swale','waterfront'],swale:['drainage','water','greenery'],
+ waterfront:['district','precinct','estate'],public:['pops','plaza','civic','porosity'],
  walk2ride:['transit','mrt','shelter','pedestrian','movement'],transit:['mrt','walk2ride','hub','pedestrian'],
  mrt:['transit','walk2ride','hub','pedestrian'],cycling:['mobility','movement','pedestrian'],
  pcn:['greenery','corridor','cycling','ecology'],precinct:['estate','district','campus'],
@@ -69,7 +84,7 @@ const synonyms={
 function normalise(s){return String(s).toLowerCase();}
 function stem(s){return String(s).toLowerCase().replace(/(ation|ments|ment|ings|ing|ies|es|s)$/,'');}
 function tokenise(s){
- const stop=new Set(['that','this','these','those','their','from','with','into','what','which','while','there','when','where','should','could','would','space','design','building','project','will','have','they','them','make','provide','allow','also','more','less','just','than','much','overall']);
+ const stop=new Set(['that','this','these','those','their','from','with','into','what','which','while','there','when','where','should','could','would','space','design','building','project','will','have','they','them','make','provide','allow','also','more','less','just','than','much','overall','requiring','require','itself','without','different','uses','move','rather','instead','needs','need','change','changes','test','shared','quick','tracework','fictional','remain','remains','adhere','requirements','lead','leads']);
  return [...new Set(normalise(s).match(/[a-z]{4,}/g)||[])].filter(w=>!stop.has(w));
 }
 function expand(words){const out=new Set(words);words.forEach(w=>{for(const a of (synonyms[w]||[]))out.add(a);});return [...out];}

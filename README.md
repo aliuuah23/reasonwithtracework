@@ -1,3 +1,36 @@
+# TRACEWORK — G8.2 (31 December 2026)
+
+**G8.2: Pathway Bank Label Polish & Project-Aware Node Guidance.** Built directly on **G8.1** as the final website polish release before moving on to estate-scale Singapore site scoring, Dual Rubrics A/B, and the site-visit route. **G8.2 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **Pathway Bank UI cleanup (`js/app.js`, `js/evidence/pathway-bank.js`):**
+  - Removed internal `M1`–`M5` lettering from all visible Pathway Bank chips, card badges, and `Inspect` modal headers; labels now display cleanly as **`Urban`**, **`Regulatory`**, **`Estate`**, **`Building`**, and **`Empirical`**. Internal filter keys remain intact, and `pathwaySearchText()` indexes the display headers alongside module IDs.
+  - Removed the `"Current project: ... participant records."` banner text from `#pathwayContextNote` when a project is open (kept blank-state guidance intact when no project is open).
+- **Project-aware Guidance panel (`js/ui/panels.js`, `js/reasoning/reading-suggestions.js`, `js/evidence/case-studies.js`, `js/reasoning/operational-design.js`, `js/reasoning/spatial-literacy.js`, `js/app.js`):**
+  - Added `buildGuidanceContext(item, state)` in `js/ui/panels.js` combining the selected node text, linked source phrase (hotspot or branch `input`), cleaned project name, site name/location, meaningful active building name, site constraints/observations, and brief excerpt.
+  - Upgraded **Architectural Keywords & Suggested Readings** (`js/reasoning/reading-suggestions.js`): expanded stop-word filtering to eliminate generic filler words (`Requiring`, `Itself`, `Move`, etc.), added `Flexibility & Adaptation` phrasing triggers plus `Learning & Civic Institutions`, `Urban Precinct & Estate Planning`, and `Regulatory & Environmental Codes` groups, restricted fallback keywords to real architectural/domain terms, and enriched search links with concise project context clues.
+  - Upgraded **Built-Project Precedents** (`js/evidence/case-studies.js`): added bounded project-context bonus scoring so project/site/building clues refine and tie-break precedent selection without overriding explicit node matches, and filtered generic filler tokens.
+  - Upgraded **Operational Design** (`js/reasoning/operational-design.js`): added urban/precinct and learning/civic feature rules, broadened adaptation cues, and fell back to project context when the node alone contains no direct keyword hit.
+  - Upgraded **Spatial Reading** (`js/reasoning/spatial-literacy.js`): checks node text first, then linked phrase and project context (labelling fallback matches explicitly as matched via linked phrase/project context).
+- **Preserved baselines & exact files changed (10):** Left `deployments/G7.2/`, `deployments/G8/`, `deployments/G8.1/`, `data/*`, `js/core/*`, `js/graph/*`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, Workspace **`⇩ Export map`** (`#exportMapButton`), ontology, frameworks, and saved traces untouched. Cache-buster bumped to `g8-2-guidance-and-bank-polish`. Exact 10 files changed: `CHANGELOG.md`, `index.html`, `js/app.js`, `js/evidence/case-studies.js`, `js/evidence/pathway-bank.js`, `js/reasoning/operational-design.js`, `js/reasoning/reading-suggestions.js`, `js/reasoning/spatial-literacy.js`, `js/ui/panels.js`, `README.md`.
+
+## GitHub deployment
+
+Upload the **10 changed files** from `TRACEWORK_G8.2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths. Commit to `main` as **`G8.2 — Pathway Bank Label Polish & Project-Aware Node Guidance`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G8.2 (keep existing traces safe; do not clear browser storage)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a project (e.g., **`Site + Building · Short Test`** under **`Show test projects ▾`**) and click top-nav **`Pathway Bank`**. Confirm the top filter bar displays **`Matched to brief`**, **`All 68`**, **`Starter 6`**, **`Urban 12`**, **`Regulatory 14`**, **`Estate 10`**, **`Building 10`**, and **`Empirical 16`** with **no `M1`–`M5` prefixes**.
+3. Confirm the `"Current project: ... participant records."` paragraph is **gone**, and check that card headers and **`Inspect`** modals also show clean labels (e.g., **`Regulatory · Estate / Building`**, not `M2 · Estate / Building`). Search **`regulatory`** or **`urban`** and confirm matching entries appear.
+4. In **`Project`**, select **`flexible learning hall`** and click the node **`Different uses without requiring the architecture itself to move`**. Check the right-hand **Guidance** panel:
+   - **Spatial Reading** matches **`Flexible or Reconfigurable Layout`** (linked phrase/project context).
+   - **Operational Design** shows **adaptation / fixed vs movable** questions rather than generic fallback text.
+   - **Built-Project Precedents** surfaces relevant precedents tied to the node and project.
+   - **Architectural Keywords & Suggested Readings** shows relevant architectural topics (e.g., **`Flexibility & Adaptation`**, **`Learning & Civic Institutions`**, **`Occupation & Social Space`**) and **zero junk keywords** like `Requiring`, `Itself`, or `Move`.
+5. Confirm **zero existing projects were modified or removed** and **zero Console errors** occurred throughout.
+
+---
+
 # TRACEWORK — G8.1 (31 December 2026)
 
 **G8.1: Non-Pavilion Architectural Propositions & Pathway Bank Module Filter.** Built directly on **G8** (user confirmed G8 live tests 1–2 and 5–8 on 31 Dec 2026, shared a live screenshot showing G8 `M2 · ESTATE / BUILDING` cards active in Pathway Bank, and flagged that Architectural Propositions still fell back to pavilion wording/drawings for non-pavilion projects). **G8.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**

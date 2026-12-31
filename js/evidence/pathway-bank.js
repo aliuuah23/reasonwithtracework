@@ -13,10 +13,13 @@ export async function loadPathways(){
   return cache;
 }
 
+const MODULE_DISPLAY_LABELS={M1:'urban',M2:'regulatory',M3:'estate',M4:'building',M5:'empirical'};
+
 function pathwaySearchText(p){
   const tags=Array.isArray(p.tags)?p.tags.join(' '):'';
   const steps=Array.isArray(p.steps)?p.steps.map(s=>s.text).join(' '):'';
-  return `${p.concept||''} ${p.source||''} ${p.module||''} ${p.scale||''} ${p.clause||''} ${p.input||''} ${p.interpretiveDemand||''} ${tags} ${steps}`.toLowerCase();
+  const modLabel=MODULE_DISPLAY_LABELS[p.module]||'';
+  return `${p.concept||''} ${p.source||''} ${p.module||''} ${modLabel} ${p.scale||''} ${p.clause||''} ${p.input||''} ${p.interpretiveDemand||''} ${tags} ${steps}`.toLowerCase();
 }
 
 export async function searchPathways(query=''){
