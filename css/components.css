@@ -3242,3 +3242,88 @@ html.tutorial-tour-active{overflow:hidden}
   border-color: #0f766e;
   background: #d2ecea;
 }
+
+/* G7 — JSON Export & Recovery */
+.json-recovery-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.json-recovery-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: #eef2f6;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+.json-recovery-pill.is-site {
+  background: #e6f4f4;
+  border-color: #8cc5c7;
+  color: #0f5c60;
+}
+.json-recovery-pill.is-building {
+  background: #f1ecff;
+  border-color: #c4b5fd;
+  color: #5b21b6;
+}
+.json-recovery-pill.is-cross {
+  background: #dff2f0;
+  border-color: #5ea9a3;
+  color: #0f514b;
+}
+.json-recovery-pill.is-drawing {
+  background: #fef3c7;
+  border-color: #eab308;
+  color: #854d0e;
+}
+.json-recovery-card {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 7px;
+}
+.json-recovery-scope-tag {
+  display: inline-flex;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e6f4f4;
+  border: 1px solid #8cc5c7;
+  color: #0f5c60;
+}
+.json-recovery-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.json-recovery-card > .json-recovery-row:first-child,
+.json-recovery-scope-tag + .json-recovery-row {
+  padding-top: 0;
+  border-top: 0;
+}
+.json-recovery-row span {
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+.json-recovery-row strong {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}

@@ -1,3 +1,37 @@
+# TRACEWORK — G7 (31 December 2026)
+
+**G7: JSON Export & Recovery.** Built directly on **G6** (user confirmed G6 live browser tests passed on 31 Dec 2026 and authorised advancing to G7). **G7 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **Full E/F/G audit & Site-brief hotspot checks (`js/core/project-audit.js`):**
+  - Fixed `misplaced` and `unknownChunk` checks so Site Analysis hotspots validate against `project.siteBrief` / `project.siteBriefChunks` instead of triggering false warnings against `project.brief`.
+  - Added structural checks for duplicate building IDs and duplicate drawing stage IDs (`problems`), plus warnings for unknown building references, missing `overlayBaseId` targets, and missing drawing `linkedNodeId` / `canvasNodeId` targets.
+  - Extended `auditProject().stats` with `siteNodes`, `buildingNodes`, `buildings`, `crossMapEdges`, `drawingStages`, `drawingChanges`, `drawingOverlays`, `siteFieldsFilled`, and `hasSiteInfo`.
+- **Recovery manifest, non-destructive normalisation & `Import & open` (`js/app.js`, `css/components.css`):**
+  - Cleaned dangling `linkedNodeId`, `canvasNodeId`, and `overlayBaseId` references inside `buildScopedJsonExport()` so scoped JSON exports pass `auditProject()` cleanly.
+  - Added `summarizeProjectRecovery()` and `normalizeRecoveredProject()` (normalising `buildings`, `drawingSequence`, `overlayBaseTransform` / `overlayTopTransform`, `overlayOpacity`, `overlayBlendMode`, and cross-map edge metadata on imported clones without modifying saved projects).
+  - Updated **`Export JSON data`** (`openJsonExportModal()`) with colour-coded recovery pills (**Site info**, **buildings**, **⇄ cross-map**, **drawings / changes / overlays**) inside `#jsonExportSummary`; full-project **`Export project`** (`tracework-YYYY-MM-DD.json`) stays unchanged when **`Hide rejected pathways`** is unchecked.
+  - Updated **`Project check`** (`openProjectAudit()`) with E/F/G stat chips (**site nodes**, **Site info ✓**, **buildings**, **⇄ cross-map**, **drawings / overlays**).
+  - Upgraded **`Import saved JSON`** (`handleProjectImport()`) with a structured recovery breakdown card (scoped-export tag when applicable, **Site Analysis**, **Buildings**, **Connections**, and **Drawing / Event Sequence**), a primary **`Import & open`** button alongside **`Import copy`**, and clearer storage-quota feedback when drawing images exceed browser storage.
+- **Preserved baselines & exact files changed (6):** Left D3.1 Workspace **`⇩ Export map`** (`#exportMapButton`), `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/core/storage.js`, ontology, frameworks, and all D3.1/E1–G6 saved records untouched. Cache-busters bumped to `g7-json-export-recovery` in `index.html` (`css/components.css`, `js/app.js`) and `js/app.js` (`js/core/project-audit.js`). Exact 6 files changed: `index.html`, `css/components.css`, `js/core/project-audit.js`, `js/app.js`, `README.md`, `CHANGELOG.md`.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G7_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/core/project-audit.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G7 — JSON Export`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G7 (start in top-nav `My Trace`; do not overwrite your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a multi-building test project (from homepage **Your traces**) that has: Site Analysis info + nodes, at least 2 buildings with nodes, at least 1 cross-map link (with preserved source/note), and at least 2 drawing stages (with a recorded change, an overlay or stage comparison, and a resized/shifted overlay transform if saved).
+3. Click top-nav **`My Trace`** → **`Project check`**. Confirm the stats strip displays **site nodes**, **`Site info ✓ (X/3)`**, **buildings**, **`⇄ N cross-map`**, and **drawings / overlays** with **zero structural errors** and no false Site Brief hotspot warnings.
+4. Click **`Export project`** in the top **`My Trace`** toolbar. Keep **`Full map / project (N)`** selected with **`Hide rejected pathways`** unchecked. Confirm the summary shows colour-coded recovery pills (**Site info**, **buildings**, **⇄ cross-map**, **drawings**) and the filename `tracework-YYYY-MM-DD.json`. Click **`Export JSON`**.
+5. Click **`Import saved JSON`** and choose the `tracework-YYYY-MM-DD.json` you just downloaded. Confirm **`Import TRACEWORK project?`** displays the recovery card with accurate **Site Analysis**, **Buildings**, **Connections** (including `⇄ N cross-map` and preserved-source count), and **Drawing / Event Sequence** (stages, changes, overlays), plus both **`Import copy`** and **`Import & open`**.
+6. Click **`Import & open`**. Confirm the copy opens as a separate local trace (`(imported copy)`) leaving your original untouched. Verify **Site info**, **buildings**, **cross-map relationships**, **Drawing / Event Sequence** (changes, notes, overlays, and overlay resize/position transforms in **`Drawing overlay viewer`**) all survived intact.
+7. Still in **`My Trace`**, open **`Export project`** again and export a scoped JSON (e.g. **`Site Analysis (N)`** or **`Select buildings`**). Confirm the summary pills update to match that scope only.
+8. Click **`Import saved JSON`** and choose the scoped JSON. Confirm the **`Scoped export · …`** tag appears in the recovery card with zero structural errors and no dangling drawing/overlay warnings, then click **`Import copy`** and verify it saves cleanly as a separate copy.
+9. Confirm **zero Console errors** throughout and return to your original project (or delete the imported test copies from homepage **Your traces** when done).
+
+---
+
 # TRACEWORK — G6 (31 December 2026)
 
 **G6: Combined Map Export.** Built directly on **G5.1** (user requested ensuring **SVG, PNG, PDF, and JSON** can all export the **Full / Combined map** alongside all breakdown maps). **G6 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G7 has not started.**

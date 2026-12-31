@@ -1,7 +1,7 @@
 import { recommendFrameworks } from './reasoning/framework-recommender.js';
 import { consultationMarkdown, consultationActions } from './reasoning/consultation-brief.js';
 import { traceImagePrompt, generatedImagePlate } from './reasoning/trace-image-prompts.js?v=d2.12';
-import { auditProject } from './core/project-audit.js';
+import { auditProject } from './core/project-audit.js?v=g7-json-export-recovery';
 import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=d2.11-final-d2-visual-parity';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
 import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g6-combined-map-export';
@@ -4360,7 +4360,7 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
     scopeSuffixLabel=viewLabel||'Current view';
   }
   const rawDrawings=Array.isArray(cloned.drawingSequence)?cloned.drawingSequence:[];
-  const exportedDrawings=rawDrawings.filter(item=>{
+  const filteredDrawings=rawDrawings.filter(item=>{
     if(!item)return false;
     if(scope==='full')return true;
     if(referencedDrawingStageIds.has(item.id))return true;
@@ -4370,7 +4370,15 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
     if(scope==='building')return dScope.startsWith('building:')&&namedBuildingIds.has(dScope.slice('building:'.length));
     if(scope==='combined')return dScope==='site'||dScope==='project'||(dScope.startsWith('building:')&&namedBuildingIds.has(dScope.slice('building:'.length)));
     return (hasSite&&dScope==='site')||(hasBuilding&&dScope.startsWith('building:')&&(cloned.buildings||[]).some(b=>dScope===`building:${b.id}`));
-  }).map(item=>item.linkedNodeId&&!nodeIdSet.has(item.linkedNodeId)?{...item,linkedNodeId:null}:item);
+  });
+  const exportedDrawingIds=new Set(filteredDrawings.map(d=>d.id).filter(Boolean));
+  const exportedDrawings=filteredDrawings.map(item=>{
+    let updated=item;
+    if(item.linkedNodeId&&!nodeIdSet.has(item.linkedNodeId))updated={...updated,linkedNodeId:null};
+    if(item.canvasNodeId&&!nodeIdSet.has(item.canvasNodeId))updated={...updated,canvasNodeId:null};
+    if(item.overlayBaseId&&!exportedDrawingIds.has(item.overlayBaseId))updated={...updated,overlayBaseId:null};
+    return updated;
+  });
   const rawComments=Array.isArray(cloned.comments)?cloned.comments:[];
   const exportedComments=rawComments.filter(c=>!c?.nodeId||nodeIdSet.has(c.nodeId));
   const exportedAt=new Date().toISOString();
@@ -5001,7 +5009,8 @@ function openJsonExportModal(){
         btn.setAttribute('aria-pressed',String(active));
       });
       if(checklist)checklist.hidden=jsonScope!=='multi-building';
-      const sel=computeSelection(getState());
+      const liveState=getState();
+      const sel=computeSelection(liveState);
       const hiddenCount=sel.rawCount-sel.filteredNodes.length;
       const isEmpty=jsonScope==='full'
         ?false
@@ -5024,9 +5033,49 @@ function openJsonExportModal(){
         }
       }
       if(summary){
+        const pills=[];
+        const rec=summarizeProjectRecovery(liveState);
+        const nodeIdSet=new Set(sel.filteredNodes.map(n=>n.id));
+        const refDrawIds=new Set(sel.filteredNodes.map(n=>n.meta?.drawingStageId).filter(Boolean));
+        const namedBIds=new Set(sel.targets.filter(t=>t&&!t.isUnassigned).map(t=>t.id));
+        const matchedDrawings=(jsonScope==='full')
+          ?(Array.isArray(liveState.drawingSequence)?liveState.drawingSequence:[])
+          :(Array.isArray(liveState.drawingSequence)?liveState.drawingSequence:[]).filter(item=>{
+            if(!item)return false;
+            if(refDrawIds.has(item.id))return true;
+            if(item.linkedNodeId&&nodeIdSet.has(item.linkedNodeId))return true;
+            const dScope=String(item.scope||'project');
+            if(jsonScope==='site')return dScope==='site';
+            return dScope.startsWith('building:')&&namedBIds.has(dScope.slice('building:'.length));
+          });
+        const matchedChanges=matchedDrawings.filter(d=>String(d?.changeSummary||'').trim()||String(d?.changeReasoning||'').trim()).length;
+        const matchedOverlays=matchedDrawings.filter(d=>Boolean(d?.overlayData||d?.overlayBaseId)).length;
+        const includeSite=jsonScope==='full'||jsonScope==='site';
+        if(includeSite&&(rec.hasSiteInfo||rec.siteNodeCount>0)){
+          const siteText=rec.siteFieldsFilled?`Site info (${rec.siteFieldsFilled}/3)`:(rec.siteName?'Site info':'Site Analysis');
+          pills.push(`<span class="json-recovery-pill is-site">${escapeHtml(siteText)}</span>`);
+        }
+        if(jsonScope==='full'){
+          if(rec.buildingCount>0)pills.push(`<span class="json-recovery-pill is-building">${rec.buildingCount} building${rec.buildingCount===1?'':'s'}</span>`);
+          const crossCount=sel.filteredEdges.filter(e=>{
+            const src=sel.filteredNodes.find(n=>n.id===e.source);
+            const tgt=sel.filteredNodes.find(n=>n.id===e.target);
+            return Boolean(src&&tgt&&isSiteNode(liveState,src)!==isSiteNode(liveState,tgt));
+          }).length;
+          if(crossCount>0)pills.push(`<span class="json-recovery-pill is-cross">⇄ ${crossCount} cross-map</span>`);
+        }else if(jsonScope==='all-buildings'||jsonScope==='multi-building'){
+          if(sel.targets.length>0)pills.push(`<span class="json-recovery-pill is-building">${sel.targets.length} building${sel.targets.length===1?'':'s'}</span>`);
+        }
+        if(matchedDrawings.length>0){
+          const dParts=[`${matchedDrawings.length} drawing${matchedDrawings.length===1?'':'s'}`];
+          if(matchedChanges)dParts.push(`${matchedChanges} change${matchedChanges===1?'':'s'}`);
+          if(matchedOverlays)dParts.push(`${matchedOverlays} overlay${matchedOverlays===1?'':'s'}`);
+          pills.push(`<span class="json-recovery-pill is-drawing">${escapeHtml(dParts.join(' · '))}</span>`);
+        }
+        const pillsHtml=pills.length?`<div class="json-recovery-pills">${pills.join('')}</div>`:'';
         summary.innerHTML=isEmpty
           ?`<span>No matching nodes to export. Select a building or uncheck <strong>Hide rejected pathways</strong>.</span>`
-          :`<strong>${sel.filteredNodes.length}</strong> node${sel.filteredNodes.length===1?'':'s'} · <strong>${sel.filteredEdges.length}</strong> connection${sel.filteredEdges.length===1?'':'s'}${hiddenCount?` · ${hiddenCount} rejected hidden`:''}<br><small>File: <code>${escapeHtml(sel.filename)}</code></small>`;
+          :`<strong>${sel.filteredNodes.length}</strong> node${sel.filteredNodes.length===1?'':'s'} · <strong>${sel.filteredEdges.length}</strong> connection${sel.filteredEdges.length===1?'':'s'}${hiddenCount?` · ${hiddenCount} rejected hidden`:''}${pillsHtml}<br><small>File: <code>${escapeHtml(sel.filename)}</code></small>`;
       }
     };
     scopeBtns.forEach(btn=>btn.onclick=()=>{
@@ -5083,12 +5132,82 @@ function openJsonExportModal(){
     syncUI();
   }});
 }
+function summarizeProjectRecovery(project={}){
+  const nodes=Array.isArray(project.nodes)?project.nodes:[];
+  const edges=Array.isArray(project.edges)?project.edges:[];
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const siteInfo=project.siteInformation||{};
+  const siteName=String(project.siteName||'').trim();
+  const siteLocation=String(project.siteLocation||'').trim();
+  const siteFieldsFilled=['observations','planningConstraints','sourceReferences'].filter(k=>String(siteInfo[k]||'').trim()).length;
+  const hasSiteInfo=Boolean(siteName||siteLocation||siteFieldsFilled||String(siteInfo.interpretations||'').trim());
+  const siteNodes=nodes.filter(n=>isSiteNode(project,n));
+  const buildingNodes=nodes.filter(n=>!isSiteNode(project,n));
+  const buildings=Array.isArray(project.buildings)?project.buildings:[];
+  const buildingNames=buildings.map(b=>String(b?.name||'Untitled building').trim()).filter(Boolean);
+  const crossEdges=edges.filter(e=>{
+    const src=byId.get(e.source);
+    const tgt=byId.get(e.target);
+    return Boolean(src&&tgt&&isSiteNode(project,src)!==isSiteNode(project,tgt));
+  });
+  const preservedSourceCount=crossEdges.filter(e=>String(e.meta?.preservedSource?.sourceText||'').trim()).length;
+  const drawingSequence=Array.isArray(project.drawingSequence)?project.drawingSequence:[];
+  const drawingChangeCount=drawingSequence.filter(d=>String(d?.changeSummary||'').trim()||String(d?.changeReasoning||'').trim()).length;
+  const drawingOverlayCount=drawingSequence.filter(d=>Boolean(d?.overlayData||d?.overlayBaseId)).length;
+  return {
+    siteName,
+    siteLocation,
+    siteFieldsFilled,
+    hasSiteInfo,
+    siteNodeCount:siteNodes.length,
+    buildingCount:buildings.length,
+    buildingNames,
+    buildingNodeCount:buildingNodes.length,
+    nodeCount:nodes.length,
+    edgeCount:edges.length,
+    crossMapCount:crossEdges.length,
+    preservedSourceCount,
+    drawingCount:drawingSequence.length,
+    drawingChangeCount,
+    drawingOverlayCount,
+    exportMeta:project.exportMeta||null
+  };
+}
+function normalizeRecoveredProject(project){
+  if(!project||typeof project!=='object')return project;
+  if(project.buildings!==undefined&&!Array.isArray(project.buildings))project.buildings=[];
+  if(project.drawingSequence!==undefined){
+    const seq=Array.isArray(project.drawingSequence)?project.drawingSequence:[];
+    project.drawingSequence=seq.map(item=>{
+      if(!item||typeof item!=='object')return item;
+      const next={...item};
+      if(next.overlayBaseTransform!==undefined)next.overlayBaseTransform=normalizeOverlayTransform(next.overlayBaseTransform);
+      if(next.overlayTopTransform!==undefined)next.overlayTopTransform=normalizeOverlayTransform(next.overlayTopTransform);
+      if(next.overlayOpacity!==undefined){
+        const op=Number(next.overlayOpacity);
+        next.overlayOpacity=Number.isFinite(op)?Math.max(0,Math.min(100,op)):50;
+      }
+      if(next.overlayBlendMode!==undefined){
+        next.overlayBlendMode=next.overlayBlendMode==='normal'?'normal':'multiply';
+      }
+      return next;
+    });
+  }
+  normalizeCrossMapEdgesOnLoad(project);
+  return project;
+}
 function openProjectAudit(){
   const a=auditProject(getState());
   const row=(items,type)=>items.length?items.map(v=>`<li>${escapeHtml(v)}</li>`).join(''):`<li>No ${type} identified.</li>`;
+  const extraStats=[];
+  if(a.stats.siteNodes>0||a.stats.hasSiteInfo)extraStats.push(`<span>${a.stats.siteNodes} site node${a.stats.siteNodes===1?'':'s'}</span>`);
+  if(a.stats.hasSiteInfo)extraStats.push(`<span>Site info ✓ (${a.stats.siteFieldsFilled}/3)</span>`);
+  if(a.stats.buildings>0||a.stats.buildingNodes>0)extraStats.push(`<span>${a.stats.buildings} building${a.stats.buildings===1?'':'s'} (${a.stats.buildingNodes} node${a.stats.buildingNodes===1?'':'s'})</span>`);
+  if(a.stats.crossMapEdges>0)extraStats.push(`<span>⇄ ${a.stats.crossMapEdges} cross-map</span>`);
+  if(a.stats.drawingStages>0)extraStats.push(`<span>${a.stats.drawingStages} drawing${a.stats.drawingStages===1?'':'s'}${a.stats.drawingOverlays?` · ${a.stats.drawingOverlays} overlay${a.stats.drawingOverlays===1?'':'s'}`:''}</span>`);
   openModal(`<h2 id="modalTitle">TRACEWORK project check</h2>
   <p>Checks recorded connections, source traceability and open pathways. This is <strong>not</strong> a judgement of architectural quality.</p>
-  <div class="project-audit-stats"><span>${a.stats.nodes} nodes</span><span>${a.stats.edges} wires</span><span>${a.stats.hotspots} hotspots</span><span>${a.stats.branches} branches</span></div>
+  <div class="project-audit-stats"><span>${a.stats.nodes} nodes</span><span>${a.stats.edges} wires</span><span>${a.stats.hotspots} hotspots</span><span>${a.stats.branches} branches</span>${extraStats.join('')}</div>
   <h3>${a.technicallyConsistent?'✓ Structure consistent':'Structural issues to review'}</h3><ul>${row(a.problems,'structural errors')}</ul>
   <h3>Open reasoning opportunities</h3><ul>${row(a.warnings,'additional issues')}</ul>
   <p>Observed categories: ${a.stages.map(s=>`${escapeHtml(s.label)} ${s.recorded?'✓':'–'}`).join(' · ')}</p>
@@ -5110,14 +5229,46 @@ async function handleProjectImport(e){
   const prevName=String(project.projectName||'Recovered trace');
   project.projectName=existing.has(candidate.projectId)?`${prevName} (imported copy)`:prevName;
   project.updatedAt=new Date().toISOString();
-  const crossCount=countCrossMapEdges(project);
-  openModal(`<h2 id="modalTitle">Import TRACEWORK project?</h2><p><strong>${escapeHtml(project.projectName)}</strong> has ${project.nodes.length} nodes and ${project.edges.length} connections${crossCount?` (including ⇄ ${crossCount} cross-map)`:''}. It will be saved as a separate local project; existing work is not overwritten.</p>
-  ${audit.warnings.length?`<p>${audit.warnings.length} reasoning warnings can be reviewed after import.</p>`:''}
-  <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmProjectImport">Import copy</button></div>`,{onOpen:m=>m.querySelector('#confirmProjectImport').onclick=()=>{
-    if(!ensureProject(project)){toast('Could not save imported project. Check available browser storage.');return;}
-    closeModal();renderProjectShelf();
-    if(!getState().brief && els.trace && !els.trace.classList.contains('hidden')) renderSavedTraceLibrary();
-    toast('Project imported as a new local trace.');
+  normalizeRecoveredProject(project);
+  const rec=summarizeProjectRecovery(project);
+  const scopeTag=rec.exportMeta?.kind==='scoped-map-export'
+    ?`<div class="json-recovery-scope-tag">Scoped export · ${escapeHtml(rec.exportMeta.scopeLabel||rec.exportMeta.scope||'map')}</div>`
+    :'';
+  const siteSummary=rec.hasSiteInfo
+    ?`${escapeHtml([rec.siteName,rec.siteLocation].filter(Boolean).join(' · ')||'Site fields saved')} (${rec.siteFieldsFilled}/3 fields · ${rec.siteNodeCount} node${rec.siteNodeCount===1?'':'s'})`
+    :`No site fields (${rec.siteNodeCount} site node${rec.siteNodeCount===1?'':'s'})`;
+  const listedNames=rec.buildingNames.slice(0,4).join(', ')+(rec.buildingNames.length>4?` +${rec.buildingNames.length-4} more`:'');
+  const buildingSummary=rec.buildingCount
+    ?`${rec.buildingCount} (${escapeHtml(listedNames)}) · ${rec.buildingNodeCount} node${rec.buildingNodeCount===1?'':'s'}`
+    :`0 named buildings · ${rec.buildingNodeCount} node${rec.buildingNodeCount===1?'':'s'}`;
+  const connSummary=`${rec.edgeCount} total${rec.crossMapCount?` · ⇄ ${rec.crossMapCount} cross-map`:''}${rec.preservedSourceCount?` (${rec.preservedSourceCount} with preserved source)`:''}`;
+  const drawSummary=rec.drawingCount
+    ?`${rec.drawingCount} stage${rec.drawingCount===1?'':'s'} · ${rec.drawingChangeCount} change${rec.drawingChangeCount===1?'':'s'} · ${rec.drawingOverlayCount} overlay${rec.drawingOverlayCount===1?'':'s'}`
+    :'No drawing stages';
+  const recoveryHtml=`<div class="json-recovery-card">
+    ${scopeTag}
+    <div class="json-recovery-row"><span>Site Analysis</span><strong>${siteSummary}</strong></div>
+    <div class="json-recovery-row"><span>Buildings</span><strong>${buildingSummary}</strong></div>
+    <div class="json-recovery-row"><span>Connections</span><strong>${connSummary}</strong></div>
+    <div class="json-recovery-row"><span>Drawing / Event Sequence</span><strong>${drawSummary}</strong></div>
+  </div>`;
+  openModal(`<h2 id="modalTitle">Import TRACEWORK project?</h2><p><strong>${escapeHtml(project.projectName)}</strong> has ${rec.nodeCount} node${rec.nodeCount===1?'':'s'} and ${rec.edgeCount} connection${rec.edgeCount===1?'':'s'}. It will be saved as a separate local project; existing work is not overwritten.</p>
+  ${recoveryHtml}
+  ${audit.warnings.length?`<p>${audit.warnings.length} reasoning warning${audit.warnings.length===1?'':'s'} can be reviewed after import.</p>`:''}
+  <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="secondary-button" id="confirmProjectImport">Import copy</button><button class="primary-button compact" id="confirmProjectImportOpen">Import &amp; open</button></div>`,{onOpen:m=>{
+    const failToast=()=>toast(rec.drawingCount>0?'Could not save imported project. Browser storage may be full (large drawing images). Remove an unused test copy or check available storage.':'Could not save imported project. Check available browser storage.');
+    m.querySelector('#confirmProjectImport').onclick=()=>{
+      if(!ensureProject(project)){failToast();return;}
+      closeModal();renderProjectShelf();
+      if(!getState().brief && els.trace && !els.trace.classList.contains('hidden')) renderSavedTraceLibrary();
+      toast('Project imported as a new local trace.');
+    };
+    m.querySelector('#confirmProjectImportOpen').onclick=()=>{
+      if(!ensureProject(project)){failToast();return;}
+      closeModal();renderProjectShelf();
+      openSavedProject(project.projectId);
+      toast('Project imported and opened as a separate local trace.');
+    };
   }});
 }
 function confirmNewProject(){ openModal(`<h2 id="modalTitle">Start a new trace?</h2><p>Your current trace stays saved in this browser. You can reopen it from the project shelf.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Keep working</button><button class="secondary-button" id="exportBeforeNew">Export first</button><button class="primary-button compact" id="confirmNew">Start new</button></div>`,{onOpen:m=>{m.querySelector('#exportBeforeNew').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());};m.querySelector('#confirmNew').onclick=()=>{flushProjectSave({withViewport:true});resetState();closeModal();els.briefLanding.value='';if(els.projectNameLanding)els.projectNameLanding.value='';showLanding();};}}); }
