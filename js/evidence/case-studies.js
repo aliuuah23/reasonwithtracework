@@ -1,7 +1,7 @@
 let cache=null;
 export async function loadCaseStudies(){
   if(cache)return cache;
-  try{const res=await fetch('./data/case-studies.json?v=c1.3');if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();cache=Array.isArray(data)?data:[];}
+  try{const res=await fetch('./data/case-studies.json?v=g8-sg-repository');if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();cache=Array.isArray(data)?data:[];}
   catch(error){console.warn('Case-study library unavailable; other reasoning tools remain usable.',error);cache=[];}
   return cache;
 }
@@ -43,7 +43,28 @@ const synonyms={
  building:['structure'],structural:['structure'],level:['topography','floor'],
  quiet:['enclosure','study'],reading:['library','study'],noise:['enclosure','partition'],
  student:['study','learning'],students:['study','learning'],user:['occupation','programme'],
- light:['daylight','courtyard','openness'],sun:['shade','climate']
+ light:['daylight','courtyard','openness'],sun:['shade','climate'],
+ // G8 Singapore urban, estate & regulatory synonyms
+ zoning:['district','mixed','precinct','gpr'],gpr:['zoning','plot','mixed','district'],plot:['gpr','zoning'],
+ setback:['buffer','porosity','plaza'],buffer:['setback','greenery','porosity'],
+ gfa:['pops','plaza','terrace'],pops:['plaza','civic','porosity','community','public'],
+ plaza:['pops','civic','gathering','community','threshold'],
+ lush:['skyrise','greenery','terrace','tropical'],greenery:['lush','skyrise','terrace','courtyard'],
+ skyrise:['lush','greenery','terrace'],terrace:['skyrise','lush','topography'],
+ accessible:['barrier','universal','ramp','access'],barrier:['accessible','universal','ramp'],ramp:['accessible','barrier','circulation'],
+ fire:['egress','escape','service','access'],egress:['fire','circulation','vertical'],
+ drainage:['water','swale','climate','greenery'],water:['drainage','swale','waterfront'],swale:['drainage','water','greenery'],
+ walk2ride:['transit','mrt','shelter','pedestrian','movement'],transit:['mrt','walk2ride','hub','pedestrian'],
+ mrt:['transit','walk2ride','hub','pedestrian'],cycling:['mobility','movement','pedestrian'],
+ pcn:['greenery','corridor','cycling','ecology'],precinct:['estate','district','campus'],
+ estate:['precinct','district','singapore'],district:['estate','precinct','singapore'],
+ campus:['estate','district','learning','study'],industrial:['logistics','freight','service','estate'],
+ mixed:['hub','podium','stacking','intergenerational'],podium:['mixed','terrace','civic','plaza'],
+ grid:['structure','modular','flexibility'],core:['vertical','circulation','service'],
+ service:['logistics','freight','loading'],logistics:['service','freight','industrial'],
+ hub:['civic','community','mixed','intergenerational','transit'],civic:['hub','plaza','community','pops'],
+ intergenerational:['hub','community','mixed','singapore'],tropical:['climate','ventilation','canopy','shading'],
+ ventilation:['tropical','climate','porosity','courtyard']
 };
 function normalise(s){return String(s).toLowerCase();}
 function stem(s){return String(s).toLowerCase().replace(/(ation|ments|ment|ings|ing|ies|es|s)$/,'');}

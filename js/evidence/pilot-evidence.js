@@ -3,7 +3,7 @@ let cache=null;
 export async function loadPilotEvidence(){
   if(cache) return cache;
   try{
-    const res=await fetch('./data/pilot-transition-evidence.json');
+    const res=await fetch('./data/pilot-transition-evidence.json?v=g8-sg-repository');
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     cache=await res.json();
   }catch(err){

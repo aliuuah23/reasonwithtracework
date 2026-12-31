@@ -1,3 +1,39 @@
+# TRACEWORK — G8 (31 December 2026)
+
+**G8: Singapore M1–M5 Repository & Pilot 01 Integration.** Built directly on **G7.2** (user confirmed E1–G7.2 are deployed, browser-tested, and accepted on 31 Dec 2026). **G8 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **Surface 1 — Pathway Bank (`data/pathways.json`, `js/evidence/pathway-bank.js`, `js/app.js`):**
+  - Preserved all **6 original starter pathways** verbatim and integrated **62 validated repository pathways** from `repository/exports/pathways-export.json` (**M1=12, M2=14, M3=10, M4=10, M5=16** → **68 total pathways**).
+  - Upgraded `searchPathways()` (multi-token search across `concept`, `source`, `module`, `scale`, `clause`, `input`, `interpretiveDemand`, `tags`, and `steps`), `findRelatedPathways()` (weighted concept/tag/text scoring), and `rankPathwaysForBrief()` (adds Singapore regulatory/estate cues and dynamic tag/concept matching alongside starter cues; also checks `sitePlanningConstraints` and `siteObservations`).
+  - Updated `renderPathwayCards()`, `pathCard()`, and `inspectPathway()` to display `module · scale` badges, `Input` / `Interpretive demand` metadata, clickable `Official source ↗` HTTPS links when available, and dynamic `Browse all N pathways` count. `usePathway()` records `sourceReference` in node `meta` when present.
+- **Surface 2 — Case-Study Precedents (`data/case-studies.json`, `js/evidence/case-studies.js`):**
+  - Preserved all **13 existing precedents** verbatim and added **6 verified Singapore estate/building precedents** (*Kampung Admiralty*, *Punggol Digital District*, *Jurong Lake District*, *Jurong Innovation District*, *Sungei Kadut Eco-District*, *Our Tampines Hub* — **19 total**).
+  - Expanded `synonyms` with Singapore urban, estate, and regulatory vocabulary (`zoning`, `gpr`, `setback`, `gfa`, `pops`, `lush`, `skyrise`, `accessible`, `barrier`, `ramp`, `fire`, `egress`, `drainage`, `swale`, `walk2ride`, `mrt`, `pcn`, `precinct`, `estate`, `district`, `campus`, `industrial`, `mixed`, `podium`, `grid`, `core`, `service`, `logistics`, `hub`, `civic`, `intergenerational`, `tropical`, `ventilation`).
+- **Surface 3 — References (`data/references.json`, `js/evidence/references.js`, `js/ui/framework-explorer.js`):**
+  - Preserved all **12 academic references** verbatim and added **13 verified official Singapore statutory handbooks, codes, and agency guidelines** with live HTTPS URLs (**25 total**: URA Master Plan, URA SPACE, URA Urban Design Guidelines, URA DC Guidelines, URA GFA Handbook, URA POPS, URA Greenery/LUSH 3.0, BCA Code on Accessibility, BCA Green Mark 2021, SCDF Fire Code 2023, PUB ABC Waters & COPSWD, LTA Active Mobility/Walk2Ride/WCP, NParks PCN/City in Nature).
+- **Surface 4 — Pilot 01 Empirical Evidence (`data/pilot-role-examples.json`, `data/pilot-transition-evidence.json`, `js/evidence/pilot-evidence.js`):**
+  - Reconciled directly against `2026_M.Arch_Pilot Experiment 01/R Analysis/Pilot_Experiment_01_Master_Coding.xlsx` (`12_Ontology_Nodes` = **249 raw nodes**, `13_Ontology_Edges` = **243 raw edges** across P01–P10). Updated workbook metadata explaining why `230` deduplicated mappable role examples and `181` direct non-Adaptation edge transitions are used for balanced classifier/wire-signal display while all 10 participant empirical pathways are preserved in `M5`.
+- **Surface 5 — Architectural Propositions (`js/reasoning/architectural-propositions.js`):**
+  - Preserved all **11 pavilion patterns** untouched and added **6 Singapore estate/building/regulatory spatial patterns**: `pops`, `skyrise`, `transit`, `bluegreen`, `universal`, and `mixeduse` (wired into `patterns`, `named`, `formLabels`, `affinities`, `featureDefinitions`, `geometricTrace`, `schemePlan`, `secondaryMoves`, and `graphicFor`). Extended `buildingType()` for integrated hubs, estate districts, campuses, and industrial estates.
+- **Preserved baselines & exact files changed (17):** Left `deployments/G7.2/`, all D3.1/G7.2 storage/export/graph/workspace/tutorial logic, Workspace **`⇩ Export map`** (`#exportMapButton`), ontology, frameworks, and saved traces untouched. Cache-buster bumped to `g8-sg-repository`. Exact 17 files changed: `about.html`, `CHANGELOG.md`, `data/case-studies.json`, `data/pathways.json`, `data/pilot-role-examples.json`, `data/pilot-transition-evidence.json`, `data/references.json`, `index.html`, `js/app.js`, `js/evidence/case-studies.js`, `js/evidence/pathway-bank.js`, `js/evidence/pilot-evidence.js`, `js/evidence/references.js`, `js/reasoning/architectural-propositions.js`, `js/ui/framework-explorer.js`, `js/ui/panels.js`, `README.md`.
+
+## GitHub deployment
+
+Upload the **17 changed files** from `TRACEWORK_G8_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths. Commit to `main` as **`G8 — Singapore M1–M5 Repository & Pilot 01 Integration`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G8 (keep existing traces safe; do not clear browser storage)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open any saved project (or **`Site + Building · Short Test`** under **`Show test projects ▾`**) and confirm all existing traces, workspaces, buildings, drawings, and **`⇩ Export map`** still load cleanly.
+3. Click top-nav **`Pathway Bank`**. Confirm the **`Browse all 68 pathways (...)`** toggle appears (or search **`POPS`**, **`LUSH`**, **`GFA`**, **`Walk2Ride`**, **`Pilot 01`**, and **`flexibility`**) and verify **M1–M5** badges plus all **6 original starter pathways** appear.
+4. Click **`Inspect`** on a Singapore regulatory pathway (e.g., **`POPS 24-Hour Accessibility, Sightlines & Seating`**) and confirm **`Input`**, **`Interpretive demand`**, and clickable **`Official source ↗`** link render cleanly. Select a phrase in **Workspace** and click **`Use as starting point`** to verify a provisional branch is inserted intact.
+5. In **Workspace**, select or add a node containing Singapore keywords (e.g., **`POPS plaza`**, **`LUSH sky terrace`**, **`MRT Walk2Ride`**, or **`heavy freight logistics`**) and confirm **Guidance** surfaces matching Singapore precedents (*Kampung Admiralty*, *Punggol Digital District*, *Jurong Lake District*, *Jurong Innovation District*, *Sungei Kadut Eco-District*, *Our Tampines Hub*).
+6. Click **`Architectural Propositions`** on a trace containing terms like **`POPS`**, **`LUSH`**, **`MRT`**, **`rain garden`**, **`barrier-free`**, or **`mixed-use`** and confirm an isometric study renders cleanly alongside existing pavilion patterns with **zero Console errors**.
+7. Click **`About`** (`about.html`) and scroll to **`Research Foundations`**. Confirm all **12 academic references** plus **13 official Singapore agency handbooks/guidelines** (25 total) display with working HTTPS links.
+8. Confirm **zero existing projects were modified or removed** and **zero Console errors** occurred throughout.
+
+---
+
 # TRACEWORK — G7.2 (31 December 2026)
 
 **G7.2: Updated Tutorials & All-Device Tour Renewal.** Built directly on **G7.1** (user confirmed all updates through G7.1 passed live browser testing on 31 Dec 2026). **G7.2 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**

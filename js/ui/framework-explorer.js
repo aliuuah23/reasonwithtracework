@@ -1,5 +1,5 @@
 import { frameworks } from '../core/frameworks.js';
-import { loadReferences } from '../evidence/references.js';
+import { loadReferences } from '../evidence/references.js?v=g8-sg-repository';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId = id => document.getElementById(id);

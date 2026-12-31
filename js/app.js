@@ -2,7 +2,7 @@ import { recommendFrameworks } from './reasoning/framework-recommender.js';
 import { consultationMarkdown, consultationActions } from './reasoning/consultation-brief.js';
 import { traceImagePrompt, generatedImagePlate } from './reasoning/trace-image-prompts.js?v=d2.12';
 import { auditProject } from './core/project-audit.js?v=g7-json-export-recovery';
-import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=d2.11-final-d2-visual-parity';
+import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=g8-sg-repository';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
 import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g6-combined-map-export';
 import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
@@ -29,12 +29,12 @@ import { renderGraph } from './graph/graph-renderer.js?v=g1-3-drawing-node-colou
 import { applyZoom, fitGraph, focusNode, bindCanvasPan, bindWheelZoom } from './graph/graph-interactions.js';
 import { connectionCheck } from './graph/connection-rules.js?v=d1-2';
 import { explainConnectionPair } from './core/connection-explainer.js?v=d1-2';
-import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/pathway-bank.js';
-import { loadCaseStudies } from './evidence/case-studies.js?v=c1.3';
-import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js';
+import { loadPathways, searchPathways, rankPathwaysForBrief } from './evidence/pathway-bank.js?v=g8-sg-repository';
+import { loadCaseStudies } from './evidence/case-studies.js?v=g8-sg-repository';
+import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evidence/pilot-evidence.js?v=g8-sg-repository';
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
-import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
+import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=g8-sg-repository';
 import { renderTraceDashboard } from './ui/trace-panel.js?v=g7-2-tutorials-update';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
@@ -302,7 +302,7 @@ async function init(){
   ]);
   // C1.1: local, transparently coded P01–P10 node examples inform role matches.
   try{
-    const examplesResponse=await fetch('./data/pilot-role-examples.json?v=C1.1');
+    const examplesResponse=await fetch('./data/pilot-role-examples.json?v=g8-sg-repository');
     if(examplesResponse.ok)setPilotRoleExamples(await examplesResponse.json());
   }catch(error){ console.warn('Pilot role examples unavailable: rule-only classification remains active.',error); }
   try{const saved=JSON.parse(localStorage.getItem(PANEL_PREF_KEY)||'{}');for(const k of ['source','inspector'])if(typeof saved[k]==='boolean')panelVisibility[k]=saved[k];}catch(_){}
@@ -3133,11 +3133,11 @@ async function renderPathwayCards(query=''){
   if(!getState().brief || getState().projectId!==state.projectId)return; // Skip stale async response after switching projects.
   root.innerHTML=display.length
     ? display.map(item=>pathCard(item.pathway,item.label)).join('')
-    : `<div class="empty-state-card">${searchText?'No illustrative pathways match this search. Try flexibility, privacy, community, shelter or threshold.':'No illustrative pathways are available. Your project remains unchanged.'}</div>`;
+    : `<div class="empty-state-card">${searchText?'No pathways match this search. Try flexibility, privacy, community, shelter, threshold, POPS, LUSH, GFA, MRT, setback, or Pilot 01.':'No illustrative pathways are available. Your project remains unchanged.'}</div>`;
   if(!searchText && relevant.length && relevant.length<ranked.length){
     const more=document.createElement('div');more.style.gridColumn='1 / -1';more.style.textAlign='center';
     const button=document.createElement('button');button.type='button';button.className='secondary-button';
-    button.textContent=pathwayBankShowAll?'Show related examples only':`Browse all six examples (${ranked.length-relevant.length} beyond brief cues)`;
+    button.textContent=pathwayBankShowAll?'Show related pathways only':`Browse all ${ranked.length} pathways (${ranked.length-relevant.length} beyond brief cues)`;
     button.addEventListener('click',()=>{pathwayBankShowAll=!pathwayBankShowAll;renderPathwayCards(search?.value||'');});
     more.appendChild(button);root.appendChild(more);
   }
@@ -3147,10 +3147,18 @@ async function renderPathwayCards(query=''){
 
 function pathCard(p,relevance='Explore another interpretation'){
   const color=t=>`var(--${t})`;
-  return `<article class="pathway-card"><div class="pathway-card-head"><span class="pathway-source">${escapeHtml(p.source)} · ${escapeHtml(relevance)}</span><span class="status-chip">${escapeHtml(p.status)}</span></div><h3>${escapeHtml(p.concept)}</h3><div class="pathway-mini">${p.steps.slice(0,4).map(s=>`<div class="pathway-step" style="--step-color:${color(s.type)}"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}</div><div class="pathway-card-actions"><button class="secondary-button" data-inspect-path="${p.id}">Inspect</button><button class="primary-button compact" data-use-path="${p.id}">Use as starting point</button></div></article>`;
+  const metaBadge=p.module?`${p.module}${p.scale?` · ${p.scale}`:''}`:'Starter';
+  return `<article class="pathway-card"><div class="pathway-card-head"><span class="pathway-source">${escapeHtml(metaBadge)} · ${escapeHtml(relevance)}</span><span class="status-chip">${escapeHtml(p.status)}</span></div><h3>${escapeHtml(p.concept)}</h3><div class="pathway-mini">${p.steps.slice(0,4).map(s=>`<div class="pathway-step" style="--step-color:${color(s.type)}"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}</div><div class="pathway-card-actions"><button class="secondary-button" data-inspect-path="${p.id}">Inspect</button><button class="primary-button compact" data-use-path="${p.id}">Use as starting point</button></div></article>`;
 }
 
-function inspectPathway(p){ if(!p)return; openModal(`<h2 id="modalTitle">${escapeHtml(p.concept)}</h2><p>${escapeHtml(p.source)} · ${escapeHtml(p.status)}. This is a reasoning precedent, not a prescribed solution.</p>${p.steps.map(s=>`<div class="pathway-step" style="--step-color:var(--${s.type});margin:12px 0"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}<div class="modal-actions"><button class="secondary-button" data-close-modal>Close</button><button class="primary-button compact" id="modalUsePath">Use as starting point</button></div>`,{onOpen:m=>m.querySelector('#modalUsePath').onclick=()=>{closeModal();usePathway(p);}}); }
+function inspectPathway(p){
+  if(!p)return;
+  const safeUrl=/^https:\/\//i.test(p.sourceUrl||'')?p.sourceUrl:'';
+  const extra=p.clause||p.input||p.interpretiveDemand||safeUrl
+    ? `<div class="pathway-meta-detail" style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:#f4f7f6;font-size:12px;line-height:1.5;color:#334155">${p.module?`<strong>${escapeHtml(p.module)}${p.scale?` · ${escapeHtml(p.scale)}`:''}</strong><br>`:''}${p.input?`<div><b>Input:</b> ${escapeHtml(p.input)}</div>`:''}${p.interpretiveDemand?`<div><b>Interpretive demand:</b> ${escapeHtml(p.interpretiveDemand)}</div>`:''}${safeUrl?`<div style="margin-top:4px"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Official source ↗</a></div>`:''}</div>`
+    : '';
+  openModal(`<h2 id="modalTitle">${escapeHtml(p.concept)}</h2><p>${escapeHtml(p.source)} · ${escapeHtml(p.status)}. This is a reasoning precedent, not a prescribed solution.</p>${extra}${p.steps.map(s=>`<div class="pathway-step" style="--step-color:var(--${s.type});margin:12px 0"><i></i><div><strong>${escapeHtml(s.type)}</strong><span>${escapeHtml(s.text)}</span></div></div>`).join('')}<div class="modal-actions"><button class="secondary-button" data-close-modal>Close</button><button class="primary-button compact" id="modalUsePath">Use as starting point</button></div>`,{onOpen:m=>m.querySelector('#modalUsePath').onclick=()=>{closeModal();usePathway(p);}});
+}
 
 function usePathway(p){
   const state=getState(), hotspot=state.hotspots.find(h=>h.id===state.selectedHotspotId);
@@ -3165,7 +3173,7 @@ function usePathway(p){
   updateState(s=>{
     const branchId=`branch-${Date.now().toString().slice(-5)}`; let source=input.id;
     p.steps.forEach(step=>{
-      const n=createNode({type:step.type,label:step.text,branchId,x:xByType[step.type]??335,y:laneY,meta:{sourcePathway:p.id,sourceLabel:p.source,sourceStatus:p.status,provisional:true,provenance:'precedent'}});
+      const n=createNode({type:step.type,label:step.text,branchId,x:xByType[step.type]??335,y:laneY,meta:{sourcePathway:p.id,sourceLabel:p.source,sourceStatus:p.status,sourceReference:p.clause||p.sourceUrl||'',provisional:true,provenance:'precedent'}});
       s.nodes.push(n); s.edges.push(createEdge(source,n.id,{status:'provisional'})); source=n.id; addedIds.push(n.id);
     });
     s.activeNodeId=source;s.activeBranchId=branchId;

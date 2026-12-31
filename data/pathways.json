@@ -1,170 +1,2905 @@
-[
-  {
-    "id": "path-flex-01",
-    "concept": "Flexibility",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "Different uses without requiring the architecture itself to move"
-      },
-      {
-        "type": "grounding",
-        "text": "Use patterns change more often than the physical enclosure needs to"
-      },
-      {
-        "type": "consequence",
-        "text": "Loose-fit zones, generous clearances and furniture-led reconfiguration"
-      },
-      {
-        "type": "evaluation",
-        "text": "Prioritises ease of appropriation over highly specialised rooms"
-      },
-      {
-        "type": "goal",
-        "text": "Support multiple modes of occupation"
-      }
-    ]
-  },
-  {
-    "id": "path-flex-02",
-    "concept": "Flexibility",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "Physical elements can be reconfigured by users"
-      },
-      {
-        "type": "grounding",
-        "text": "Users need direct control over enclosure and group size"
-      },
-      {
-        "type": "consequence",
-        "text": "Movable partitions, modular furniture and accessible storage"
-      },
-      {
-        "type": "evaluation",
-        "text": "Adds operational complexity in exchange for explicit adaptability"
-      },
-      {
-        "type": "goal",
-        "text": "Enable user-controlled spatial change"
-      }
-    ]
-  },
-  {
-    "id": "path-privacy-01",
-    "concept": "Privacy",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "Control exposure without complete isolation"
-      },
-      {
-        "type": "grounding",
-        "text": "Users still benefit from awareness of nearby activity"
-      },
-      {
-        "type": "consequence",
-        "text": "Offset orientation, screening and partial visual barriers"
-      },
-      {
-        "type": "evaluation",
-        "text": "Balances retreat with social awareness"
-      },
-      {
-        "type": "goal",
-        "text": "Support focused individual use within a shared setting"
-      }
-    ]
-  },
-  {
-    "id": "path-community-01",
-    "concept": "Community",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "Increase the chance of casual encounter"
-      },
-      {
-        "type": "grounding",
-        "text": "Interaction is more likely around overlapping movement and pause"
-      },
-      {
-        "type": "consequence",
-        "text": "Shared thresholds, visible activity and places to pause along circulation"
-      },
-      {
-        "type": "evaluation",
-        "text": "Prioritises encounter while potentially reducing quiet separation"
-      },
-      {
-        "type": "goal",
-        "text": "Make informal social contact easier"
-      }
-    ]
-  },
-  {
-    "id": "path-shelter-01",
-    "concept": "Shelter",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "Provide climatic protection while staying visually open"
-      },
-      {
-        "type": "grounding",
-        "text": "Users need rain and sun protection without losing campus visibility"
-      },
-      {
-        "type": "consequence",
-        "text": "Deep canopy with open sides and strategically protected edges"
-      },
-      {
-        "type": "evaluation",
-        "text": "Maintains openness but gives less protection from wind-driven rain"
-      },
-      {
-        "type": "goal",
-        "text": "Extend comfortable outdoor occupation"
-      }
-    ]
-  },
-  {
-    "id": "path-threshold-01",
-    "concept": "Threshold",
-    "source": "Illustrative starter",
-    "status": "illustrative",
-    "steps": [
-      {
-        "type": "interpretation",
-        "text": "A transition zone rather than a single boundary line"
-      },
-      {
-        "type": "grounding",
-        "text": "Changes in access and behaviour happen gradually"
-      },
-      {
-        "type": "consequence",
-        "text": "Layered entry, pause space and increasing degrees of enclosure"
-      },
-      {
-        "type": "evaluation",
-        "text": "Creates legibility and transition but consumes more spatial depth"
-      },
-      {
-        "type": "goal",
-        "text": "Make territorial change perceptible"
-      }
-    ]
-  }
+﻿[
+    {
+        "id":  "path-flex-01",
+        "concept":  "Flexibility",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Different uses without requiring the architecture itself to move"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Use patterns change more often than the physical enclosure needs to"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Loose-fit zones, generous clearances and furniture-led reconfiguration"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Prioritises ease of appropriation over highly specialised rooms"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Support multiple modes of occupation"
+                      }
+                  ]
+    },
+    {
+        "id":  "path-flex-02",
+        "concept":  "Flexibility",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Physical elements can be reconfigured by users"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Users need direct control over enclosure and group size"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Movable partitions, modular furniture and accessible storage"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Adds operational complexity in exchange for explicit adaptability"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Enable user-controlled spatial change"
+                      }
+                  ]
+    },
+    {
+        "id":  "path-privacy-01",
+        "concept":  "Privacy",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Control exposure without complete isolation"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Users still benefit from awareness of nearby activity"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Offset orientation, screening and partial visual barriers"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Balances retreat with social awareness"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Support focused individual use within a shared setting"
+                      }
+                  ]
+    },
+    {
+        "id":  "path-community-01",
+        "concept":  "Community",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Increase the chance of casual encounter"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Interaction is more likely around overlapping movement and pause"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Shared thresholds, visible activity and places to pause along circulation"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Prioritises encounter while potentially reducing quiet separation"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Make informal social contact easier"
+                      }
+                  ]
+    },
+    {
+        "id":  "path-shelter-01",
+        "concept":  "Shelter",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Provide climatic protection while staying visually open"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Users need rain and sun protection without losing campus visibility"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Deep canopy with open sides and strategically protected edges"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Maintains openness but gives less protection from wind-driven rain"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Extend comfortable outdoor occupation"
+                      }
+                  ]
+    },
+    {
+        "id":  "path-threshold-01",
+        "concept":  "Threshold",
+        "source":  "Illustrative starter",
+        "status":  "illustrative",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "A transition zone rather than a single boundary line"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Changes in access and behaviour happen gradually"
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Layered entry, pause space and increasing degrees of enclosure"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Creates legibility and transition but consumes more spatial depth"
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Make territorial change perceptible"
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-01",
+        "concept":  "Master Plan Land Use Zoning \u0026 Mixed-Use Compatibility",
+        "source":  "M1 · URA Master Plan (2019 / 2025) — Written Statement \u0026 Land Use Zoning Provisions (Commercial, Business Park, Residential, White, Civic \u0026 Community Institution)",
+        "status":  "regulatory",
+        "module":  "M1",
+        "scale":  "Urban",
+        "clause":  "URA Master Plan (2019 / 2025) — Written Statement \u0026 Land Use Zoning Provisions (Commercial, Business Park, Residential, White, Civic \u0026 Community Institution)",
+        "input":  "Sites zoned under the Master Plan must align proposed uses, primary quantum, and neighbouring interface with designated zoning intent.",
+        "interpretiveDemand":  "Translating broad statutory zone labels (e.g., White, Mixed-Use, Business Park, Civic) into compatible ground-plane edges, active frontages, and nuisance buffers.",
+        "tags":  [
+                     "ura",
+                     "master plan",
+                     "zoning",
+                     "land use",
+                     "mixed-use",
+                     "white site",
+                     "business park",
+                     "interface"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Planning/Master-Plan",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Zoning as a functional envelope permitting complementary secondary uses within quantum caps; Zoning as an interface mandate mediating noise, servicing, and public access between adjacent parcels"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA Master Plan establishes Singapore\u0027s statutory medium-term land use blueprint controlling compatibility across dense, multi-programme urban districts."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Allocate public-facing retail/civic uses along primary street frontages while tucking loading and utilities away from residential edges; Preserve horizontal/vertical zoning flexibility in White or Enterprise District plots for evolving tenant mixes"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Strict single-use separation lowers operational conflict but weakens all-day street activation and increases inter-precinct trip distances."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Align development programming with statutory land use intent while enabling vibrant, low-conflict urban adjacencies."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-02",
+        "concept":  "Gross Plot Ratio (GPR) \u0026 Bulk Intensity Control",
+        "source":  "M1 · URA Master Plan (2019 / 2025) — Gross Plot Ratio (GPR) \u0026 Development Intensity Provisions",
+        "status":  "regulatory",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Master Plan (2019 / 2025) — Gross Plot Ratio (GPR) \u0026 Development Intensity Provisions",
+        "input":  "The Master Plan specifies the maximum allowable Gross Plot Ratio (GPR) as the upper bound ratio of total building GFA to site area.",
+        "interpretiveDemand":  "Allowable GPR is an upper bound, not a guaranteed yield; interpreting how setbacks, height caps, daylight, and public spaces shape achievable massing.",
+        "tags":  [
+                     "ura",
+                     "master plan",
+                     "gpr",
+                     "plot ratio",
+                     "gfa",
+                     "density",
+                     "massing",
+                     "bulk"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Planning/Master-Plan",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "GPR distributed as a tall slender tower maximizing open public ground plane; GPR distributed as a lower-rise podium or courtyard block maintaining human street scale and continuous shading"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA notes that achieving maximum Master Plan GPR depends on site-specific constraints including plot shape, topography, boundary setbacks, and building height controls."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Compare tower-over-podium versus perimeter-block massing studies against allowable GFA envelope; Carve generous ground-level plazas and through-block links when lifting GFA vertically"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Higher site coverage maximizes mid-rise floorplate efficiency but compresses open ground-plane permeability, daylight, and wind corridors."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Calibrate building bulk and height strategy to achieve allowable density without sacrificing urban liveability or microclimate."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-03",
+        "concept":  "Building Height Control \u0026 View Corridors",
+        "source":  "M1 · URA Master Plan (2019 / 2025) — Building Height Plan, Technical Height Controls \u0026 Skyline Framing",
+        "status":  "regulatory",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Master Plan (2019 / 2025) — Building Height Plan, Technical Height Controls \u0026 Skyline Framing",
+        "input":  "Developments must comply with storey or AMSL (Above Mean Sea Level) height ceilings, stepped skyline profiles, and aviation/view-corridor protections.",
+        "interpretiveDemand":  "Reading absolute height envelopes alongside section opportunities for generous floor-to-floor heights, sky terraces, and visual framing of water/parkland.",
+        "tags":  [
+                     "ura",
+                     "master plan",
+                     "height",
+                     "amsl",
+                     "skyline",
+                     "view corridor",
+                     "stepping",
+                     "massing"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Planning/Master-Plan",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Height control as a stepped transition mediating between low-rise heritage/neighbourhood blocks and regional towers; Height control as a volumetric cap balancing floor count against generous tropical floor-to-ceiling clearance"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Master Plan height plans protect Singapore\u0027s civic sightlines, waterfront edges, conservation districts, and aviation safety clearances."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Step massing down toward waterfronts, parks, or low-rise adjacent estates to protect daylight and sightlines; Consolidate mechanical penthouses and rooftop cooling within height limits while reserving key edges for sky terraces"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Generous floor-to-floor heights enhance natural ventilation and adaptability but reduce total stackable storeys under a fixed AMSL height cap."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Shape coherent skyline transitions and preserve key urban sightlines within statutory height limits."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-04",
+        "concept":  "URA SPACE Site-Specific Overlay Verification",
+        "source":  "M1 · URA SPACE Integrated Map Portal — Master Plan, Conservation, Urban Design Area \u0026 LRA Overlay Layers",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA SPACE Integrated Map Portal — Master Plan, Conservation, Urban Design Area \u0026 LRA Overlay Layers",
+        "input":  "Verify all statutory overlays governing a specific land parcel—including land use, GPR, conservation boundaries, height plans, Urban Design Areas, and LRA zones—prior to concept massing.",
+        "interpretiveDemand":  "Synthesising multiple overlapping statutory map layers into a single legible site-constraint brief before committing to building footprints.",
+        "tags":  [
+                     "ura space",
+                     "overlay",
+                     "gis",
+                     "master plan",
+                     "conservation",
+                     "lra",
+                     "site analysis",
+                     "boundary"
+                 ],
+        "sourceUrl":  "https://eservice.ura.gov.sg/maps/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Overlays treated as non-negotiable exclusion envelopes shaping buildable footprint; Overlays treated as strategic design opportunities linking site edges to precinct-wide public realm, greenery, and heritage narratives"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA SPACE aggregates official spatial planning layers for Singapore plots, enabling parcel-accurate verification before Development Control submission."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Produce composite base constraint diagrams combining setbacks, height zones, conservation buffers, and active mobility corridors; Tag every site-analysis node in TRACEWORK with its originating statutory overlay layer for cross-map traceability"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Skipping overlay reconciliation early risks late-stage redesign, lost GFA efficiency, or conflicting agency submissions."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Establish an accurate, auditable spatial baseline of all statutory constraints affecting the chosen estate boundary."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-05",
+        "concept":  "Active 1st-Storey Edge \u0026 Street Wall Continuity",
+        "source":  "M1 · URA Urban Design Guidelines — Central Area \u0026 Key Growth Nodes (1st-Storey Activity-Generating Uses \u0026 Street Wall Continuity)",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Urban Design Guidelines — Central Area \u0026 Key Growth Nodes (1st-Storey Activity-Generating Uses \u0026 Street Wall Continuity)",
+        "input":  "Designated primary streets require continuous activity-generating uses at the first storey with transparent, permeable facades and minimal blank service walls.",
+        "interpretiveDemand":  "Determining how active edges remain lively across day/evening cycles while still accommodating required M\u0026E rooms, substations, and service access.",
+        "tags":  [
+                     "ura",
+                     "urban design",
+                     "active edge",
+                     "street wall",
+                     "first storey",
+                     "porosity",
+                     "frontage",
+                     "pedestrian"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Continuous fine-grain retail, F\u0026B, or civic frontage directly animating the sheltered walkway; Porous civic lobby/community living-room edge providing visual depth and weather-protected public seating"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA Urban Design Guidelines require developments in key districts (Downtown Core, Jurong Lake District, Woodlands Regional Centre, etc.) to integrate seamlessly with surrounding pedestrian streets."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Place lobbies, cafés, shops, and civic windows along main pedestrian routes; recess refuse centres, loading bays, and risers to secondary lanes; Provide continuous sheltered walkways and deep colonnades framing street-level visibility"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Maximising transparent active frontages increases facade solar heat gain and servicing routing complexity along rear edges."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Sustain safe, legible, and engaging pedestrian streets across entire urban precincts."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-06",
+        "concept":  "Multi-Level Pedestrian Linkages (At-Grade, Elevated, Underground)",
+        "source":  "M1 · URA Urban Design Guidelines — Integrated Pedestrian Network (At-Grade Covered Linkways, Elevated Links \u0026 Underground Pedestrian Links)",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Urban Design Guidelines — Integrated Pedestrian Network (At-Grade Covered Linkways, Elevated Links \u0026 Underground Pedestrian Links)",
+        "input":  "Major developments adjacent to transit stations or across arterial roads must provide clear, sheltered pedestrian linkages connecting into the precinct network.",
+        "interpretiveDemand":  "Choosing whether pedestrian continuity belongs at ground plane, elevated sky-bridge, or underground concourse without draining life from the street.",
+        "tags":  [
+                     "ura",
+                     "urban design",
+                     "pedestrian",
+                     "linkage",
+                     "linkway",
+                     "skybridge",
+                     "underground",
+                     "connectivity",
+                     "wayfinding"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Priority at-grade shaded linkage maximizing universal access, direct desire lines, and street vitality; Grade-separated elevated or subterranean link resolving major road crossings or extreme peak commuter flows"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Multi-level linkage frameworks across Singapore regional centres integrate transit exits directly into building bases and public plazas."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Align building through-block passages directly with MRT exits, bus stops, and opposite-side crossings; Pair elevated/basement links with generous escalators, daylight wells, and clear sightlines back to the street"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Over-reliance on elevated or basement walkways fragments ground-level urban life and creates wayfinding confusion after operating hours."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Create seamless, weather-protected, intuitively legible pedestrian continuity across multiple urban blocks."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-07",
+        "concept":  "Urban Wind Corridors \u0026 Precinct Porosity",
+        "source":  "M1 · URA Urban Design Guidelines — Tropical Microclimate, Building Orientation \u0026 Urban Ventilation Porosity",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Urban Design Guidelines — Tropical Microclimate, Building Orientation \u0026 Urban Ventilation Porosity",
+        "input":  "Massing and block layouts should respect prevailing wind corridors, avoid continuous wall-like barriers, and promote shading and natural airflow across public realms.",
+        "interpretiveDemand":  "Translating macro wind-rose directions (NE / SW monsoons in Singapore) into staggered building footprints, breezy ground voids, and shaded canyons.",
+        "tags":  [
+                     "ura",
+                     "urban design",
+                     "wind corridor",
+                     "microclimate",
+                     "porosity",
+                     "ventilation",
+                     "shading",
+                     "tropical"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Alignment of linear streets and landscaped gaps parallel to prevailing monsoon vectors; Staggered tower placement with porous mid-level sky decks relieving heat entrapment in podium canyons"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Tropical urban comfort in Singapore depends on lowering radiant temperature through shade/greenery and maintaining air movement between high-density blocks."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Break long building facades with recessed breezeways, elevated podium voids, and shaded linear green spines; Orient narrow elevations toward harsh east-west solar exposure to reduce facade heat load"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Widening wind-corridor breaks reduces contiguous floorplate size and increases envelope-to-floor-area ratio."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Mitigate urban heat island effects and sustain passive outdoor thermal comfort across dense estates."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-08",
+        "concept":  "LTA Walk2Ride Sheltered Transit Connectivity",
+        "source":  "M1 · LTA Walk2Ride Programme — Sheltered Walkway Radius Standards (400m MRT / 200m LRT, Bus Interchange \u0026 High-Volume Bus Stops)",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "LTA Walk2Ride Programme — Sheltered Walkway Radius Standards (400m MRT / 200m LRT, Bus Interchange \u0026 High-Volume Bus Stops)",
+        "input":  "Provide weather-protected, barrier-free sheltered walkways connecting public transport nodes within a 400m radius of MRT stations and 200m radius of LRT stations, bus interchanges, and high-volume bus stops.",
+        "interpretiveDemand":  "Integrating utilitarian public sheltered linkways into architectural edge conditions, facade rhythms, and drainage rather than tacking on mismatched roofs.",
+        "tags":  [
+                     "lta",
+                     "walk2ride",
+                     "sheltered walkway",
+                     "mrt",
+                     "bus",
+                     "transit",
+                     "last mile",
+                     "rain protection",
+                     "car-lite"
+                 ],
+        "sourceUrl":  "https://www.lta.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Building podium overhangs and colonnades absorbing the statutory sheltered route seamlessly; Freestanding landscaped linkway canopy framing threshold transitions across open plazas"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "LTA\u0027s Walk2Ride programme supports Singapore\u0027s car-lite \u0027Walk, Cycle, Ride\u0027 vision through continuous first- and last-mile weather protection."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Extend deep eaves, generous aprons, and lift-accessible crossings along desire lines between MRT/bus nodes and building entrances; Coordinate shelter drip-lines, lighting, and signage across estate plot boundaries"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Continuous sheltered canopies provide heavy-rain protection but can darken street edges and interrupt mature tree canopy space if poorly sited."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver uninterrupted, dignified rain-and-sun protected last-mile journeys from transit to every precinct entry."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-09",
+        "concept":  "Active Mobility Path Separation (Footpaths \u0026 Cycling Paths)",
+        "source":  "M1 · LTA / URA Active Mobility / Walking and Cycling Design Guide — Roadside \u0026 Non-Roadside Path Typologies",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "LTA / URA Active Mobility / Walking and Cycling Design Guide — Roadside \u0026 Non-Roadside Path Typologies",
+        "input":  "Design roadside and precinct routes to accommodate safe, direct, and comfortable walking and cycling with clear visual/physical differentiation between modes.",
+        "interpretiveDemand":  "Balancing limited street reserve width between pedestrian comfort, dedicated cycling tracks, tree planting verges, bus stops, and street furniture.",
+        "tags":  [
+                     "lta",
+                     "ura",
+                     "active mobility",
+                     "cycling",
+                     "footpath",
+                     "walking",
+                     "streetscape",
+                     "conflict-free"
+                 ],
+        "sourceUrl":  "https://www.lta.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Full physical/level segregation separating fast cyclists from slower pedestrians and vulnerable users; Clear material, colour, and buffer-verge delineation paired with calmed crossing zones at bus stops and driveways"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Co-created by LTA and URA (with HDB, BCA, and NParks inputs), the Walking and Cycling Design Guide standardises inclusive active mobility geometry across Singapore."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Route cycling tracks continuously behind bus-stop queuing zones to eliminate boarding conflicts; Align kerb ramps, tactile paving, lighting, and wayfinding signage consistently along every path segment"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Dedicated cycling lanes widen street reserves and reduce space for kerbside drop-offs or street greenery if not resolved holistically."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Eliminate pedestrian-cyclist-vehicle friction while making active commuting safe, direct, and appealing."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-10",
+        "concept":  "Walking \u0026 Cycling Plan (WCP) \u0026 End-of-Trip Facilities",
+        "source":  "M1 · LTA / URA Walking and Cycling Plan (WCP) Submission Requirements (DC / TIA Integration)",
+        "status":  "regulatory",
+        "module":  "M1",
+        "scale":  "Estate / Building",
+        "clause":  "LTA / URA Walking and Cycling Plan (WCP) Submission Requirements (DC / TIA Integration)",
+        "input":  "Qualifying commercial, retail, business park, and school developments must submit a WCP demonstrating barrier-free connectivity, vehicle-conflict mitigation, bicycle parking, and end-of-trip facilities.",
+        "interpretiveDemand":  "Treating bicycle parking, lockers, and showers as prime, visible arrival amenities rather than residual basement corner allocations.",
+        "tags":  [
+                     "lta",
+                     "ura",
+                     "wcp",
+                     "walking and cycling plan",
+                     "bicycle parking",
+                     "end-of-trip",
+                     "drop-off",
+                     "car-lite"
+                 ],
+        "sourceUrl":  "https://www.lta.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Ground-level sheltered bike hubs directly adjacent to primary commuter paths and entrances; Integrated commuter wellness suites combining secure bike storage, lockers, repair stations, and showers inside podium cores"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Joint LTA/URA WCP rules ensure high-footfall developments embed active mobility infrastructure early during Development Control and Traffic Impact Assessment."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Separate vehicular driveway entries from primary pedestrian and cycling desire lines with raised tables and clear sightlines; Reserve well-lit, step-free ground or ramp-accessible rooms for required bicycle lots and end-of-trip facilities"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "High-visibility ground-level bike parking consumes prime commercial frontage area unless neatly tucked into secondary podium niches."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Normalise cycling and walking to daily destinations through safe access and supportive end-of-trip amenities."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-11",
+        "concept":  "NParks Park Connector Network (PCN) \u0026 Nature Ways",
+        "source":  "M1 · NParks Park Connector Network (PCN) \u0026 City in Nature Strategy — Linear Ecological \u0026 Recreational Corridors",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "NParks Park Connector Network (PCN) \u0026 City in Nature Strategy — Linear Ecological \u0026 Recreational Corridors",
+        "input":  "Developments bordering Park Connectors, Nature Ways, or major parks should strengthen ecological stepping stones, visual permeability, and continuous green recreational movement.",
+        "interpretiveDemand":  "Bridging rigid private plot boundaries into soft, porous multi-tiered native landscapes that serve both wildlife connectivity and daily human recreation.",
+        "tags":  [
+                     "nparks",
+                     "pcn",
+                     "park connector",
+                     "nature way",
+                     "city in nature",
+                     "ecology",
+                     "green corridor",
+                     "landscape"
+                 ],
+        "sourceUrl":  "https://www.nparks.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Park-facing setbacks designed as open, stepped green terraces extending the PCN character into the estate; Multi-layered roadside planting (trees, shrubs, groundcover) forming ecological Nature Ways alongside shaded trails"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "NParks\u0027 City in Nature framework expands PCNs, Nature Ways, and therapeutic landscapes to link nature reserves, parks, and residential heartlands island-wide."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Avoid solid perimeter boundary walls facing parks or PCNs; substitute low planting, porous edges, and secondary pedestrian/cycle gates; Integrate rest pavilions, drinking points, wayfinding, and shaded seating nodes at estate-to-PCN thresholds"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Opening estate edges to public PCN flows increases security management requirements and requires careful acoustic/privacy zoning for adjacent ground units."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Weave continuous ecological and recreational green spines directly into everyday urban life."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m1-12",
+        "concept":  "Precinct-Scale Blue-Green Stormwater Corridors",
+        "source":  "M1 · PUB Active, Beautiful, Clean (ABC) Waters Programme — Precinct Stormwater Integration Principles",
+        "status":  "guideline",
+        "module":  "M1",
+        "scale":  "Urban / Estate",
+        "clause":  "PUB Active, Beautiful, Clean (ABC) Waters Programme — Precinct Stormwater Integration Principles",
+        "input":  "Integrate stormwater management across urban precincts so drains, canals, and runoff corridors perform simultaneously as ecological water-cleansing features and civic public spaces.",
+        "interpretiveDemand":  "Transforming hidden engineered concrete drains into legible, accessible, safe blue-green landscape armatures that accommodate monsoon surges.",
+        "tags":  [
+                     "pub",
+                     "abc waters",
+                     "stormwater",
+                     "blue-green",
+                     "rain garden",
+                     "swale",
+                     "canal",
+                     "flood resilience"
+                 ],
+        "sourceUrl":  "https://www.pub.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Naturalised vegetated swales and terraced waterfront promenades framing civic plazas; Distributed bioretention rain gardens absorbing roof and plaza runoff before discharge to public drains"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "PUB\u0027s ABC Waters programme integrates active community access, landscape quality, and clean source-control stormwater treatment across Singapore catchments."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Align public gathering terraces and pedestrian bridges parallel to water corridors rather than turning building backs to canals; Allow safe dry-weather occupation on stepped edges while designing robust overflow paths for intense tropical storms"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Blue-green surface features require larger ground-plane footprints and ongoing horticultural/sediment maintenance compared to buried concrete culverts."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Slow, cleanse, and celebrate tropical stormwater as a shared ecological and spatial amenity."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-01",
+        "concept":  "Road Buffer \u0026 Building Setback Controls",
+        "source":  "M2 · URA Development Control Handbook (Non-Residential) — Road Buffer, Green Buffer \u0026 Boundary Setback Parameters",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA Development Control Handbook (Non-Residential) — Road Buffer, Green Buffer \u0026 Boundary Setback Parameters",
+        "input":  "Non-residential buildings must maintain statutory road buffers (including planted green buffers) and minimum side/rear boundary setbacks calibrated to road category and adjacent land use.",
+        "interpretiveDemand":  "Deciding how mandatory perimeter setback strips contribute to public pedestrian quality, shade, stormwater cleansing, and acoustic separation rather than becoming dead grass margins.",
+        "tags":  [
+                     "ura",
+                     "dc handbook",
+                     "setback",
+                     "road buffer",
+                     "green buffer",
+                     "non-residential",
+                     "boundary",
+                     "streetscape"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Green buffer shaped as a continuous shaded bioswale and mature tree avenue framing the public sidewalk; Active setback zone accommodating recessed outdoor seating aprons, covered drop-offs, and safe sightlines"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA Development Control handbooks define setback and buffer dimensions to safeguard streetscape character, servicing clearance, underground utilities, and neighbour amenity."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Set back upper towers beyond podium lines to avoid oppressive street walls while preserving continuous ground-level edges; Locate mature canopy trees within the designated green buffer strip free of underground basement encroachment"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Wide perimeter buffers diminish net buildable ground-plate area and can weaken intimate street-edge enclosure if left unprogrammed."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Convert statutory setback zones into productive microclimatic, ecological, and pedestrian thresholds."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-02",
+        "concept":  "Mixed Commercial \u0026 Residential Interface Controls",
+        "source":  "M2 · URA Development Control Handbook (Residential \u0026 Non-Residential) — Mixed Commercial \u0026 Residential Developments",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA Development Control Handbook (Residential \u0026 Non-Residential) — Mixed Commercial \u0026 Residential Developments",
+        "input":  "In mixed commercial and residential developments, commercial portions must comply with commercial guidelines while residential portions comply with flats/condominium guidelines (without automatic full condominium status).",
+        "interpretiveDemand":  "Choreographing clean acoustic, security, servicing, and lift-core separation between lively public retail bases and private upper dwellings within a single plot.",
+        "tags":  [
+                     "ura",
+                     "dc handbook",
+                     "mixed-use",
+                     "commercial",
+                     "residential",
+                     "transfer deck",
+                     "privacy",
+                     "podium"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Clear vertical stratification using a landscaped transfer/amenity deck as an acoustic and visual buffer between podium retail and upper residences; Dedicated independent residential arrival lobby and service loading bays isolated from public commercial queues"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA DC rules protect residential privacy, noise amenity, and safety while allowing intense co-location around transit hubs and town centres."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Provide separate residential drop-off, lift cores, and secure sky-deck access controls independent of 24-hour public retail zones; Screen podium rooftop exhaust, cooling towers, and loading noise away from overlooking dwelling balconies"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Duplicating cores, drop-offs, and transfer slabs raises structural cost and reduces podium floorplate efficiency."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Enable vibrant mixed-use living without compromising residential quietude, privacy, or servicing legibility."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-03",
+        "concept":  "GFA Computation Rules \u0026 Covered Public Exemptions",
+        "source":  "M2 · URA Gross Floor Area (GFA) Handbook — General Principles, Measurement Lines \u0026 Covered Public/Communal Exemptions",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Building",
+        "clause":  "URA Gross Floor Area (GFA) Handbook — General Principles, Measurement Lines \u0026 Covered Public/Communal Exemptions",
+        "input":  "All covered floor areas are counted as GFA measured to the middle of external walls (excluding finishes), unless explicitly excluded or partially exempted under URA GFA guidelines (e.g., qualifying covered walkways, open-sided communal spaces).",
+        "interpretiveDemand":  "Understanding how GFA counting rules directly reward or penalise deep tropical shading, open-sided breezeways, voids, balconies, and communal ground-plane generosity.",
+        "tags":  [
+                     "ura",
+                     "gfa",
+                     "gross floor area",
+                     "exemption",
+                     "covered walkway",
+                     "measurement",
+                     "communal",
+                     "bulk"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Gross-Floor-Area",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Maximise GFA-exempted open-sided covered aprons and breezeways to deliver generous climatic shelter without consuming plot ratio; Balance wall-centreline measurement with deep facade fins, sunshades, and recessed ledges excluded from GFA"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA\u0027s GFA Handbook defines Singapore\u0027s primary mechanism for regulating development bulk, intensity, and public-benefit spatial exemptions."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Verify clear width, openness, and unobstructed public access criteria for every proposed exempt walkway or ground-floor void; Separate enclosed conditioned floorplates from semi-outdoor shaded transition zones during early massing audits"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Over-optimising for GFA exemptions can produce fragmented voids or awkward residual setbacks rather than cohesive architectural rooms."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Use GFA rules intentionally to deliver generous shaded, open, and communal tropical spaces alongside efficient net lettable areas."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-04",
+        "concept":  "Bonus GFA \u0026 Public-Benefit Incentive Alignment",
+        "source":  "M2 · URA Gross Floor Area (GFA) Handbook — Bonus GFA Schemes (Community/Civic Incentives, ORA \u0026 Greenery-Linked Provisions)",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA Gross Floor Area (GFA) Handbook — Bonus GFA Schemes (Community/Civic Incentives, ORA \u0026 Greenery-Linked Provisions)",
+        "input":  "Qualifying developments may earn bonus GFA above the Master Plan GPR when delivering specified public, civic, environmental, or activation outcomes subject to prevailing caps.",
+        "interpretiveDemand":  "Evaluating whether bonus GFA incentives genuinely serve precinct needs (civic/community rooms, active outdoor refreshment areas, urban greenery) rather than distorting massing solely for yield.",
+        "tags":  [
+                     "ura",
+                     "gfa",
+                     "bonus gfa",
+                     "csfs",
+                     "ora",
+                     "incentive",
+                     "community",
+                     "activation"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Gross-Floor-Area",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Co-locate civic, sports, or community amenities into an accessible podium level tied directly to public plazas; Integrate activated Outdoor Refreshment Areas (ORAs) carefully along sunny/shaded plaza edges without obstructing through-routes"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA bonus GFA schemes incentivise private developments to embed public amenities, green infrastructure, and lively streetscape uses into high-density Singapore sites."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Check overall bonus-GFA cap early before stacking multiple incentive schemes onto a single site massing; Provide direct public lift/stair access, clear signage, and acoustic separation for bonus community spaces inside commercial envelopes"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Capturing bonus GFA raises total bulk, servicing demand, and parking/access loads that can strain constrained urban plots."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Channel bonus GFA incentives toward measurable civic, social, and environmental value for the surrounding estate."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-05",
+        "concept":  "POPS 24-Hour Accessibility, Sightlines \u0026 Seating",
+        "source":  "M2 · URA Privately-Owned Public Spaces (POPS) Guidelines — Design Criteria, Public Accessibility \u0026 GFA Treatment",
+        "status":  "guideline",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA Privately-Owned Public Spaces (POPS) Guidelines — Design Criteria, Public Accessibility \u0026 GFA Treatment",
+        "input":  "Privately-Owned Public Spaces (POPS) must be visibly welcoming, barrier-free, clearly signed, open to the public without purchase obligation, and furnished with comfortable seating and lighting.",
+        "interpretiveDemand":  "Preventing POPS from degrading into privatised, sterile corporate forecourts that legally pass guidelines while socially discouraging everyday public occupation.",
+        "tags":  [
+                     "ura",
+                     "pops",
+                     "public space",
+                     "plaza",
+                     "seating",
+                     "accessibility",
+                     "sightlines",
+                     "civic"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Gross-Floor-Area/Privately-Owned-Public-Spaces-(POPS)",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "POPS configured as a true civic living room offering varied individual, small-group, and waiting seating along desire lines; Clear visual porosity from the public sidewalk with zero deceptive fences, turnstiles, or intimidating security desks"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA POPS guidelines specify design criteria, dimensions, accessibility, signage, and GFA treatments to ensure public plazas inside private plots genuinely serve the public."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Provide unobstructed sightlines into the POPS from adjacent streets/MRT exits with explicit public-access signage; Mix fixed shaded benches, movable seating, drinking/wayfinding amenities, and active flanking edges for natural surveillance"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Truly open 24-hour public spaces increase ongoing maintenance, security coordination, and potential evening noise conflicts for upper tenants."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver equitable, comfortable, genuinely usable public realm within privately developed urban plots."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-06",
+        "concept":  "Covered POPS Microclimatic Comfort \u0026 Spatial Depth",
+        "source":  "M2 · URA Privately-Owned Public Spaces (POPS) Guidelines — Covered Public Space Criteria \u0026 Climatic Shelter",
+        "status":  "guideline",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA Privately-Owned Public Spaces (POPS) Guidelines — Covered Public Space Criteria \u0026 Climatic Shelter",
+        "input":  "Covered POPS qualifying for favourable GFA treatment must maintain generous headroom, open perimeters, clear public dimensions, and protection against tropical sun and rain.",
+        "interpretiveDemand":  "Balancing deep rain-and-sun shelter against wind flow, daylight penetration, and avoiding dark cavern-like undercrofts.",
+        "tags":  [
+                     "ura",
+                     "pops",
+                     "covered plaza",
+                     "microclimate",
+                     "shelter",
+                     "headroom",
+                     "airflow",
+                     "rain"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Gross-Floor-Area/Privately-Owned-Public-Spaces-(POPS)",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Triple-height airy public atrium open along opposing edges to pull prevailing breezes through shaded gathering areas; Translucent/louvred canopy framing dappled daylight, ceiling fans, and rain-free pedestrian crossings"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "In equatorial Singapore, outdoor plazas lacking shade, rain protection, and airflow remain underutilised during peak midday sun and monsoon downpours."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Ensure generous height-to-depth ratios at covered POPS perimeters so daylight reaches interior seating zones; Recess seating inward from canopy drip-lines to preserve usability during wind-driven rain"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "High sheltering canopies extend comfort in sun and light rain but permit wind-driven rain splash farther inside the floorplate."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Make public gathering spaces climatically comfortable and usable throughout the tropical day and year."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-07",
+        "concept":  "LUSH 3.0 Landscape Replacement Area (LRA)",
+        "source":  "M2 · URA / NParks LUSH 3.0 (Landscaping for Urban Spaces and High-Rises) — Landscape Replacement Area \u0026 Green Plot Ratio",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "URA / NParks LUSH 3.0 (Landscaping for Urban Spaces and High-Rises) — Landscape Replacement Area \u0026 Green Plot Ratio",
+        "input":  "Applicable developments within designated LUSH areas must replace lost ground-level greenery with Landscape Replacement Areas (LRA) equivalent to up to 100% of site area, meeting minimum Green Plot Ratio standards.",
+        "interpretiveDemand":  "Deciding where to distribute replaced greenery across ground, podium, sky terrace, facade, and roof so it functions ecologically and socially—not as inaccessible token turf.",
+        "tags":  [
+                     "ura",
+                     "nparks",
+                     "lush",
+                     "lush 3.0",
+                     "lra",
+                     "landscape replacement",
+                     "green plot ratio",
+                     "skyrise"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Greenery",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Consolidated multi-layered public sky gardens and ground parks serving genuine occupation and cooling; Distributed ecological stepping-stone planters, green roofs, and vertical greenery wrapping west-facing facades"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA\u0027s LUSH 3.0 programme works alongside NParks\u0027 skyrise greenery standards to restore green surface area lost to high-density development."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Account for deep soil depth, structural live loads, irrigation, drainage, and safe maintenance access in early structural grids; Align LRA allocations with shaded west facades and communal gathering zones to maximise thermal and social return"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Achieving 100% LRA via elevated planters adds structural dead load, waterproofing risk, and long-term landscape upkeep cost."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver real, thermally effective, ecologically layered greenery compensating for dense building footprints."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-08",
+        "concept":  "Sky Terraces, Rooftop Greenery \u0026 Communal Skyrise Planting",
+        "source":  "M2 · URA Greenery \u0026 LUSH Guidelines — Communal Sky Terraces \u0026 Rooftop Gardens",
+        "status":  "guideline",
+        "module":  "M2",
+        "scale":  "Building",
+        "clause":  "URA Greenery \u0026 LUSH Guidelines — Communal Sky Terraces \u0026 Rooftop Gardens",
+        "input":  "Communal sky terraces and planted rooftops integrated into high-rise developments must provide open-sided microclimatic porosity, usable communal depth, and barrier-free public or occupant access.",
+        "interpretiveDemand":  "Determining whether elevated greenery acts as a visual facade band or a genuinely occupied vertical neighbourhood street encouraging cross-level encounters.",
+        "tags":  [
+                     "ura",
+                     "nparks",
+                     "lush",
+                     "sky terrace",
+                     "rooftop garden",
+                     "skyrise greenery",
+                     "biophilic",
+                     "communal"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Development-Control-Guidelines/Development-Control-Handbooks/Greenery",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Deep naturally ventilated sky deck bridging multiple towers with seating, play/fitness pockets, and wind shelter; Productive rooftop urban farm and shaded community pavilion doubling as stormwater attenuation"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Under LUSH guidelines, well-proportioned communal sky terraces contribute simultaneously to Green Plot Ratio, biophilic wellbeing, and urban heat mitigation."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Provide generous perimeter guardrails, overhead shading, wind-mitigation planting, and lift stops serving every major sky terrace; Keep vertical proportions open enough for cross-breezes and daylight while controlling wind-driven rain exposure"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Accessible sky terraces require full fire egress, accessible lifts, and safety barriers, reducing net efficiency versus unoccupiable green roofs."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Multiply usable shaded outdoor civic space vertically across high-density urban blocks."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-09",
+        "concept":  "Continuous Barrier-Free Route from Boundary to Entrances",
+        "source":  "M2 · BCA Code on Accessibility in the Built Environment (2019 / 2025) — Accessible Approach \u0026 Key Entrance Provisions",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "BCA Code on Accessibility in the Built Environment (2019 / 2025) — Accessible Approach \u0026 Key Entrance Provisions",
+        "input":  "All new buildings and major A\u0026A works must provide continuous, unobstructed barrier-free routes connecting site boundaries, transit drop-offs, parking, and key public entrances.",
+        "interpretiveDemand":  "Embedding step-free universal routes as the primary, dignified shared path for everyone rather than relegating wheelchair users to rear service ramps.",
+        "tags":  [
+                     "bca",
+                     "accessibility",
+                     "universal design",
+                     "barrier-free",
+                     "entrance",
+                     "step-free",
+                     "inclusive",
+                     "drop-off"
+                 ],
+        "sourceUrl":  "https://www1.bca.gov.sg/regulatory-updates/accessibility/accessibility-in-the-built-environment",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Primary civic threshold engineered as a single gentle sloped plaza welcoming prams, seniors, cyclists, and wheelchair users alike; Direct weather-protected route aligning accessible lift cores immediately with ground-level drop-offs and MRT links"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "BCA\u0027s Code on Accessibility sets mandatory baseline requirements for persons with disabilities, seniors, and families with young children across Singapore buildings."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Resolve level differences between road/drainage crests and ground-floor slabs via continuous integrated ramps rather than isolated side chutes; Maintain clear unobstructed path widths, contrasting surfaces, and flush thresholds across doors and public plazas"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Gentle continuous slopes consume substantially more horizontal plan depth than short stair flights, tightening compact urban forecourts."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Ensure equitable, intuitive, dignified step-free arrival for every user group from street to interior."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-10",
+        "concept":  "Ramps, Tactile Guidance \u0026 Universal Amenities (Washrooms / Nursing)",
+        "source":  "M2 · BCA Code on Accessibility in the Built Environment (2019 / 2025) — Circulation Elements, Accessible Lifts, Washrooms \u0026 Nursing Provisions",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Building",
+        "clause":  "BCA Code on Accessibility in the Built Environment (2019 / 2025) — Circulation Elements, Accessible Lifts, Washrooms \u0026 Nursing Provisions",
+        "input":  "Incorporate compliant ramp gradients/landings, handrails, tactile warning indicators, accessible lifts, universal washrooms, and nursing/family rooms distributed equitably across occupied levels.",
+        "interpretiveDemand":  "Integrating safety and inclusive-care facilities seamlessly into legible main circulation cores without visual stigmatisation or awkward dead-end corridors.",
+        "tags":  [
+                     "bca",
+                     "accessibility",
+                     "ramp",
+                     "tactile",
+                     "washroom",
+                     "nursing room",
+                     "lift",
+                     "universal design"
+                 ],
+        "sourceUrl":  "https://www1.bca.gov.sg/regulatory-updates/accessibility/accessibility-in-the-built-environment",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Centralised family and accessible care cluster positioned adjacent to primary atrium lifts and natural daylight; Continuous sensory wayfinding pairing tactile indicators, tonal contrast, acoustic clarity, and clear sightlines"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Updated Code on Accessibility 2025 provisions reinforce accessible connections, refined lift specifications, and family/nursing-mother facilities in public buildings."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Coordinate accessible ramp runs with structural column bays and landing resting zones early in plan layouts; Co-locate accessible toilets, nursing rooms, and drinking stations along intuitive public circulation spines"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Enhanced universal washroom and nursing footprints increase core-to-net area ratio slightly across multi-storey floorplates."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver dignified, intuitive universal usability across every level of a public or estate building."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-11",
+        "concept":  "Green Mark 2021 Passive Tropical Envelope \u0026 Shading",
+        "source":  "M2 · BCA Green Mark 2021 Certification Standards — Energy Performance \u0026 Passive Tropical Design Criteria",
+        "status":  "guideline",
+        "module":  "M2",
+        "scale":  "Building",
+        "clause":  "BCA Green Mark 2021 Certification Standards — Energy Performance \u0026 Passive Tropical Design Criteria",
+        "input":  "High-performing tropical buildings must minimise solar heat gain, maximise useful daylight without glare, and prioritise natural or hybrid ventilation in non-critical zones.",
+        "interpretiveDemand":  "Reconciling glazed contemporary transparency expectations with equatorial sun angles (low morning/afternoon east-west sun) and humid monsoon comfort.",
+        "tags":  [
+                     "bca",
+                     "green mark",
+                     "green mark 2021",
+                     "passive design",
+                     "shading",
+                     "envelope",
+                     "ventilation",
+                     "daylight"
+                 ],
+        "sourceUrl":  "https://www1.bca.gov.sg/sustainability/green-mark-certification-scheme/green-mark-2021",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Deep horizontal overhangs, external vertical fins, and recessed balconies calibrating facade shading by cardinal orientation; Shallow floorplates and porous breezeways enabling passive cross-ventilation paired with ceiling fans"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "BCA Green Mark 2021 evaluates buildings across energy performance, intelligence, health \u0026 wellbeing, whole-life carbon, resilience, and maintainability."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Orient main glazing north-south; shield east-west facades with solid cores, green walls, or deep louvred shading; Integrate operable windows and stack-effect atria across semi-conditioned concourses and circulation zones"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Deep facade shading devices add structural weight, cleaning cost, and slightly reduce daylight depth inside lower floors."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Achieve low-energy tropical thermal comfort through architecture before relying on mechanical cooling."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-12",
+        "concept":  "Whole-Life Carbon, Resilience \u0026 Wellbeing Pillars",
+        "source":  "M2 · BCA Green Mark 2021 Certification Standards — Whole-Life Carbon, Health \u0026 Wellbeing, Resilience \u0026 Maintainability",
+        "status":  "guideline",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "BCA Green Mark 2021 Certification Standards — Whole-Life Carbon, Health \u0026 Wellbeing, Resilience \u0026 Maintainability",
+        "input":  "Evaluate building designs across embodied and operational carbon, occupant biophilic health, climate resilience, and ease of long-term maintenance.",
+        "interpretiveDemand":  "Shifting sustainability from mechanical add-ons toward structural longevity, adaptable column grids, repairable facades, and healthy spatial daylight/greenery.",
+        "tags":  [
+                     "bca",
+                     "green mark",
+                     "embodied carbon",
+                     "resilience",
+                     "wellbeing",
+                     "maintainability",
+                     "adaptive reuse",
+                     "sustainability"
+                 ],
+        "sourceUrl":  "https://www1.bca.gov.sg/sustainability/green-mark-certification-scheme/green-mark-2021",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Adaptive reuse and regularised modular grids extending structural lifespan and lowering embodied carbon; Safe, accessible maintenance walkways and durable tropical materials mitigating rapid weathering and mould"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Green Mark 2021 broadens Singapore\u0027s green building focus beyond operational energy to lifecycle carbon, climate resilience, and occupant wellbeing."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Retain structurally sound existing buildings/frames where feasible rather than defaulting to full demolition; Provide durable shading, ventilated cavities, safe facade access, and low-carbon structural systems (e.g., mass timber or optimised concrete)"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Low-carbon material substitutions or adaptive reuse constraints may limit dramatic long-span cantilevers and require tighter coordination of MEP zones."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Produce durable, low-carbon, resilient buildings that remain healthy and economical to operate across decades."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-13",
+        "concept":  "Fire Code 2023 Egress, Compartmentation \u0026 Fire Engine Access",
+        "source":  "M2 · SCDF Fire Code 2023 (Code of Practice for Fire Precautions in Buildings 2023) — Means of Escape, Travel Distances, Compartmentation \u0026 Site Access",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "SCDF Fire Code 2023 (Code of Practice for Fire Precautions in Buildings 2023) — Means of Escape, Travel Distances, Compartmentation \u0026 Site Access",
+        "input":  "Building layouts must satisfy statutory fire-safety provisions including protected exit staircases, maximum travel distances, fire compartmentation, smoke control, and unobstructed Fire Engine Accessways (FEA).",
+        "interpretiveDemand":  "Preventing life-safety requirements from turning perimeter landscapes into barren asphalt loops or sealing open civic atria behind opaque walls.",
+        "tags":  [
+                     "scdf",
+                     "fire code",
+                     "fire code 2023",
+                     "egress",
+                     "escape",
+                     "staircase",
+                     "fea",
+                     "compartmentation",
+                     "life safety"
+                 ],
+        "sourceUrl":  "https://www.scdf.gov.sg/fire-safety/acts-codes-regulations/fire-code",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Reinforced grasscrete/turf-paver fire engine accessways doubling as landscaped pedestrian plazas during normal operation; Protected escape stairs positioned to double as attractive, daylit everyday inter-floor circulation where code permits"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "SCDF\u0027s Fire Code 2023 establishes mandatory statutory life-safety and emergency-response geometry for all buildings in Singapore."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Lock core locations, travel-distance radii, turning circles, and structural load paths for FEA before detailing facade skins; Integrate engineered smoke control or fire-rated glazing carefully where visual continuity across multi-storey atria is desired"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "FEA clearances restrict dense mature tree planting along required access strips; atrium smoke-control systems increase capital and testing cost."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Embed uncompromising fire safety seamlessly into legible, landscaped, and open architectural spaces."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m2-14",
+        "concept":  "Surface Water Drainage, Crest Levels \u0026 On-Site Detention",
+        "source":  "M2 · PUB Code of Practice on Surface Water Drainage (COPSWD) \u0026 ABC Waters Design Guidelines — Platform/Crest Levels, Detention \u0026 Bioretention",
+        "status":  "regulatory",
+        "module":  "M2",
+        "scale":  "Estate / Building",
+        "clause":  "PUB Code of Practice on Surface Water Drainage (COPSWD) \u0026 ABC Waters Design Guidelines — Platform/Crest Levels, Detention \u0026 Bioretention",
+        "input":  "New developments must comply with minimum platform and crest levels for flood protection, safeguard drainage reserves, control peak runoff via on-site detention or ABC Waters features, and manage construction runoff.",
+        "interpretiveDemand":  "Resolving statutory flood-protection crest heights without creating abrupt stepped plinths that sever ground-plane barrier-free continuity with the public street.",
+        "tags":  [
+                     "pub",
+                     "copswd",
+                     "drainage",
+                     "abc waters",
+                     "crest level",
+                     "flood",
+                     "detention",
+                     "bioretention",
+                     "platform level"
+                 ],
+        "sourceUrl":  "https://www.pub.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Flood-resilient stepped plaza gently lifting pedestrian arrival to the required crest level while doubling as amphitheatre seating; Visible bioretention basins and permeable paving reducing peak stormwater runoff while cooling adjacent outdoor spaces"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "PUB\u0027s Code of Practice on Surface Water Drainage sets mandatory minimum flood-resilience standards, complemented by ABC Waters source-control design features."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Coordinate basement ramp crests, MRT/subterranean entrances, and landscaped flood-detention basins early in site-section drawings; Reserve unobstructed access along drainage reserves while integrating soft terraced edges wherever safe"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Raising ground-floor slabs for flood resilience complicates seamless street-level retail thresholds and lengthens accessible ramp runs."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Achieve resilient tropical flood protection while preserving welcoming, accessible, and landscaped ground planes."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-01",
+        "concept":  "Enterprise District Co-Location (PDD Model)",
+        "source":  "M3 · JTC Punggol Digital District (PDD) Masterplan — Integrated Enterprise District Framework (University + Business Park + Community)",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate",
+        "clause":  "JTC Punggol Digital District (PDD) Masterplan — Integrated Enterprise District Framework (University + Business Park + Community)",
+        "input":  "Co-locate a university campus, digital business park, and public civic amenities inside one 50-hectare enterprise district to blur boundaries between learning, work, and neighbourhood life.",
+        "interpretiveDemand":  "Avoiding walled institutional enclaves so students, industry workers, and residents genuinely share ground-level spaces, dining, and events.",
+        "tags":  [
+                     "jtc",
+                     "pdd",
+                     "punggol digital district",
+                     "enterprise district",
+                     "campus",
+                     "business park",
+                     "co-location",
+                     "estate"
+                 ],
+        "sourceUrl":  "https://www.punggoldigitaldistrict.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Interlocked podiums and shared public heart weaving academic blocks directly into commercial towers; Flexible enterprise-district zoning allowing dynamic shifts between R\u0026D, teaching, retail, and civic programme over time"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "PDD is Singapore\u0027s first smart and sustainable enterprise district integrating SIT\u0027s campus with JTC business park blocks and community spaces."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Dissolve perimeter fences and replace isolated drop-offs with a single continuous public spine serving both campus and industry; Cluster shared amenities (hawker, retail, auditoriums, plazas) along the seam where university and business-park blocks meet"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Shared public-campus grounds heighten security zoning, acoustics, and cross-agency facility-management complexity."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Turn adjacent single-use institutional and commercial plots into an energetic, mutually reinforcing innovation neighbourhood."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-02",
+        "concept":  "Multi-Level Car-Lite Campus Boulevard \u0026 Transit Spine",
+        "source":  "M3 · JTC Punggol Digital District (PDD) Masterplan — Campus Boulevard, Punggol Coast MRT \u0026 Car-Lite Pedestrian Precinct",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate",
+        "clause":  "JTC Punggol Digital District (PDD) Masterplan — Campus Boulevard, Punggol Coast MRT \u0026 Car-Lite Pedestrian Precinct",
+        "input":  "Anchor a dense mixed-use estate around a direct, car-lite central boulevard tying the MRT station continuously to waterfront parkland and flanking buildings.",
+        "interpretiveDemand":  "Balancing emergency access, district logistics, and commuter surges while keeping the central spine completely safe, shaded, and pedestrian-first.",
+        "tags":  [
+                     "jtc",
+                     "pdd",
+                     "campus boulevard",
+                     "car-lite",
+                     "mrt",
+                     "transit",
+                     "pedestrian",
+                     "waterfront"
+                 ],
+        "sourceUrl":  "https://www.punggoldigitaldistrict.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Subterranean service road and parking network freeing the entire ground plane for shaded walking, cycling, and gathering; Linear stepped civic street mediating level changes from transit station exit to waterfront park"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "PDD pairs Punggol Coast MRT with a pedestrianised Campus Boulevard connecting transit, academic/work blocks, and Punggol Promenade."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Push vehicular loading, carparks, and drop-offs underground or to estate edges; Frame continuous sheltered walkways, stepped seating, and active ground frontages along the central desire line"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Subterranean service/parking loops dramatically elevate excavation cost, ventilation demand, and flood-crest detailing."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Establish an unmistakable, car-lite, weather-protected civic spine anchoring daily estate movement and identity."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-03",
+        "concept":  "Shared District Infrastructure \u0026 Smart Systems Spine",
+        "source":  "M3 · JTC Punggol Digital District (PDD) — District Cooling, Smart Microgrid, Pneumatic Waste \u0026 Open Digital Platform",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate",
+        "clause":  "JTC Punggol Digital District (PDD) — District Cooling, Smart Microgrid, Pneumatic Waste \u0026 Open Digital Platform",
+        "input":  "Centralise energy, cooling, waste conveyance, and digital building telemetry at estate scale so individual buildings share infrastructure instead of duplicating plant rooms.",
+        "interpretiveDemand":  "Making shared district utility spines accessible and expandable for phased plots while preserving clean public streetscapes and calm rooftops.",
+        "tags":  [
+                     "jtc",
+                     "pdd",
+                     "district cooling",
+                     "microgrid",
+                     "smart estate",
+                     "odp",
+                     "infrastructure",
+                     "green mark district"
+                 ],
+        "sourceUrl":  "https://www.jtc.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Dedicated basement utility tunnels freeing building rooftops for skyrise greenery and public recreation; Open Digital Platform coordinating occupancy, cooling, lighting, and pedestrian flows across multi-owner blocks"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "JTC\u0027s PDD deploys a centralised district cooling system, microgrid, and Open Digital Platform to achieve Green Mark Platinum District performance."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Reserve continuous multi-parcel subterranean utility corridors aligned beneath public roads and boulevards; Reduce individual building M\u0026E plant footprints, opening cleaner ground-level active edges and roof gardens"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Centralised district systems demand tight multi-agency governance, phased upfront capital, and careful sequencing between early and later plots."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Cut estate-wide energy and space redundancy while unlocking cleaner, greener building rooftops and edges."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-04",
+        "concept":  "Decentralised Mixed-Use Regional Centre \u0026 Waterfront Realm",
+        "source":  "M3 · URA Jurong Lake District (JLD) Masterplan — Regional Centre, Live-Work-Play Integration \u0026 Waterfront Public Realm",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Jurong Lake District (JLD) Masterplan — Regional Centre, Live-Work-Play Integration \u0026 Waterfront Public Realm",
+        "input":  "Shape Singapore\u0027s largest mixed-use business district outside the city centre around a continuous waterfront park and net-zero urban sustainability ambitions.",
+        "interpretiveDemand":  "Connecting dense commercial/residential towers smoothly to sensitive lakeside ecology without forming a harsh wall of private waterfront podiums.",
+        "tags":  [
+                     "ura",
+                     "jld",
+                     "jurong lake district",
+                     "regional centre",
+                     "mixed-use",
+                     "waterfront",
+                     "decentralisation",
+                     "net-zero"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Planning/Master-Plan",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Stepped building heights sloping gently down toward Jurong Lake Gardens with frequent visual fingers to water; Clustered public plazas and cultural nodes framing the waterfront as a shared regional destination"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "URA\u0027s JLD framework advances decentralisation—bringing jobs, homes, and recreation close to residential towns in the west around Jurong Lake Gardens."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Carve generous public pedestrian corridors perpendicular to the waterfront so inland blocks maintain views and breezes; Activate waterfront edges with public walkways, dining terraces, and ecological shoreline treatments"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Limiting waterfront height and plot coverage shifts higher densities inland, increasing core transit and shading pressures on interior blocks."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver high-density regional jobs and housing anchored by generous, publicly accessible waterfront ecology."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-05",
+        "concept":  "Multi-Modal Transit Node \u0026 Fine-Grain Precinct Grid",
+        "source":  "M3 · URA Jurong Lake District (JLD) — Multi-Line MRT Interchange (EWL/NSL/JRL/CRL) \u0026 Walkable Precinct Network",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Urban / Estate",
+        "clause":  "URA Jurong Lake District (JLD) — Multi-Line MRT Interchange (EWL/NSL/JRL/CRL) \u0026 Walkable Precinct Network",
+        "input":  "Distribute heavy commuter flows across interconnected rail lines, bus hubs, cycling loops, and dense walkable block grids rather than funneling everyone through one mega-mall choke point.",
+        "interpretiveDemand":  "Preventing oversized podium superblocks from severing cross-precinct pedestrian desire lines and creating disorienting internal mall labyrinths.",
+        "tags":  [
+                     "ura",
+                     "jld",
+                     "transit hub",
+                     "multi-modal",
+                     "mrt",
+                     "precinct grid",
+                     "through-block",
+                     "superblock"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Planning/Master-Plan",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Frequent porous public street openings breaking large development parcels into comfortable 80–120m walking blocks; Multi-level interchange plazas pairing intuitive sky/ground sightlines with clear civic landmarks"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "JLD integrates existing and upcoming rail lines (including Jurong Region Line and Cross Island Line) to drive high transit mode-share and car-lite growth."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Design public 24-hour through-block passages aligned with every major transit portal independent of private mall operating hours; Balance interior air-conditioned commuter links with well-shaded outdoor civic streets"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Breaking superblocks into porous streets reduces contiguous single-floorplate retail area and adds facade perimeter cost."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Support smooth high-volume multi-modal transfers through a permeable, legible, human-scaled precinct grid."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-06",
+        "concept":  "Elevated Sky Corridor Connecting Industrial Precincts",
+        "source":  "M3 · JTC Jurong Innovation District (JID) Masterplan — 11km Elevated Sky Corridor \u0026 Inter-Parcel Pedestrian/Mobility Deck",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate",
+        "clause":  "JTC Jurong Innovation District (JID) Masterplan — 11km Elevated Sky Corridor \u0026 Inter-Parcel Pedestrian/Mobility Deck",
+        "input":  "Link distributed advanced-manufacturing clusters, R\u0026D labs, CleanTech Park, and transit stops across major roads using a continuous elevated landscaped corridor.",
+        "interpretiveDemand":  "Keeping an elevated pedestrian/cycling/autonomous-mobility deck lively, cool, and well-connected to ground lobbies rather than creating an isolated overpass.",
+        "tags":  [
+                     "jtc",
+                     "jid",
+                     "jurong innovation district",
+                     "sky corridor",
+                     "elevated walkway",
+                     "industrial",
+                     "cleantech",
+                     "mobility"
+                 ],
+        "sourceUrl":  "https://www.jtc.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Shaded landscaped sky spine plugging directly into mid-level canteen, atrium, and collaborative lab decks across parcels; Dual-level precinct movement separating heavy ground freight from clean upper pedestrian and micro-mobility flows"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "JID spans roughly 600 hectares across the west (incorporating CleanTech Park, Bulim, and Bahar) uniting Industry 4.0 research, prototyping, and manufacturing."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Provide generous vertical lift/escalator portals, greenery, and social pockets wherever building blocks meet the Sky Corridor; Align building podium deck datums across neighbouring plots to achieve seamless cross-estate level continuity"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Elevated cross-estate decks require strict inter-plot datum alignment, maintenance agreements, and heavy vertical circulation investment."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Tie fragmented industrial plots into one cohesive, walkable, car-lite advanced-manufacturing community."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-07",
+        "concept":  "Heavy Logistics Separation in High-Density Estates",
+        "source":  "M3 · JTC Jurong Innovation District (JID) — Segregated Freight, Ramp-Up Logistics \u0026 Pedestrian-First Edges",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate / Building",
+        "clause":  "JTC Jurong Innovation District (JID) — Segregated Freight, Ramp-Up Logistics \u0026 Pedestrian-First Edges",
+        "input":  "Accommodate heavy freight vehicles, multi-storey ramp-up factory loading, and autonomous logistics safely without crossing public pedestrian plazas or cycling paths.",
+        "interpretiveDemand":  "Treating large truck turning radii, loading docks, and waste yards as core spatial generators early in estate planning so they never become visual or safety hazards.",
+        "tags":  [
+                     "jtc",
+                     "jid",
+                     "logistics",
+                     "freight",
+                     "loading",
+                     "service separation",
+                     "industrial",
+                     "ramp-up"
+                 ],
+        "sourceUrl":  "https://www.jtc.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Dedicated grade-separated freight lane and internal ramped service court keeping heavy trucks behind clean building facades; Stacked internal loading decks screened by landscaped edges and active ground-level community/retail frontages"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Next-generation Singapore estates integrate clean advanced manufacturing and research directly beside lifestyle, education, and housing precincts."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Locate freight vehicular entries exclusively on secondary service roads opposite pedestrian-heavy MRT spines; Acoustic- and fume-buffer loading zones using green berms, solid transfer walls, and enclosed air-locked service cores"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Dedicated freight spines and internal ramp-up cores consume large structural spans and ground area, reducing leasable frontage."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Achieve conflict-free coexistence between high-throughput industrial logistics and inviting public realms."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-08",
+        "concept":  "Legacy Industrial Estate Rejuvenation (Eco-District Model)",
+        "source":  "M3 · JTC / URA Sungei Kadut Eco-District (SKED) Masterplan — Brownfield Transformation, Multi-Storey Hubs \u0026 Eco-Corridors",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate",
+        "clause":  "JTC / URA Sungei Kadut Eco-District (SKED) Masterplan — Brownfield Transformation, Multi-Storey Hubs \u0026 Eco-Corridors",
+        "input":  "Transform an aging low-rise industrial estate into a high-density, green-tech eco-district integrating agri-tech, environmental tech, stacked construction hubs, transit links, and restored nature corridors.",
+        "interpretiveDemand":  "Managing phased brownfield renewal where legacy tenants continue operating beside new high-density multi-storey industrial hubs and green corridors.",
+        "tags":  [
+                     "jtc",
+                     "ura",
+                     "sked",
+                     "sungei kadut",
+                     "eco-district",
+                     "brownfield",
+                     "stacked factory",
+                     "phasing",
+                     "rejuvenation"
+                 ],
+        "sourceUrl":  "https://www.jtc.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Vertical consolidation freeing fragmented ground lots for ecological corridors, clean water edges, and public amenities; Phased plug-in industrial hubs (e.g., ICPH) enabling existing trades to upgrade without losing precinct ecosystem ties"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "SKED rejuvenates one of Singapore\u0027s oldest industrial estates alongside URA/JTC green-growth initiatives, cleaner industries, and improved public transport."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Sequence plot redevelopment around new transit nodes and ecological buffers to keep adjacent sites operational during transition; Stack heavy production lower down and cleaner R\u0026D, training, and amenity functions on breezy upper levels"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Brownfield phasing carries legacy soil/infrastructure remediation risk and longer transition periods with uneven public-realm edges."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Intensify and green aging industrial estates without erasing productive local trades or ecological assets."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-09",
+        "concept":  "Multi-Agency Integrated Civic \u0026 Lifestyle Hub",
+        "source":  "M3 · Singapore Integrated Community Hub Typology (Our Tampines Hub / One Punggol) — Co-Located Public Agencies Model",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate / Building",
+        "clause":  "Singapore Integrated Community Hub Typology (Our Tampines Hub / One Punggol) — Co-Located Public Agencies Model",
+        "input":  "Co-locate multiple public agencies—hawker centre, library, sports hall, healthcare/polyclinic, childcare, performing arts, and town plaza—under one porous civic roof.",
+        "interpretiveDemand":  "Preventing a mega-hub from feeling like an opaque institutional box; keeping every diverse agency clearly findable, accessible, and cross-pollinating.",
+        "tags":  [
+                     "hdb",
+                     "integrated hub",
+                     "our tampines hub",
+                     "one punggol",
+                     "civic",
+                     "co-location",
+                     "hawker",
+                     "library",
+                     "multi-agency"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Central open-air festive plaza acting as a shared civic compass radiating sightlines to every agency zone; Stacked porous terraces tying active sports and community decks to quieter library, learning, and rooftop farm layers"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Projects such as Our Tampines Hub and One Punggol replace separate single-use agency plots with compact, hyper-accessible town hearts serving whole HDB towns."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Group noisy high-turnover civic functions (hawker, sports, festive plaza) near transit ground levels; layer calm clinics, libraries, and gardens higher up; Design independent after-hours operating locks so 24-hour thoroughfares, hawker zones, and late sports courts stay accessible cleanly"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Co-location multiplies multi-agency negotiation over operating hours, acoustic bleed, parking, wayfinding, and maintenance budgets."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Save scarce urban land while turning everyday errands into vibrant, cross-generational community encounters."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m3-10",
+        "concept":  "Vertical \u0027Club Sandwich\u0027 Intergenerational Precinct",
+        "source":  "M3 · Kampung Admiralty Typology (WOHA / HDB / Multi-Agency Co-Location) — Vertically Stacked Mixed Civic-Healthcare-Housing",
+        "status":  "typological",
+        "module":  "M3",
+        "scale":  "Estate / Building",
+        "clause":  "Kampung Admiralty Typology (WOHA / HDB / Multi-Agency Co-Location) — Vertically Stacked Mixed Civic-Healthcare-Housing",
+        "input":  "Stack a porous ground-level public plaza, mid-level medical centre, childcare, hawker centre, senior apartments, and rooftop community park on a compact 0.9-hectare urban site.",
+        "interpretiveDemand":  "Designing acoustic, climatic, and social transitions between energetic public ground activity, clinical calm, and dignified elder residential privacy.",
+        "tags":  [
+                     "woha",
+                     "kampung admiralty",
+                     "hdb",
+                     "vertical kampung",
+                     "intergenerational",
+                     "club sandwich",
+                     "healthcare",
+                     "senior housing"
+                 ],
+        "sourceUrl":  "https://woha.net/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Vertical section organised as three clear civic bands: open public living room below, outpatient care mid-layer, sheltered village park and housing above; Visual connections through landscaped courtyards fostering informal intergenerational contact without invading privacy"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Kampung Admiralty demonstrates how Singapore\u0027s tight single-hectare sites can achieve intense multi-agency co-location, active ageing, and rich tropical greenery."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Lift the main plaza soffit high for natural cross-ventilation, daylight, and civic generosity beneath the healthcare floorplate; Provide dedicated senior residential lift cores, sensory rooftop gardens, and calm acoustic buffers above bustling public levels"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Complex vertical structural transfers and tightly interwoven agency envelopes leave lower flexibility for radical future programme swaps."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Reconstruct neighbourhood kampung sociability vertically inside hyper-compact, land-constrained Singapore estates."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-01",
+        "concept":  "Modular Structural Grid Rationalisation",
+        "source":  "M4 · Architectural Technical Planning Practice — Modular Structural Grid Alignment (8.4m / 9.0m / 12.0m Multi-Use Bays)",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Architectural Technical Planning Practice — Modular Structural Grid Alignment (8.4m / 9.0m / 12.0m Multi-Use Bays)",
+        "input":  "Establish a rationalised modular structural grid capable of reconciling basement parking bays, ground retail frontages, office/lab work bays, and upper residential or civic spans.",
+        "interpretiveDemand":  "Minimising expensive structural transfer slabs while keeping spans economical and column-free where civic or industrial flexibility matters.",
+        "tags":  [
+                     "grid",
+                     "structural grid",
+                     "modular",
+                     "transfer slab",
+                     "span",
+                     "carpark",
+                     "efficiency",
+                     "building typology"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "8.4m–9.0m composite grid harmonising 3-car parking modules directly with efficient office, studio, or residential planning; 12m+ column-free zones limited strictly to civic halls, loading bays, or flexible innovation floors above transfer beams"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Aligning vertical load paths across stacked typologies directly lowers embodied carbon, construction depth, and lifetime spatial rigidity."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Run vertical columns continuously from basement to upper decks wherever programme rhythm permits; Place structural cores and risers on modular grid edges so tenant subdivisions remain unobstructed"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Deep transfer trusses unlock dramatic column-free podiums at significant cost in embodied concrete/steel and reduced floor-to-ceiling height."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Achieve structural economy, low-carbon efficiency, and adaptable multi-programme floorplates simultaneously."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-02",
+        "concept":  "Core Placement \u0026 Circulation Efficiency Ratio",
+        "source":  "M4 · Building Spatial Logic — Core Typology (Central vs Side vs Split Core) \u0026 Net-to-Gross Efficiency",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Building Spatial Logic — Core Typology (Central vs Side vs Split Core) \u0026 Net-to-Gross Efficiency",
+        "input":  "Position lift, stair, shaft, and washroom cores to balance short travel distances, high net-to-gross efficiency, daylight access, and clear intuitive wayfinding.",
+        "interpretiveDemand":  "Deciding whether core mass consolidates centrally (maximising perimeter glass) or moves to west/east edges (buffering harsh sun and opening deep flexible floorplates).",
+        "tags":  [
+                     "core",
+                     "circulation",
+                     "efficiency",
+                     "net-to-gross",
+                     "side core",
+                     "central core",
+                     "riser",
+                     "wayfinding"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Side-placed service cores shielding harsh east-west tropical solar load while opening an uninterrupted cross-ventilated plate; Compact central core serving multi-tenant commercial floors with minimal corridor dead-space"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Core geometry permanently locks vertical circulation, fire egress, servicing risers, and usable leasing flexibility for the entire lifespan of a building."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Cluster wet rooms, risers, lifts, and egress stairs into tight modular cores to keep circulation-to-usable ratios lean; Avoid single-loaded dead-end corridors unless intentionally doubled as shaded tropical verandahs or active gallery edges"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Twin edge cores maximise open flexible interior space and solar buffering but increase structural wall length and piping runs."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Optimise spatial efficiency, passive solar protection, and legible vertical/horizontal circulation."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-03",
+        "concept":  "Graduated Public-to-Private Threshold Hierarchy",
+        "source":  "M4 · Architectural Threshold Theory \u0026 Spatial Logic — Layered Transition Sequence (Street → Apron → Atrium → Controlled Core)",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Estate / Building",
+        "clause":  "Architectural Threshold Theory \u0026 Spatial Logic — Layered Transition Sequence (Street → Apron → Atrium → Controlled Core)",
+        "input":  "Structure building entries as a legible sequence of graduated spatial thresholds shifting from open urban street to semi-public atrium, semi-private collaborative deck, and controlled private workspace or dwelling.",
+        "interpretiveDemand":  "Clarifying territorial ownership and behavioural cues architecturally rather than relying solely on harsh access turnstiles, security guards, and forbidding signage.",
+        "tags":  [
+                     "threshold",
+                     "transition",
+                     "public-private",
+                     "entry",
+                     "vestibule",
+                     "atrium",
+                     "security",
+                     "legibility"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Layered depth using canopy height, material change, acoustic softening, and seating niches to telegraph access levels; Separate visual permeability (seeing into active floors) from physical security control (badge gates positioned past the lobby)"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Clear threshold gradients improve wayfinding legibility, welcome casual public participation, and protect focused interior occupants from intrusion."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Pull security turnstiles inward behind a generous public vestibule/civic apron rather than clamping them onto the sidewalk edge; Modulate ceiling height, daylight level, and acoustic texture step-by-step across each threshold band"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Generous layered threshold sequences enrich legibility and welcome but consume valuable ground-plane footprint and conditioning boundary depth."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Make access boundaries intuitively readable while preserving generous, welcoming civic frontage."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-04",
+        "concept":  "Mixed-Use Vertical Stacking \u0026 Acoustic Zoning",
+        "source":  "M4 · Mixed-Use Building Typology — Vertical Programme Stratification by Footfall, Acoustics \u0026 Servicing Demand",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Mixed-Use Building Typology — Vertical Programme Stratification by Footfall, Acoustics \u0026 Servicing Demand",
+        "input":  "Arrange multiple uses vertically according to footfall intensity, heavy servicing need, public openness, acoustic sensitivity, and daylight preference.",
+        "interpretiveDemand":  "Managing operational clashes—food odours, late-night crowds, sports impact vibration, plant noise—between stacked floors with incompatible expectations.",
+        "tags":  [
+                     "mixed-use",
+                     "vertical stacking",
+                     "stratification",
+                     "acoustics",
+                     "podium",
+                     "tower",
+                     "programme",
+                     "buffer"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "High-footfall/noisy uses anchored low (retail, transit, hawker, loading); mid-level semi-public civic/office; calm upper decks for learning, care, or living; Mechanical/green acoustic transfer floor separating active podium roofs from sensitive quiet upper storeys"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Successful dense Singapore hubs align vertical stacking directly with pedestrian gravity, servicing simplicity, and acoustic isolation."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Route kitchen exhaust, waste lifts, and heavy supply risers directly inside isolated shafts bypassing quiet upper floors; Insert planted sky terraces or acoustic buffer bands between noisy civic courts and residential/clinical zones"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Rigid vertical stratification simplifies acoustics and servicing but can weaken visible street-level expression of upper civic uses."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Enable peaceful, lively coexistence of diverse urban programmes stacked inside a compact footprint."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-05",
+        "concept":  "Back-of-House Service, Waste \u0026 Loading Segregation",
+        "source":  "M4 · Building Operational Planning — Back-of-House (BOH) Logistics, Refuse \u0026 Utility Separation Logic",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Estate / Building",
+        "clause":  "Building Operational Planning — Back-of-House (BOH) Logistics, Refuse \u0026 Utility Separation Logic",
+        "input":  "Separate deliveries, refuse collection, commercial kitchen supply, maintenance access, and emergency operations completely from public pedestrian arrival and dining paths.",
+        "interpretiveDemand":  "Resolving unsightly, odorous, noisy BOH requirements without pushing blank windowless service boxes onto primary urban streets or park edges.",
+        "tags":  [
+                     "service",
+                     "loading",
+                     "back-of-house",
+                     "waste",
+                     "refuse",
+                     "logistics",
+                     "trolley",
+                     "operations"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Internalised loading court or basement service dock freeing all four public facades for active or landscaped edges; Dedicated service-lift cores and odour-sealed refuse rooms connecting cleanly from kitchens directly to enclosed bin centres"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Post-occupancy failures in dense hubs commonly stem from undersized loading bays, tangled trolley paths through public lobbies, and exposed bin centres."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Verify truck turning geometry, dock count, and trolley-path separation explicitly at concept plan stage; Screen utility transformers, chillers, and bin-centre louvers visually and acoustically away from public seating and windows"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Full underground servicing adds major excavation, ventilation, and headroom costs relative to compact screened at-grade docks."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Keep daily public realms odour-free, uncluttered, safe, and visually calm during peak building operations."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-06",
+        "concept":  "Loose-Fit \u0026 Long-Life Spatial Adaptability",
+        "source":  "M4 · Open Building / Loose-Fit Typological Principle — Layered Support \u0026 Infill Adaptability (Brand / Habraken Logic)",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Open Building / Loose-Fit Typological Principle — Layered Support \u0026 Infill Adaptability (Brand / Habraken Logic)",
+        "input":  "Separate durable long-life structural/service frames from easily changeable short-life partitions, fit-outs, and furniture so buildings absorb evolving programmes without demolition.",
+        "interpretiveDemand":  "Determining how much spare floor-to-floor height, riser capacity, and movable partition flexibility justifies upfront cost for uncertain future uses.",
+        "tags":  [
+                     "loose-fit",
+                     "adaptability",
+                     "flexibility",
+                     "open building",
+                     "infill",
+                     "floor-to-floor",
+                     "demountable",
+                     "future-proof"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Generous structural floor-to-floor heights (e.g., 4.2m–5.0m+) accommodating mezzanine insertions, heavy ducts, or studio re-fits; Demountable lightweight partitions and raised/accessible service trays allowing rapid tenant or pedagogy shifts"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Programme requirements shift far faster than structural frames; loose-fit buildings dramatically lower lifecycle renovation waste and obsolescence risk."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Keep interior non-structural walls clear of primary load-bearing paths and provide plug-and-play floor service access; Design neutral, generously proportioned structural bays that work equally well as classrooms, studios, clinics, or offices"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Generous spare heights and adaptable MEP reserves raise upfront construction cost and slightly reduce total floors under a height cap."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Extend building relevance and minimise embodied carbon through effortless future spatial reconfiguration."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-07",
+        "concept":  "Tropical Courtyard, Atrium \u0026 Breezeway Typology",
+        "source":  "M4 · Tropical Architecture Typology — Courtyard Proportion, Cross-Ventilation \u0026 Deep Verandah Shading",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Tropical Architecture Typology — Courtyard Proportion, Cross-Ventilation \u0026 Deep Verandah Shading",
+        "input":  "Carve shaded landscaped courtyards, deep verandahs, and open-sided breezeways into building massing to pull natural air, diffuse daylight, and orient social life around cooler microclimates.",
+        "interpretiveDemand":  "Sizing courtyard voids carefully so they generate real airflow, rainwater/greenery amenity, and daylight rather than hot stagnant vertical lightwells.",
+        "tags":  [
+                     "courtyard",
+                     "breezeway",
+                     "verandah",
+                     "tropical",
+                     "cross-ventilation",
+                     "stack effect",
+                     "shading",
+                     "microclimate"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Perforated courtyard massing pairing low windward openings with shaded leeward stack-effect exhaust; Deep encircling verandahs sheltering corridors and outdoor study/dining ledges from equatorial glare and monsoon rain"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Traditional and contemporary Singapore tropical buildings rely on porosity, shading depth, and greenery to reduce cooling demand and create pleasant unconditioned social space."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Ensure courtyard opening ratios admit healthy daylight and breezes down to ground level without severe glare; Provide recessed weather-protected edges around courtyards so adjacent corridors remain usable during heavy storms"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Carving internal courtyards increases facade-envelope perimeter and reduces compact net-to-gross efficiency per floor."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Create naturally lit, breezy, thermally restorative semi-outdoor hearts inside dense tropical buildings."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-08",
+        "concept":  "Daylight-Depth Control \u0026 Shallow-Plate Programming",
+        "source":  "M4 · Environmental Spatial Programming — Effective Daylight Depth \u0026 Perimeter-to-Core Zone Allocation",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Environmental Spatial Programming — Effective Daylight Depth \u0026 Perimeter-to-Core Zone Allocation",
+        "input":  "Limit occupied work, learning, and dwelling depth away from operable windows/facades so daylight reaches daily spaces while relegating light-insensitive uses to deeper interior zones.",
+        "interpretiveDemand":  "Countering deep-box commercial developer habits by zoning floorplates intentionally across bright perimeter strips and darker central utility bands.",
+        "tags":  [
+                     "daylight",
+                     "shallow plate",
+                     "floorplate",
+                     "glare",
+                     "perimeter",
+                     "core zone",
+                     "lightwell",
+                     "comfort"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Shallow double-sided wings (~12–16m width) bringing balanced daylight and visual outdoor relief to every workspace; Deep floorplate compensated by generous internal light-wells and clustering storage/WC/server/AV rooms in the dark core"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Natural daylight with glare control measurably reduces artificial lighting load and improves visual orientation and occupant comfort."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Assign desks, reading rooms, clinics, and living rooms strictly within perimeter daylight bands; Use acoustic glazed internal partitions where light needs to penetrate secondary circulation corridors"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Shallow floorplates multiply facade perimeter, thermal envelope area, and corridor length compared to compact deep blocks."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver comfortable, low-glare daylight and visual relief across primary occupied spaces."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-09",
+        "concept":  "Multi-Level Atrium \u0026 Visual Wayfinding Legibility",
+        "source":  "M4 · Wayfinding \u0026 Civic Architecture Logic — Inter-Floor Sightlines, Atrium Orientation \u0026 Vertical Landmarking",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Building",
+        "clause":  "Wayfinding \u0026 Civic Architecture Logic — Inter-Floor Sightlines, Atrium Orientation \u0026 Vertical Landmarking",
+        "input":  "Orient visitors across multi-storey public buildings through clear visual sightlines connecting main entrances, escalators, sky terraces, and distinctive landmark zones without heavy signage clutter.",
+        "interpretiveDemand":  "Balancing soaring visual connectivity across stacked public levels against acoustic reverberation, fire-smoke compartmentation, and cooling stratification.",
+        "tags":  [
+                     "atrium",
+                     "wayfinding",
+                     "sightlines",
+                     "escalator",
+                     "concourse",
+                     "multi-level",
+                     "legibility",
+                     "landmark"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Diagonal stepped atrium slicing sightlines upward so visitors spot upper libraries, clinics, or gardens directly upon entry; Distinct colour, material, daylight, and ceiling-datum shifts giving each functional wing unmistakable spatial identity"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Intuitive architectural wayfinding lowers visitor stress in complex multi-agency hubs and reduces operational reliance on temporary printed signboards."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Align primary arrival doors directly on axis with vertical circulation hubs (escalators, feature stairs, lift banks); Treat atrium soffits and balustrades acoustically to absorb crowd noise while preserving open visual links"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Large multi-storey voids reduce usable GFA, demand engineered smoke control, and risk acoustic echo if unattenuated."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Make complex multi-level buildings effortlessly navigable through sightlines and spatial memory."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m4-10",
+        "concept":  "Time-Shared Civic Space \u0026 24-Hour Activation",
+        "source":  "M4 · Programmatic Efficiency \u0026 Urban Vitality — Temporal Zoning \u0026 Dual-Use Civic Infrastructure",
+        "status":  "typological",
+        "module":  "M4",
+        "scale":  "Estate / Building",
+        "clause":  "Programmatic Efficiency \u0026 Urban Vitality — Temporal Zoning \u0026 Dual-Use Civic Infrastructure",
+        "input":  "Design select lobbies, courtyards, canteens, and auditorium foyers so they support different user groups cleanly across morning, midday, evening, and weekend operating schedules.",
+        "interpretiveDemand":  "Avoiding dead \u00279-to-5\u0027 civic deserts after office/school hours while protecting locked tenant security, energy shutdowns, and easy caretaker resets.",
+        "tags":  [
+                     "shared space",
+                     "temporal",
+                     "time-sharing",
+                     "after-hours",
+                     "activation",
+                     "security zone",
+                     "dual-use",
+                     "civic"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Acoustic/security shutter lines allowing ground foyers and courtyards to stay open to residents after upper floors lock down; Flexible furniture storage zones letting one hall pivot from daytime seminar or study space to evening community event"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Temporal space-sharing multiplies real public utility inside land-constrained Singapore estates without inflating building footprint or embodied carbon."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Zone HVAC, lighting, washroom access, and security doors cleanly by operating schedule rather than single all-or-nothing meters; Embed adjacent recessed storage rooms so loose furniture reconfiguration takes minutes rather than blocking egress routes"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Dual-use scheduling increases caretaker coordination, finish wear-and-tear, and acoustic/security partition complexity."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Keep scarce civic floor area lively, inclusive, and efficiently utilised across full daily and weekly cycles."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-01",
+        "concept":  "Pilot 01 · P01 Dual-Function Privacy \u0026 Capacity",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P01 (Events P01_E04–E11; Nodes P01_N016–P01_N040)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P01 (Events P01_E04–E11; Nodes P01_N016–P01_N040)",
+        "input":  "Privacy; plus added constraint: Add 20 more seats; footprint fixed; route unobstructed; individual + group use retained.",
+        "interpretiveDemand":  "Reconciling privacy without enclosing walls while absorbing 20 extra seats inside a fixed sheltered footprint.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p01",
+                     "privacy",
+                     "level change",
+                     "seating",
+                     "capacity",
+                     "dual-function"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Privacy as a balance between enclosure and openness; privacy through level change rather than walls; Depth corresponds to greater privacy and longer stay; seats understood as occupancy capacity"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Participant P01 Part 1 \u0026 Part 2 empirical coding: circular geometry clashed with straight rectangular columns (P01_N021), prompting revision to sunken/projecting spaces and later converting privacy walls into seating."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Exposed edge seating for short accessible pause and deeper sunken seating for longer private stay; Seating elements also act as privacy walls; split long sofas into multiple facing seats; beanbags in the deeper private area"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Circular geometry clashed with rectangular columns; counting people rather than discrete seats resolves footprint pressure while blurring formal seat count."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Retain privacy and individual/group balance while increasing seating capacity within a fixed footprint."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-02",
+        "concept":  "Pilot 01 · P02 Separated Modes \u0026 Vertical Lift",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P02 (Events P02_E01–E10; Nodes P02_N001–P02_N033)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P02 (Events P02_E01–E10; Nodes P02_N001–P02_N033)",
+        "input":  "Individual and group use; Movement / circulation; Environmental conditions; Add 20 more seats with fixed footprint.",
+        "interpretiveDemand":  "Preventing passing foot traffic and communal gathering noise from disturbing quiet individual study while keeping airflow and fixed footprint.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p02",
+                     "individual",
+                     "group",
+                     "echo",
+                     "wind",
+                     "double-level"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Individual and communal occupation should be separated; Vertical stacking (\u0027cake-like double-level arrangement\u0027) increases seating without enlarging the footprint"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Behind SDE4: hill, shade, sea breeze, trees, quietness, access, and strong site winds (P02_N004, P02_N007)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Curved study pods around the perimeter with circular communal seating in the centre and multiple perimeter entries; Tapered wind-tunnel form, V-shaped roof with integrated rainwater drainage, and lifted upper level placing more seats below"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Circular communal form may create too much echo (P02_N024), motivating an alternative long curved form; adding a second level trades vertical structure for ground footprint."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Protect quiet individual study, maintain passive ventilation, and add capacity vertically within a fixed footprint."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-03",
+        "concept":  "Pilot 01 · P03 Layered Separation \u0026 Double-Sided Bench",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P03 (Events P03_E01–E11; Nodes P03_N001–P03_N024)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P03 (Events P03_E01–E11; Nodes P03_N001–P03_N024)",
+        "input":  "Environmental conditions; Privacy; Add 20 more seats; footprint fixed; route unobstructed.",
+        "interpretiveDemand":  "Allowing solo students to stay unaffected by others without losing openness, tree context, or social sightlines to approaching friends.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p03",
+                     "layered seating",
+                     "openness",
+                     "double-sided",
+                     "visibility",
+                     "mezzanine"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Some students want to be alone and unaffected by others, requiring layered degrees of separation"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Walkway from IT bus stop to SDE3 has constant foot traffic on a shaded, tree-filled and sometimes windy hill site (P03_N002, P03_N005)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Open pavilion with larger leaf-like roof, rounded water-droplet form, and layered multi-height seating; Double-sided back-to-back seating and an optional smaller mezzanine level"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Rounded form eases layering and blends with green context, whereas building up or down risks exceeding pavilion simplicity."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Balance openness and approaching visibility with layered separation and increased seating capacity."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-04",
+        "concept":  "Pilot 01 · P04 Three Durations \u0026 Visual Connectivity",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P04 (Events P04_E01–E10; Nodes P04_N001–P04_N024)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P04 (Events P04_E01–E10; Nodes P04_N001–P04_N024)",
+        "input":  "Duration of use; Movement / circulation; Privacy; Add 20 more seats with fixed footprint.",
+        "interpretiveDemand":  "Translating unspecified \u0027duration of use\u0027 and \u0027privacy\u0027 into furniture postures and visual framing without building a claustrophobic box.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p04",
+                     "duration",
+                     "waiting",
+                     "visual connectivity",
+                     "picnic mats",
+                     "views"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Three durations: brief waiting, short rest, longer study; Privacy means varying degrees of visual connectivity and should not become a windowless claustrophobic box"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Old LaSalle campus experience and field beside LaSalle with MRT route, footfall, smoking corner and public activity (P04_N009, P04_N010)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "High-top chairs / bar shelf for brief waiting, cafe-style seating for short rest, lounge/library tables for longer study; High windows/balcony framing sky and skyline views, curved alfresco seating, and picnic mats on the grass as an overflow alternative"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Adding another floor feels overkill though it preserves footprint (P04_N022); grass picnic mats relax rigid seat counts but expose users to weather."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Accommodate varied stay durations and selective visual privacy without sacrificing daylight or outdoor connection."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-05",
+        "concept":  "Pilot 01 · P05 Transient Louvers \u0026 Village Cluster",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P05 (Events P05_E01–E06; Nodes P05_N001–P05_N020)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P05 (Events P05_E01–E06; Nodes P05_N001–P05_N020)",
+        "input":  "Site selection; Environmental conditions; Add 20 more seats; footprint fixed; route unobstructed.",
+        "interpretiveDemand":  "Turning an underutilised high-traffic corridor into a rest/study space without placing an invasive solid block in an open landscape.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p05",
+                     "transient",
+                     "louvers",
+                     "cluster",
+                     "village effect",
+                     "porosity"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "The pavilion should feel transient: open, airy and comfortable—a temporary transition space where people keep moving; Blur the boundary between inside and outside"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Long walkway from SDE to IT bus stop with existing trees and open landscape; prior studio work using louvers (P05_N002, P05_N008, P05_N012)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Louvers instead of hard walls and open roof with possible kinetic climatic system; Replace one large pavilion with a cluster of smaller pavilions producing a village effect"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "A hard block would feel invasive in an open flowing site (P05_N015); splitting into smaller pavilions improves user choice but requires careful rain-gap spacing."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Support short pauses and longer study seamlessly inside a flowing, tree-lined corridor."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-06",
+        "concept":  "Pilot 01 · P06 Rest-First Distance-Privacy Gradient",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P06 (Events P06_E01–E14; Nodes P06_N001–P06_N025)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P06 (Events P06_E01–E14; Nodes P06_N001–P06_N025)",
+        "input":  "Site selection; Pause between lessons; Privacy; Add 20 more seats with fixed footprint.",
+        "interpretiveDemand":  "Balancing minimal light-touch intervention in untouched greenery with restorative rest, water cooling, and privacy choice.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p06",
+                     "rest",
+                     "distance gradient",
+                     "rain chain",
+                     "slit screens",
+                     "varied cluster"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "The intervention should feel temporary, mobile and lightly placed; Pause between lessons means rest rather than study; public-to-private gradient follows distance from the main path"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Scenic walk before Techno with underutilised greenery and shade; Gardens by the Bay water-cooling precedent (P06_N002, P06_N012)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Compact tree-like growing structure, seats with storage underneath, tiny phone-sized tables, and rainwater-collecting funnel / rain chain; Slit roll-up screens retaining awareness, and varied-height clusters expanding capacity as a sculptural landmark"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Users must trade convenience for privacy by walking farther from the main path (P06_N015); repeating identical units is simpler than varying heights like trees."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Encourage genuine rest inside natural greenery with graded privacy and microclimatic delight."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-07",
+        "concept":  "Pilot 01 · P07 Flow-Derived Organic Double-Decker",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P07 (Events P07_E01–E06; Nodes P07_N001–P07_N019)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P07 (Events P07_E01–E06; Nodes P07_N001–P07_N019)",
+        "input":  "Site selection; Public site; Environmental shading; Add 20 more seats with fixed footprint and unobstructed route.",
+        "interpretiveDemand":  "Making a central passing-through junction invite waiting and staying while keeping major multi-directional movement unobstructed.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p07",
+                     "flow arrows",
+                     "organic",
+                     "double-decker",
+                     "tree openings",
+                     "liveliness"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Public site means accessibility and greater liveliness; Organic form derived from bringing major movement arrows together"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Central passing area between architecture, canteen, bus stop and engineering where people pass through rather than loiter; existing trees provide shade (P07_N002, P07_N003, P07_N007)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Organic pavilion with larger openings aligned to major flows and openings around trees/grass for ventilation; Double-decker revision placing additional seating on the second level and shifting ground circulation to reduce disruption"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Straddling the pathway maximises activation and visibility but risks obstructing pedestrian flows without vertical separation."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Maintain smooth pedestrian movement across a busy hub while adding capacity and encouraging people to linger."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-08",
+        "concept":  "Pilot 01 · P08 Tactile Making \u0026 Stepped Hill Floors",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P08 (Events P08_E01–E06; Nodes P08_N001–P08_N020)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P08 (Events P08_E01–E06; Nodes P08_N001–P08_N020)",
+        "input":  "Pavilion for students to relax; Site selection; Add 20 more seats with fixed footprint.",
+        "interpretiveDemand":  "Reframing \u0027relaxation\u0027 beyond passive seating into tactile making while integrating a pavilion actively into sloped terrain.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p08",
+                     "tactile making",
+                     "hill",
+                     "stepped floor",
+                     "mezzanine",
+                     "topography"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Primitive / tactile making as a counterbalance to digital tools and AI"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Green hill outside SDE3 / SDE4; Little House on the Prairie repertoire; scenario of wood carving, pottery, painting, reading, knitting and sewing (P08_N002, P08_N005, P08_N007)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Pavilion built directly into/on the hill slope; Split the single floor into a mezzanine / stepped floor system creating interplay between hill terrain, floors, and entry/exit points"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Balancing primitive tactile making with digitally intensive architectural education (P08_N006); stepped levels exploit terrain actively but complicate universal step-free routes."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Foster restorative tactile play and making embedded seamlessly into sloped campus topography."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-09",
+        "concept":  "Pilot 01 · P09 Slope-Led Multi-Level \u0026 Graded Screening",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P09 (Events P09_E01–E07; Nodes P09_N001–P09_N021)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P09 (Events P09_E01–E07; Nodes P09_N001–P09_N021)",
+        "input":  "Site selection; Movement; Privacy; Add 20 more seats with fixed footprint.",
+        "interpretiveDemand":  "Integrating a sloping student route into multi-level seating while calibrating enclosure differently toward busy paths versus greenery.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p09",
+                     "slope",
+                     "screening",
+                     "multi-level",
+                     "booths",
+                     "ventilation"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Pavilion should become part of existing student movement; Slope suggests two or more levels"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Green sloping route from Aki / CLB where students already walk from bus stop to class (P09_N002)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Rectangular multi-level form: small-group booths on level 1, individual booths on level 2, overhang roof with optional open rooftop; Denser screening toward busy path and sparser screening toward vegetation; adding level 2/3 vertically for overflow"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Screening preserves views and natural ventilation better than glass (P09_N011); multiple levels maximise slope use without sprawling into a long single storey (P09_N015)."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver privacy and intimacy without losing openness while expanding seating vertically on a tight footprint."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-p01-10",
+        "concept":  "Pilot 01 · P10 Tree-Cover Voronoi \u0026 Rain-Edge Setbacks",
+        "source":  "M5 · Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P10 (Events P10_E01–E07; Nodes P10_N001–P10_N022)",
+        "status":  "empirical",
+        "module":  "M5",
+        "scale":  "Building",
+        "clause":  "Pilot_Experiment_01_Master_Coding.xlsx (12_Ontology_Nodes \u0026 13_Ontology_Edges) — P10 (Events P10_E01–E07; Nodes P10_N001–P10_N022)",
+        "input":  "Site selection; Environmental conditions; Add 20 more seats; footprint fixed; route unobstructed.",
+        "interpretiveDemand":  "Redistributing overcrowded bus-stop flows while preserving young trees, calibrating daylight to canopy cover, and keeping added seats dry.",
+        "tags":  [
+                     "pilot 01",
+                     "empirical",
+                     "p10",
+                     "voronoi",
+                     "trees",
+                     "rainwater",
+                     "setback",
+                     "bus stop"
+                 ],
+        "sourceUrl":  "",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Light penetration should vary according to tree cover; A path only needs enough clear space for comfortable passage"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Underutilised site near SDE4, Arts, Ventus and overcrowded IT bus stop with slope, rainwater flow and young trees; prior Grasshopper/Voronoi experience (P10_N002, P10_N005, P10_N013)."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Secondary bus-stop pavilion with Voronoi cell roof (transparent under dense trees, solid where exposed) and rainwater slowing; Setbacks from tree openings and roof edges so rain does not splash onto seated users; seating shifted beside clear passage"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Voronoi cells allow natural discrete light variation (P10_N012) but complicate waterproofing; rain setbacks eat into usable seating floorplate."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Coexist harmoniously with young trees, rainwater runoff, and comfortable movement while keeping seats usable in rain."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-01",
+        "concept":  "SG Case · Punggol Digital District Multi-Agency Integration",
+        "source":  "M5 · JTC / SIT / URA Punggol Digital District Official Masterplan \u0026 Enterprise District Documentation",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate",
+        "clause":  "JTC / SIT / URA Punggol Digital District Official Masterplan \u0026 Enterprise District Documentation",
+        "input":  "Integrate a major public university (SIT), a JTC digital business park, Punggol Coast MRT, district cooling, and community parkland inside a single coordinated district.",
+        "interpretiveDemand":  "Aligning disparate agency timelines, plot datums, security expectations, and shared smart infrastructure across 50 hectares of simultaneous construction.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "pdd",
+                     "punggol digital district",
+                     "jtc",
+                     "sit",
+                     "multi-agency",
+                     "phasing"
+                 ],
+        "sourceUrl":  "https://www.punggoldigitaldistrict.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Unified masterplan datum coordinating subterranean logistics, district cooling, and continuous car-lite ground plane across agency plots"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Documented Singapore enterprise-district precedent featuring phased development, Open Digital Platform backbone, and mixed-use Green Mark Platinum District goals."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Continuous Campus Boulevard physically binds academic, industry, and transit parcels without perimeter walls; Centralised district plant and underground logistics shift vehicular congestion away from public edges"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Tight multi-agency integration multiplies upfront masterplan coordination and phasing dependencies relative to independent parcel tenders."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Demonstrate how estate-scale cross-agency governance unlocks superior car-lite public realm and shared sustainability."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-02",
+        "concept":  "SG Case · Kampung Admiralty Multi-Agency Co-Location",
+        "source":  "M5 · WOHA / HDB Kampung Admiralty Project Documentation (World Building of the Year Precedent)",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate / Building",
+        "clause":  "WOHA / HDB Kampung Admiralty Project Documentation (World Building of the Year Precedent)",
+        "input":  "Deliver senior housing, an outpatient medical centre, childcare, hawker centre, retail, community plaza, and park on a single 0.9-hectare parcel.",
+        "interpretiveDemand":  "Negotiating overlapping briefs from HDB, MOH/healthcare, NEA, and social agencies inside a single tightly constrained vertical envelope.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "kampung admiralty",
+                     "woha",
+                     "hdb",
+                     "multi-agency",
+                     "vertical kampung",
+                     "co-location"
+                 ],
+        "sourceUrl":  "https://woha.net/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Compact \u0027club sandwich\u0027 vertical zoning turning land scarcity into layered intergenerational civic life"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Built Singapore landmark verifying that multi-agency co-location can achieve 100%+ green replacement, transit-adjacent porosity, and active-ageing social cohesion."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Elevated breezy community plaza directly facing MRT arrival; medical centre stacked at mid-levels; senior flats and community park aloft"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "High programmatic density and intertwined agency cores demand intricate servicing separation and leave limited margin for single-agency expansion."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Serve as Singapore\u0027s benchmark for vertically integrated, dignified, land-efficient civic-healthcare-housing architecture."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-03",
+        "concept":  "SG Case · Our Tampines Hub Integrated Civic Heart",
+        "source":  "M5 · Singapore Integrated Community \u0026 Lifestyle Hub Precedent — Our Tampines Hub (Multi-Agency Town Centre Model)",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate / Building",
+        "clause":  "Singapore Integrated Community \u0026 Lifestyle Hub Precedent — Our Tampines Hub (Multi-Agency Town Centre Model)",
+        "input":  "Consolidate sports stadium/halls, regional library, hawker centre, performing arts, community club, and public town square onto one mega-plot.",
+        "interpretiveDemand":  "Reconciling loud peak sports/event crowds, wet hawker logistics, and quiet library/learning acoustics within one continuous building.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "our tampines hub",
+                     "integrated hub",
+                     "civic",
+                     "wayfinding",
+                     "acoustics",
+                     "multi-agency"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Mega-hub organised as a porous town living room tying transit-side edges cleanly to layered civic terraces"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Our Tampines Hub is Singapore\u0027s pioneering integrated community hub demonstrating massive land savings and daily cross-generational footfall."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Open ground-level festive plaza anchors orientation; heavy sports/hawker volumes sit low; calmer library and green rooftop decks step upward"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Scale creates complex wayfinding and late-night acoustic/crowd management challenges compared to smaller standalone neighbourhood buildings."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Maximise daily civic activation, accessibility, and land efficiency through integrated town-centre planning."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-04",
+        "concept":  "SG Case · One Punggol Next-Gen Civic \u0026 Healthcare Hub",
+        "source":  "M5 · Singapore Integrated Community Hub Precedent — One Punggol (Town Plaza, Library, Hawker \u0026 Polyclinic Integration)",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate / Building",
+        "clause":  "Singapore Integrated Community Hub Precedent — One Punggol (Town Plaza, Library, Hawker \u0026 Polyclinic Integration)",
+        "input":  "Evolve the integrated hub typology for a dense young-family town by weaving library, hawker centre, childcare, eldercare, polyclinic, and town plaza directly adjacent to MRT/LRT.",
+        "interpretiveDemand":  "Calibrating clean clinical arrival, sensory comfort, and intuitive inter-floor sightlines inside a high-density town heart.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "one punggol",
+                     "integrated hub",
+                     "polyclinic",
+                     "hawker",
+                     "library",
+                     "transit"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Stacked porous civic terraces visually uniting healthcare, dining, learning, and festive town gatherings around a central shaded plaza"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "One Punggol builds directly on lessons from Kampung Admiralty and Our Tampines Hub, refining multi-agency co-location around transit-oriented town centres."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Direct sheltered transit links feed a spacious covered plaza; separate vertical circulation eases access to polyclinic, library, and rooftop spaces"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Co-locating peak mealtime hawker queues alongside vulnerable clinic visitors heightens circulation, odour, and ventilation coordination demands."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Deliver dignified, all-in-one neighbourhood amenities connected effortlessly to public transport."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-05",
+        "concept":  "SG Case · Woodlands Health Campus Healing Integration",
+        "source":  "M5 · Singapore Healthcare Campus Typology — Woodlands Health Campus (Acute Care, Community Hospital \u0026 Public Healing Park)",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate / Building",
+        "clause":  "Singapore Healthcare Campus Typology — Woodlands Health Campus (Acute Care, Community Hospital \u0026 Public Healing Park)",
+        "input":  "Replace the isolated fortress-hospital model with an open, biophilic campus combining acute care, community hospital, outpatient clinics, and public therapeutic gardens.",
+        "interpretiveDemand":  "Reconciling stringent clinical infection-control, ambulance logistics, and emergency resilience with welcoming neighbourhood openness and healing nature.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "woodlands health",
+                     "healthcare",
+                     "hospital",
+                     "healing garden",
+                     "biophilic",
+                     "campus"
+                 ],
+        "sourceUrl":  "https://www.ura.gov.sg/Corporate/Guidelines/Urban-Design",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Biophilic campus threading public park edges, sky gardens, and daylight courtyards between acute and step-down clinical wings"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Woodlands Health advances Singapore\u0027s shift toward community-embedded wellness, integrating public green access with high-capacity acute healthcare."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Clear grade separation between emergency/ambulance bays and calm landscaped public walkways leading to outpatient clinics and therapeutic gardens"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Extensive landscaped voids and public-access edges raise security, wayfinding, and facade-envelope energy management requirements versus compact hospital blocks."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Support patient recovery and community wellbeing by making major healthcare infrastructure porous, legible, and restorative."
+                      }
+                  ]
+    },
+    {
+        "id":  "repo-m5-sg-06",
+        "concept":  "SG Case · JID \u0026 SKED Phased Brownfield Industrial Renewal",
+        "source":  "M5 · JTC / URA Jurong Innovation District (JID) \u0026 Sungei Kadut Eco-District (SKED) Masterplan Documentation",
+        "status":  "historical",
+        "module":  "M5",
+        "scale":  "Estate",
+        "clause":  "JTC / URA Jurong Innovation District (JID) \u0026 Sungei Kadut Eco-District (SKED) Masterplan Documentation",
+        "input":  "Upgrade legacy low-rise industrial estates into high-density, green, transit-connected innovation and eco-districts without halting existing productive industries.",
+        "interpretiveDemand":  "Managing decades-long brownfield phasing, existing lease transitions, freight continuity, new rail lines, and ecological restoration simultaneously.",
+        "tags":  [
+                     "singapore",
+                     "historical",
+                     "jid",
+                     "sked",
+                     "sungei kadut",
+                     "jtc",
+                     "brownfield",
+                     "phasing",
+                     "industrial"
+                 ],
+        "sourceUrl":  "https://www.jtc.gov.sg/",
+        "steps":  [
+                      {
+                          "type":  "interpretation",
+                          "text":  "Phased anchor hubs (CleanTech Park / ICPH / stacked factories) paired with elevated pedestrian corridors and ecological buffers unlocking gradual renewal"
+                      },
+                      {
+                          "type":  "grounding",
+                          "text":  "Official JTC and URA transformation plans for JID (600 ha) and SKED document Singapore\u0027s long-horizon coordination of industrial intensification, mobility, and greening."
+                      },
+                      {
+                          "type":  "consequence",
+                          "text":  "Preserve continuous active freight arteries while introducing elevated Sky Corridors, nature buffers, and transit-anchored R\u0026D plots phase-by-phase"
+                      },
+                      {
+                          "type":  "evaluation",
+                          "text":  "Incremental brownfield renewal creates interim edge mismatches, heavy temporary construction logistics, and complex multi-tenant relocation schedules."
+                      },
+                      {
+                          "type":  "goal",
+                          "text":  "Modernise industrial estates into sustainable, people-friendly, high-value innovation precincts over time."
+                      }
+                  ]
+    }
 ]
