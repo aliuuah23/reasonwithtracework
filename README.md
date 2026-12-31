@@ -1,3 +1,35 @@
+# TRACEWORK — G7.1 (31 December 2026)
+
+**G7.1: Expanded Browser Storage (IndexedDB).** Built directly on **G7** (user confirmed G7 JSON export/import accuracy passed live browser testing on 31 Dec 2026 and requested expanding browser storage after hitting the ~5 MB `localStorage` ceiling on import). **G7.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **IndexedDB storage engine with non-destructive migration (`js/core/storage.js`):**
+  - Replaced the ~5 MB `localStorage` single-key bank (`tracework.projects.v3`) with IndexedDB (`tracework-storage` v1, object store `projects` keyed by `projectId`) plus an in-memory cache keeping existing `saveProject` / `loadProject` / `listProjects` APIs intact.
+  - On startup (`initStorage()`), existing `localStorage` projects are merged by newest `updatedAt`, migrated into IndexedDB inside a single `readwrite` transaction, and legacy bank keys (`tracework.projects.v3`, `tracework.project.v2`) are removed **only after `tx.oncomplete` succeeds** (preventing deleted projects from resurrecting on reload). `tracework.activeProject.v3` remains in `localStorage`.
+  - Requests `navigator.storage.persist()` best-effort and gracefully falls back to `localStorage` if IndexedDB is unavailable.
+  - Added `getStorageBackend()`, `onStorageError()`, `saveProjectAsync()`, `ensureProjectAsync()`, and `getStorageInfo()`.
+- **App wiring, raised budget & storage readout (`js/app.js`, `index.html`, `css/components.css`):**
+  - Awaited `initStorage()` before restoring or listing projects and registered `onStorageError()` so any async write failure surfaces in the save status and toast.
+  - Raised the per-project drawing/image storage guard via `maxProjectStorageBytes()` to **`40 MB`** when IndexedDB is active (`3.2 MB` on `localStorage` fallback).
+  - Converted **`Import saved JSON`** (**`Import copy`** / **`Import & open`**) and **`Combine projects`** to await `ensureProjectAsync()` / `saveProjectAsync()`, disabling buttons while saving so large imports complete cleanly before the modal closes.
+  - Added live storage readout (`#traceStorageStatus` in top-nav **`My Trace`** and updated `.project-local-note` on homepage **`Your traces`**) showing **`Expanded storage (IndexedDB)`** (or **`Standard storage (~5 MB limit)`** fallback), used bytes, trace count, and browser quota.
+  - Exported `.json` files remain completely unchanged in format. IndexedDB is still local to this browser/device/profile, so JSON export remains the right way to back up or move projects between desktop, laptop, and iPad.
+- **Preserved baselines & exact files changed (6):** Left `js/core/project-audit.js`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, D3.1 Workspace **`⇩ Export map`** (`#exportMapButton`), ontology, frameworks, and all D3.1/E1–G7 saved records untouched. Cache-busters bumped to `g7-1-indexeddb-storage` in `index.html` (`css/components.css`, `js/app.js`) and `js/app.js` (`js/core/storage.js`). Exact 6 files changed: `index.html`, `css/components.css`, `js/core/storage.js`, `js/app.js`, `README.md`, `CHANGELOG.md`.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G7.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/core/storage.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G7.1 — Expanded Browser Storage (IndexedDB)`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G7.1 (keep existing traces safe; do not clear browser storage)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. On the homepage under **Your traces**, verify all previously saved traces are still present (migrated automatically without clearing storage) and the note reads **`Expanded browser storage (IndexedDB · … across N traces · … browser quota)`**.
+3. Open a saved trace (or click top-nav **`My Trace`**). Confirm the badge right under **`Your project's reasoning memory.`** shows **`Expanded storage (IndexedDB)`** with your used space, trace count, and browser quota.
+4. Click **`Import saved JSON`** and choose the scoped or full JSON export that previously triggered **`Could not save imported project. Browser storage may be full`**. Click **`Import & open`**. Confirm it saves and opens cleanly as a separate local trace with **zero storage error** and accurate **Site Analysis**, **Buildings**, **Connections**, and **Drawing / Event Sequence**.
+5. Refresh the page (**F5**). Confirm the imported copy stays saved in **Your traces** / **`My Trace`** and the storage readout reflects the updated trace count and size.
+6. Confirm **zero Console errors** throughout. You can inspect `Application` → `IndexedDB` → `tracework-storage` → `projects` in DevTools if you want to verify records directly (and delete any temporary imported copies from homepage **Your traces** afterwards).
+
+---
+
 # TRACEWORK — G7 (31 December 2026)
 
 **G7: JSON Export & Recovery.** Built directly on **G6** (user confirmed G6 live browser tests passed on 31 Dec 2026 and authorised advancing to G7). **G7 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**

@@ -6,7 +6,7 @@ import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderProp
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
 import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g6-combined-map-export';
 import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
-import { saveProject, loadProject, listProjects, ensureProject, deleteProject, clearAllProjects, exportProject } from './core/storage.js';
+import { initStorage, getStorageBackend, onStorageError, getStorageInfo, saveProject, saveProjectAsync, loadProject, listProjects, ensureProject, ensureProjectAsync, deleteProject, clearAllProjects, exportProject } from './core/storage.js?v=g7-1-indexeddb-storage';
 import { loadOntology, typeLabels } from './core/ontology.js';
 import { getFramework, provenanceOptions, inferLegacyProvenance, frameworkLegend, frameworkCategories, getFrameworkCategory, classifyFrameworkThought, canonicalTypeForFrameworkRole, frameworkRoleForNode } from './core/frameworks.js?v=d2.2';
 import { createNode as createRawNode, createEdge } from './core/trace-model.js?v=e6-4-long-seed-type-guard';
@@ -255,9 +255,47 @@ function ensureInspectorOpen(){
 }
 
 
+function maxProjectStorageBytes(){
+  return getStorageBackend()==='indexeddb'?40_000_000:3_200_000;
+}
+function formatStorageBytes(bytes){
+  const n=Number(bytes)||0;
+  if(n>=1024*1024*1024)return `${(n/(1024*1024*1024)).toFixed(1)} GB`;
+  if(n>=1024*1024)return `${(n/(1024*1024)).toFixed(1)} MB`;
+  if(n>=1024)return `${Math.max(1,Math.round(n/1024))} KB`;
+  return `${Math.max(0,Math.round(n))} B`;
+}
+async function updateStorageReadout(){
+  let info;
+  try{ info=await getStorageInfo(); }
+  catch{ return; }
+  const isIdb=info.backend==='indexeddb';
+  const traceCount=info.projectCount;
+  const traceLabel=`${traceCount} trace${traceCount===1?'':'s'}`;
+  const usedLabel=`${formatStorageBytes(info.projectsBytes)} across ${traceLabel}`;
+  const quotaLabel=isIdb&&Number.isFinite(info.quotaBytes)&&info.quotaBytes>0
+    ?` · ${formatStorageBytes(info.quotaBytes)} browser quota`
+    :'';
+  const statusEl=document.getElementById('traceStorageStatus');
+  if(statusEl){
+    statusEl.innerHTML=`<span class="trace-storage-badge${isIdb?'':' is-fallback'}">${isIdb?'Expanded storage (IndexedDB)':'Standard storage (~5 MB limit)'}</span><span class="trace-storage-meta">${escapeHtml(usedLabel+quotaLabel)}</span>`;
+  }
+  const shelfNote=document.querySelector('.project-local-note');
+  if(shelfNote){
+    shelfNote.textContent=isIdb
+      ?`Expanded browser storage (IndexedDB · ${usedLabel}${quotaLabel}) · future accounts can use private studios or classrooms.`
+      :`Standard browser storage (~5 MB limit · ${usedLabel}) · future accounts can use private studios or classrooms.`;
+  }
+}
+
 async function init(){
   // D3.1 IMPORTANT: no automatic storage cleanup. Preserve existing maps and exports.
   cacheEls();
+  await initStorage();
+  onStorageError(()=>{
+    setSaveStatus('Save failed — export your project',false);
+    toast('Could not save to browser storage. Export the project as JSON.');
+  });
   // Optional libraries are nonfatal: a missing reference file must never disable navigation.
   [ontology,pathways,caseStudies,pilotEvidence] = await Promise.all([
     loadOntology(),loadPathways(),loadCaseStudies(),loadPilotEvidence()
@@ -285,6 +323,7 @@ async function init(){
   // C2.5: new devices deliberately start empty. Existing browser projects remain untouched.
   // The two canonical examples are added only when the visitor selects the Short or Long example button.
   renderProjectShelf();
+  updateStorageReadout();
   renderEmptyInspector();
   const params=new URLSearchParams(window.location.search);
   const remembered=readRememberedView();
@@ -319,7 +358,7 @@ async function init(){
     if(!state.brief) return;
     setSaveStatus('Saving…',true);
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(()=>{ const saved=saveProject(state); setSaveStatus(saved?'Saved locally':'Save failed — export your project',false); if(!saved)toast('Could not save to this browser. Export the project as JSON.'); renderProjectShelf(); },220);
+    saveTimer=setTimeout(()=>{ const saved=saveProject(state); setSaveStatus(saved?'Saved locally':'Save failed — export your project',false); if(!saved)toast('Could not save to this browser. Export the project as JSON.'); renderProjectShelf(); updateStorageReadout(); },220);
   });
   maybeOpenFirstVisitTutorial('welcome');
 }
@@ -362,6 +401,7 @@ function bindGlobalEvents(){
   $('#saveProjectNowButton')?.addEventListener('click',()=>{
     if(!getState().brief){toast('Open a project first.');return;}
     const saved=flushProjectSave({withViewport:true});
+    updateStorageReadout();
     toast(saved?'Saved locally.':'Save failed — export your project.');
   });
   // D3: clean initial project shelf, but allow explicit, separate restoration of
@@ -3971,7 +4011,7 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
           }else if(canvasNode){
             staged.nodes.push(canvasNode);
           }
-          if(JSON.stringify(staged).length>3_200_000)throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');
+          if(JSON.stringify(staged).length>maxProjectStorageBytes())throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');
         }catch(err){toast('Drawing stage not saved: '+err.message);return;}
         checkpoint(existing?'edit drawing stage':'add drawing stage');
         updateState(draft=>{
@@ -4052,7 +4092,7 @@ function openImageReferenceUploader({initialFile=null,linkedSourceId=null,replac
        evidenceKind:provenance==='precedent'?'precedent':provenance==='observation'?'observation':'drawing',generationActivity:'imported',hotspotId:state.selectedHotspotId,
        outputCreatedAt:new Date().toISOString(),nodeSizes:{original:{width:340,height:320}}}});
      // Verify browser storage capacity before adding a binary record or replacing one.
-     try{const staged=structuredClone(state);if(originalReference){const idx=staged.nodes.findIndex(n=>n.id===originalReference.id);if(idx>=0)staged.nodes[idx]={...staged.nodes[idx],label,meta:{...staged.nodes[idx].meta,imagePng:data,sourceLabel:provenance,sourceReference:citation}};}else staged.nodes.push(node);if(JSON.stringify(staged).length>3_200_000)throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');}
+     try{const staged=structuredClone(state);if(originalReference){const idx=staged.nodes.findIndex(n=>n.id===originalReference.id);if(idx>=0)staged.nodes[idx]={...staged.nodes[idx],label,meta:{...staged.nodes[idx].meta,imagePng:data,sourceLabel:provenance,sourceReference:citation}};}else staged.nodes.push(node);if(JSON.stringify(staged).length>maxProjectStorageBytes())throw Error('Project would exceed the safe browser storage budget. Export JSON and use smaller images.');}
      catch(e){toast('Reference not inserted: '+e.message);return;}
      checkpoint(originalReference?'replace image or reference':'add image or reference');
      updateState(st=>{
@@ -4207,6 +4247,7 @@ function confirmResetLocalData(){
     if(els.projectNameLanding)els.projectNameLanding.value='';
     setSaveStatus('Local data reset',false);
     renderProjectShelf();
+    updateStorageReadout();
     showLanding();
     toast('Local TRACEWORK data cleared.');
   }});
@@ -5257,18 +5298,29 @@ async function handleProjectImport(e){
   ${audit.warnings.length?`<p>${audit.warnings.length} reasoning warning${audit.warnings.length===1?'':'s'} can be reviewed after import.</p>`:''}
   <div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="secondary-button" id="confirmProjectImport">Import copy</button><button class="primary-button compact" id="confirmProjectImportOpen">Import &amp; open</button></div>`,{onOpen:m=>{
     const failToast=()=>toast(rec.drawingCount>0?'Could not save imported project. Browser storage may be full (large drawing images). Remove an unused test copy or check available storage.':'Could not save imported project. Check available browser storage.');
-    m.querySelector('#confirmProjectImport').onclick=()=>{
-      if(!ensureProject(project)){failToast();return;}
-      closeModal();renderProjectShelf();
-      if(!getState().brief && els.trace && !els.trace.classList.contains('hidden')) renderSavedTraceLibrary();
-      toast('Project imported as a new local trace.');
+    const copyBtn=m.querySelector('#confirmProjectImport');
+    const openBtn=m.querySelector('#confirmProjectImportOpen');
+    const runImport=async openAfter=>{
+      if(copyBtn)copyBtn.disabled=true;
+      if(openBtn)openBtn.disabled=true;
+      const ok=await ensureProjectAsync(project);
+      if(!ok){
+        if(copyBtn)copyBtn.disabled=false;
+        if(openBtn)openBtn.disabled=false;
+        failToast();
+        return;
+      }
+      closeModal();renderProjectShelf();updateStorageReadout();
+      if(openAfter){
+        openSavedProject(project.projectId);
+        toast('Project imported and opened as a separate local trace.');
+      }else{
+        if(!getState().brief && els.trace && !els.trace.classList.contains('hidden')) renderSavedTraceLibrary();
+        toast('Project imported as a new local trace.');
+      }
     };
-    m.querySelector('#confirmProjectImportOpen').onclick=()=>{
-      if(!ensureProject(project)){failToast();return;}
-      closeModal();renderProjectShelf();
-      openSavedProject(project.projectId);
-      toast('Project imported and opened as a separate local trace.');
-    };
+    copyBtn.onclick=()=>runImport(false);
+    openBtn.onclick=()=>runImport(true);
   }});
 }
 function confirmNewProject(){ openModal(`<h2 id="modalTitle">Start a new trace?</h2><p>Your current trace stays saved in this browser. You can reopen it from the project shelf.</p><div class="modal-actions"><button class="secondary-button" data-close-modal>Keep working</button><button class="secondary-button" id="exportBeforeNew">Export first</button><button class="primary-button compact" id="confirmNew">Start new</button></div>`,{onOpen:m=>{m.querySelector('#exportBeforeNew').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());};m.querySelector('#confirmNew').onclick=()=>{flushProjectSave({withViewport:true});resetState();closeModal();els.briefLanding.value='';if(els.projectNameLanding)els.projectNameLanding.value='';showLanding();};}}); }
@@ -5772,15 +5824,16 @@ function confirmCombineProjects(){
   if(parts.length<2){toast('Select at least two projects first.');return;}
   const summary=parts.map(p=>`<li>${escapeHtml(shelfName(p))}</li>`).join('');
   openModal(`<h2 id="modalTitle">Combine ${parts.length} projects?</h2><p>Creates a NEW project with each original brief kept as a separate source section. Hotspots, nodes and connections are copied into it. Your originals stay untouched.</p><ul>${summary}</ul><label class="combine-name-label">Name of combined project<input class="field-input" id="combinedProjectName" value="Combined trace" maxlength="80"></label><div class="modal-actions"><button class="secondary-button" data-close-modal>Cancel</button><button class="primary-button compact" id="confirmCombineProjects">Create combined project</button></div>`,{
-    onOpen:m=>m.querySelector('#confirmCombineProjects').onclick=()=>{
+    onOpen:m=>{const btn=m.querySelector('#confirmCombineProjects');btn.onclick=async()=>{
       const title=m.querySelector('#combinedProjectName').value.trim()||'Combined trace';
+      btn.disabled=true;
       try{
         const merged=combineProjectCopies(parts,title);
-        if(!saveProject(merged))throw new Error('Browser storage is full or unavailable');
-        projectMergeSelection.clear();closeModal();replaceState(merged);enterApp(false);
+        if(!await saveProjectAsync(merged))throw new Error('Browser storage is full or unavailable');
+        projectMergeSelection.clear();closeModal();replaceState(merged);enterApp(false);updateStorageReadout();
         toast(`Combined ${parts.length} projects into “${title}”. Originals were preserved.`);
-      }catch(err){console.error(err);toast('Could not save the combined project. Originals remain unchanged.');}
-    }
+      }catch(err){btn.disabled=false;console.error(err);toast('Could not save the combined project. Originals remain unchanged.');}
+    };}
   });
 }
 function combineProjectCopies(parts,title){
@@ -5858,6 +5911,7 @@ function confirmDeleteSavedProject(id){
       if(getState().projectId===id) resetState();
       closeModal();
       renderProjectShelf();
+      updateStorageReadout();
       toast('Trace deleted from this browser.');
     }
   });
