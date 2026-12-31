@@ -3352,7 +3352,7 @@ function openSavedArtifact(node){
       }});
       return;
     }
-    openModal(`<div class="prop-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))} · Reference material; not a system-generated design.</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div><p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editReferenceFromPreview">Edit reference</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
+    openModal(`<div class="prop-modal image-ref-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))} · Reference material; not a system-generated design.</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div><p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editReferenceFromPreview">Edit reference</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
       m.querySelector('#editReferenceFromPreview').onclick=()=>{closeModal();openImageReferenceUploader({editNodeId:node.id});};
     }});
     return;
@@ -3583,8 +3583,8 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
 }
 function openImageReferenceUploader({initialFile=null,linkedSourceId=null,replaceNodeId=null,editNodeId=null}={}){
  if(!getState().brief){toast('Open a project first.');return;}
- openModal(`<div class="prop-modal"><h2 id="modalTitle">${editNodeId?'Edit Image / Reference':replaceNodeId?'Replace Image / Reference':'Add Image / Reference'}</h2><p class="prop-disclosure">Add a sketch, drawing, precedent, observation or your own photograph. This is a source node, not an AI-generated proposition.</p>
- <div class="ref-upload-drop" id="refUploadDrop" tabindex="0">${editNodeId?'Keep the current image or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="refUploadInput" accept="image/png,image/jpeg,image/webp"></div>
+ openModal(`<div class="prop-modal image-ref-modal"><h2 id="modalTitle">${editNodeId?'Edit Image / Reference':replaceNodeId?'Replace Image / Reference':'Add Image / Reference'}</h2><p class="prop-disclosure">Add a sketch, drawing, precedent, observation or your own photograph. This is a source node, not an AI-generated proposition.</p>
+ <div class="ref-upload-drop is-image-ref" id="refUploadDrop" tabindex="0">${editNodeId?'Keep the current image or choose a replacement. ':''}Drop an image here, paste from clipboard, or choose a PNG / JPEG / WebP file.<input type="file" id="refUploadInput" accept="image/png,image/jpeg,image/webp"></div>
  <div class="ref-preview" id="refUploadPreview"></div>
  <label>Node title <input id="refUploadTitle" placeholder="e.g. Sketch of a sheltered threshold" maxlength="180"></label>
  <label>Origin <select id="refUploadSource"><option value="designer">Designer work</option><option value="participant">Participant-supplied (with permission)</option><option value="tutor">Tutor / reviewer</option><option value="precedent">Published precedent</option><option value="observation">Observation</option><option value="other">Other recorded source</option></select></label>

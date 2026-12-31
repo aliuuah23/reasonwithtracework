@@ -1,3 +1,28 @@
+# TRACEWORK — G2.2 (31 December 2026)
+
+**G2.2: Image / Reference Modal Layout & Slate-Teal Theme.** Built directly on **G2.1** (live on GitHub Pages via #147; all G2.1 browser tests passed). **G2.2 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**
+
+- **Neater stacked `Image / Reference` modal matching `Drawing Stage` (`js/app.js`, `css/components.css`):**
+  - Added `.image-ref-modal` to `openImageReferenceUploader()` (**`Add Image / Reference`**, **`Edit Image / Reference`**, **`Replace Image / Reference`**) and the non-drawing `image-reference` preview branch of `openSavedArtifact()`.
+  - Added `.is-image-ref` to `#refUploadDrop` for cohesive cool slate-teal styling (`#f0f9f7` background, `#2f7d7a` dashed border, `#174c52` text, `#cdebe6` dragover) matching **`Image / Reference`** cards on the canvas.
+  - Stacked **Node title**, **Origin**, and **Attribution or reference** full-width with consistent borders, focus rings, preview image border, and slate-teal **`Save reference changes`** / **`Add reference node`** / **`Edit reference`** buttons.
+  - **Drawing Stage** amber/orange modals remain unchanged.
+- **Exact files changed (5):** `index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/trace-panel.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G2.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **5 changed files** from `TRACEWORK_G2.2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G2.2 — Image / Reference Modal Layout & Slate-Teal Theme`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G2.2 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**).
+3. Double-click an existing **`Image / Reference`** node (or click **`＋ Image / Reference`**) to open **`Edit Image / Reference`** / **`Add Image / Reference`**. Confirm **Node title**, **Origin**, and **Attribution or reference** now stack cleanly full-width below the image preview in cool **slate-teal**, matching the layout of **`Edit drawing stage`**.
+4. Confirm the drop box and **`Save reference changes`** / **`Add reference node`** button are styled in matching slate-teal, and click **`Open reference ↗`** to confirm the preview modal also matches.
+5. Double-click a **`Drawing Stage`** node to confirm it still renders in warm **amber/orange** with **zero Console errors**.
+
+---
+
 # TRACEWORK — G2.1 (30 December 2026)
 
 **G2.1: Drawing Stage Orange Theme, Refresh Stay-on-Page & Manual Save Button.** Built directly on **G2**. **G2.1 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**

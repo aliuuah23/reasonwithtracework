@@ -2576,3 +2576,82 @@ html.tutorial-tour-active{overflow:hidden}
   background: #fffbeb;
   border-bottom-color: rgba(217, 119, 6, .24);
 }
+
+/* G2.2: Matching stacked full-width layout in cool slate-teal for Image / Reference modals */
+.ref-upload-drop.is-image-ref {
+  border-color: #2f7d7a;
+  background: #f0f9f7;
+  color: #174c52;
+}
+.ref-upload-drop.is-image-ref:hover,
+.ref-upload-drop.is-image-ref:focus-visible {
+  border-color: #1f6563;
+  background: #e2f3f0;
+  outline: none;
+}
+.ref-upload-drop.is-image-ref.dragover {
+  background: #cdebe6;
+  border-color: #174c52;
+  color: #10373c;
+}
+.image-ref-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.image-ref-modal .ref-preview img,
+.image-ref-modal .reference-large-preview img {
+  border-color: rgba(47, 125, 122, .42);
+}
+.image-ref-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #174c52;
+  width: 100%;
+  box-sizing: border-box;
+}
+.image-ref-modal label input,
+.image-ref-modal label select,
+.image-ref-modal label textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text, #18202c);
+  background: #fff;
+  border: 1px solid rgba(47, 125, 122, .38);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.image-ref-modal label textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+.image-ref-modal label input:focus,
+.image-ref-modal label select:focus,
+.image-ref-modal label textarea:focus {
+  outline: none;
+  border-color: #2f7d7a;
+  box-shadow: 0 0 0 3px rgba(47, 125, 122, .18);
+}
+.image-ref-modal .primary-button {
+  background: #1d6468;
+  border-color: #174c52;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(23, 76, 82, .22);
+}
+.image-ref-modal .primary-button:hover:not(:disabled) {
+  background: #277a7e;
+  border-color: #1d6468;
+}
+.image-ref-modal .primary-button:disabled {
+  background: #b7d3d0;
+  border-color: #9ec0bc;
+  color: #3f6664;
+  box-shadow: none;
+}
