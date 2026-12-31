@@ -1,3 +1,43 @@
+# TRACEWORK — G6 (31 December 2026)
+
+**G6: Combined Map Export.** Built directly on **G5.1** (user requested ensuring **SVG, PNG, PDF, and JSON** can all export the **Full / Combined map** alongside all breakdown maps). **G6 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G7 has not started.**
+
+- **Full / Combined map export (`js/graph/map-export.js`, `js/app.js`, `css/components.css`):**
+  - Added **`Full / Combined map (N)`** as the first scope button in **`Export reasoning map`** (`openMapExport()`) so **SVG · Editable vector**, **PNG · High-resolution image**, **PDF · Vector print**, and **JSON · Scoped trace data** can all export the complete project map (Site Analysis + all buildings + cross-map relationships).
+  - Added **`Combined scope`** selector when a project has Site nodes and 2+ buildings with nodes: **`Full map — Site + all buildings (N nodes)`** (default) and **`Site + <Building name> (N nodes)`** pairs.
+  - Added swimlane band layout (`bandedPresentationLayout()`), vertical/horizontal cross-band Bézier curves (`crossBandWireGeometry()` + `cubicMidpoint()`), teal cross-map wires (`#0f766e`), midpoint relationship-note pills (`⇄ <note>`), coloured per-card scope tags (teal **`Site`**, violet **`<Building name>`**), **`FULL PROJECT MAP`** / **`COMBINED PROJECT MAP`** badges, and a **`Cross-map`** wire entry in the bottom legend strip (`minWidth: 1080px` when cross-map wires are present).
+  - Filenames save as `<project>-full-map.*` for full project exports and `<project>-combined-<building-slug>-map.*` for `Site + <Building>` pair exports.
+  - Full-map JSON with **`Hide rejected pathways`** unchecked exports the complete unmodified project JSON (`structuredClone(liveState)`); full-map JSON with **`Hide rejected pathways`** checked uses `buildScopedJsonExport(..., { scope: 'full', omitRejected: true })`; `Site + <Building>` pair JSON uses `buildScopedJsonExport(..., { scope: 'combined' })` preserving Site fields, matching buildings, cross-map edges, and `exportMeta.counts.crossMapEdges`.
+- **Dedicated `My Trace` triggers (`js/ui/trace-panel.js`, `js/app.js`, `index.html`):**
+  - Added a **`Full map`** tile (**`Full / Combined map`**) with **`Export full map`** inside top-nav **`My Trace`** → **`Saved workspaces`** (showing node count and `⇄ N cross-map` when cross-map edges exist).
+  - Updated **`Export map · SVG, PNG, PDF and JSON`** (`#exportMapTraceButton`) in **`My Trace`** to open directly on **`Full / Combined map (N)`** with preview auto-generated.
+  - Left D3.1's Workspace **`⇩ Export map`** (`#exportMapButton`), all G4/G5/G5.1 breakdown exports (**`Site Analysis map`**, individual **`Building map`**, **`All buildings`**, **`Multiple buildings (choose)…`**), and **`Export project`** (`openJsonExportModal()`) intact.
+- **Cache-busters & exact files changed (7):** Bumped to `g6-combined-map-export` in `index.html` (`css/components.css`, `js/app.js`) and `js/app.js` (`js/graph/map-export.js`, `js/ui/trace-panel.js`). Exact 7 files changed: `index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_G6_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G6 — Combined Map Export`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G6 (start in top-nav `My Trace`; do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a multi-building test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**) that has Site Analysis nodes, at least 2 buildings with nodes, and at least one cross-map link (with a relationship note if available).
+3. Click top-nav **`My Trace`**. Under **`Saved workspaces`**, confirm the **`Full map`** tile (**`Full / Combined map`**) appears with total node count, `⇄ N cross-map` count (if linked), and the **`Export full map`** button alongside **`Export site map`**, **`Export building map`**, and **`Export all buildings map`**.
+4. Click **`Export full map`**. Confirm you stay in **`My Trace`**, **`Export reasoning map`** opens on **`Full / Combined map (N)`** with **`Combined scope`** set to **`Full map — Site + all buildings (N nodes)`**, and the preview renders automatically with:
+   - **`FULL PROJECT MAP`** badge and top deep-teal bar,
+   - stacked swimlane bands (**`Site Analysis`**, each building, and **`Unassigned`** if present),
+   - teal **`Site`** and violet **`<Building name>`** tags on cards,
+   - teal cross-map wires connecting bands (with `⇄ <note>` midpoint pills for noted links),
+   - bottom legend strip including **`Cross-map`**.
+5. Click **`SVG · Editable vector`**, **`PNG · High-resolution image`**, **`PDF · Vector print`**, and **`JSON · Scoped trace data`**. Confirm SVG, PNG, and JSON download as `<project>-full-map.*` and PDF opens A3 landscape print preview showing the full swimlane map cleanly.
+6. Toggle **`Hide rejected pathways`** off and on, **`Automatically arrange export`** off and on, and **`Include full map title banner & legend`** off and on; confirm the preview updates live each time.
+7. Switch **`Combined scope`** to **`Site + <Building name>`**. Confirm the preview updates to **`COMBINED PROJECT MAP`** with only Site and that building's swimlane band plus cross-map links between them. Export **`SVG`**, **`PNG`**, and **`JSON`** and confirm filenames end in `-combined-<building-slug>-map.*`.
+8. Click **`Site Analysis map (N)`** and **`Building map (N)`** (single building, **`All buildings`**, and **`Multiple buildings (choose)…`**) inside the same modal and confirm all breakdown maps still preview cleanly.
+9. Close **`Export reasoning map`**. Click **`Export map · SVG, PNG, PDF and JSON`** in the top **`My Trace`** toolbar and confirm it opens directly on **`Full / Combined map (N)`** with preview ready.
+10. Click **`Export project`** in the top **`My Trace`** toolbar, confirm **`Full map / project (N)`** (unchecked **`Hide rejected pathways`**) still downloads the complete backup JSON (`tracework-YYYY-MM-DD.json`), then click **`Import saved JSON`** to verify the `-full-map.json` and `-combined-*.json` downloads import as separate copies with **zero structural errors** and **zero Console errors**.
+
+---
+
 # TRACEWORK — G5.1 (31 December 2026)
 
 **G5.1: All Buildings Map & Scoped JSON Export Settings.** Built directly on **G5** (user requested an **All buildings** map export and the same scope settings for **JSON** exports so the whole map is not exported every time). **G5.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G6–G7 have not started.**

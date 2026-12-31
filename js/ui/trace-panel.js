@@ -145,6 +145,10 @@ export function renderTraceDashboard(state){
   if(buildingGroupsWithNodes>=2){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-building">All buildings</span><strong>All buildings</strong><span class="trace-workspace-meta">${buildingNodes.length} node${buildingNodes.length===1?'':'s'} · ${buildingGroupsWithNodes} buildings</span><button type="button" class="secondary-button compact trace-workspace-export-btn is-building" data-export-all-buildings-map="true">Export all buildings map</button></div>`);
   }
+  if(nodes.length){
+    const fullMeta=`${nodes.length} node${nodes.length===1?'':'s'}${crossMapEdges.length?` · ⇄ ${crossMapEdges.length} cross-map`:''}`;
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-combined">Full map</span><strong>Full / Combined map</strong><span class="trace-workspace-meta">${esc(fullMeta)}</span><button type="button" class="secondary-button compact trace-workspace-export-btn is-combined" data-export-combined-map="true">Export full map</button></div>`);
+  }
   if(crossMapEdges.length){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-cross">Cross-map</span><strong>Cross-map relationships</strong><span class="trace-workspace-meta">⇄ ${crossMapEdges.length} saved link${crossMapEdges.length===1?'':'s'}</span></div>`);
   }

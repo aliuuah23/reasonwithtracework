@@ -3187,3 +3187,58 @@ html.tutorial-tour-active{overflow:hidden}
   padding: 1px 5px;
   border-radius: 4px;
 }
+
+/* G6 — Combined / Full Map Export */
+.map-export-scope-btn.is-combined.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+.map-export-scope-btn.is-combined:not(.active):not(:disabled) {
+  background: #e6f4f4;
+  border-color: #6bb5b0;
+  color: #0f5c60;
+}
+.map-export-combined-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f2fbfb;
+  border: 1px solid #99d5d7;
+}
+.map-export-combined-row[hidden] {
+  display: none;
+}
+.map-export-combined-row label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f5c60;
+}
+.map-export-combined-row select {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid #6bb5b0;
+  background: #fff;
+  color: var(--text);
+  font-size: 12px;
+}
+.trace-workspace-badge.is-combined {
+  background: #e6f4f4;
+  color: #0f5c60;
+  border: 1px solid #8cc5c7;
+}
+.trace-workspace-export-btn.is-combined {
+  border-color: #6bb5b0;
+  color: #0f5c60;
+  background: #e6f4f4;
+}
+.trace-workspace-export-btn.is-combined:hover {
+  border-color: #0f766e;
+  background: #d2ecea;
+}

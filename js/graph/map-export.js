@@ -104,6 +104,101 @@ function wireCurve(a,b){
   const dx=Math.max(50,Math.abs(x2-x1)*.45),direction=x2>=x1?1:-1;
   return `M ${x1} ${y1} C ${x1+dx*direction} ${y1}, ${x2-dx*direction} ${y2}, ${x2} ${y2}`;
 }
+function crossBandWireGeometry(a,b){
+  if(a.y+a.h+16<b.y){
+    const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y;
+    const dy=Math.max(42,(y2-y1)*.45);
+    return {d:`M ${x1} ${y1} C ${x1} ${y1+dy}, ${x2} ${y2-dy}, ${x2} ${y2}`,x1,y1,cx1:x1,cy1:y1+dy,cx2:x2,cy2:y2-dy,x2,y2};
+  }
+  if(b.y+b.h+16<a.y){
+    const x1=a.x+a.w/2,y1=a.y,x2=b.x+b.w/2,y2=b.y+b.h;
+    const dy=Math.max(42,(y1-y2)*.45);
+    return {d:`M ${x1} ${y1} C ${x1} ${y1-dy}, ${x2} ${y2+dy}, ${x2} ${y2}`,x1,y1,cx1:x1,cy1:y1-dy,cx2:x2,cy2:y2+dy,x2,y2};
+  }
+  const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2;
+  const dx=Math.max(50,Math.abs(x2-x1)*.45),direction=x2>=x1?1:-1;
+  return {d:`M ${x1} ${y1} C ${x1+dx*direction} ${y1}, ${x2-dx*direction} ${y2}, ${x2} ${y2}`,x1,y1,cx1:x1+dx*direction,cy1:y1,cx2:x2-dx*direction,cy2:y2,x2,y2};
+}
+function cubicMidpoint(x1,y1,cx1,cy1,cx2,cy2,x2,y2){
+  return {
+    x:0.125*x1+0.375*cx1+0.375*cx2+0.125*x2,
+    y:0.125*y1+0.375*cy1+0.375*cy2+0.125*y2
+  };
+}
+function bandedPresentationLayout(nodes,edges,rawById,bandResolver,arrange){
+  const bandMap=new Map();
+  for(const n of nodes){
+    const info=bandResolver?bandResolver(rawById.get(n.id)||n):null;
+    const key=String(info?.key||'default');
+    if(!bandMap.has(key)){
+      bandMap.set(key,{
+        key,
+        label:String(info?.label||'Reasoning'),
+        kind:String(info?.kind||'unassigned'),
+        order:Number.isFinite(info?.order)?info.order:50,
+        nodes:[]
+      });
+    }
+    bandMap.get(key).nodes.push(n);
+  }
+  const bands=[...bandMap.values()].sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label));
+  if(bands.length<2){
+    const placed=arrange?presentationLayout(nodes,edges):nodes;
+    return {nodes:placed,bandsSvg:'',box:boundsFor(placed),nodeBandKey:new Map(nodes.map(n=>[n.id,'single'])),usedBands:false};
+  }
+  const padX=28,padTop=44,padBottom=24,bandGap=48;
+  const nodeBandKey=new Map();
+  const prepared=bands.map(b=>{
+    const idSet=new Set(b.nodes.map(n=>n.id));
+    b.nodes.forEach(n=>nodeBandKey.set(n.id,b.key));
+    const internalEdges=edges.filter(e=>idSet.has(e.source)&&idSet.has(e.target));
+    const localNodes=arrange?presentationLayout(b.nodes,internalEdges):b.nodes;
+    const minX=Math.min(...localNodes.map(n=>n.x));
+    const minY=Math.min(...localNodes.map(n=>n.y));
+    const maxX=Math.max(...localNodes.map(n=>n.x+n.w));
+    const maxY=Math.max(...localNodes.map(n=>n.y+n.h));
+    const contentW=maxX-minX;
+    const contentH=maxY-minY;
+    return {...b,localNodes,minX,minY,localW:contentW+padX*2,localH:contentH+padTop+padBottom};
+  });
+  const commonBandW=Math.max(...prepared.map(b=>b.localW));
+  const placedNodes=[];
+  const bandRects=[];
+  const bandX=48;
+  let bandY=36;
+  const paletteForKind=kind=>{
+    if(kind==='site')return {fill:'#f2fbfb',stroke:'#99d5d7',text:'#0f5c60'};
+    if(kind==='building')return {fill:'#f8f6ff',stroke:'#ccc0f8',text:'#4c33b8'};
+    return {fill:'#f8fafc',stroke:'#cbd5e1',text:'#475569'};
+  };
+  const bandsSvg=prepared.map(b=>{
+    const pal=paletteForKind(b.kind);
+    const y=bandY;
+    const h=b.localH;
+    bandRects.push({x:bandX,y,w:commonBandW,h});
+    b.localNodes.forEach(n=>{
+      placedNodes.push({...n,x:n.x-b.minX+bandX+padX,y:n.y-b.minY+y+padTop});
+    });
+    bandY+=h+bandGap;
+    const title=`${b.label} · ${b.localNodes.length} node${b.localNodes.length===1?'':'s'}`;
+    return `<g>
+      <rect x="${bandX}" y="${y}" width="${commonBandW}" height="${h}" rx="14" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="1.4"/>
+      <text x="${bandX+18}" y="${y+26}" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.2" fill="${pal.text}">${escape(title)}</text>
+    </g>`;
+  }).join('');
+  const outerPad=36;
+  const left=bandX-outerPad;
+  const top=Math.min(...bandRects.map(r=>r.y))-outerPad;
+  const right=bandX+commonBandW+outerPad;
+  const bottom=Math.max(...bandRects.map(r=>r.y+r.h))+outerPad;
+  return {
+    nodes:placedNodes,
+    bandsSvg,
+    box:{left,top,width:right-left,height:bottom-top},
+    nodeBandKey,
+    usedBands:true
+  };
+}
 function renderCardSvg(n){
   if(n.artifactKind){
     const isDrawing=Boolean(n.isDrawingStage);
@@ -114,7 +209,7 @@ function renderCardSvg(n){
     const excerptFill=isDrawing?'#f3dfb8':'#c5d8dc';
     const label=wrapText(n.label,n.w-28,'600 13px Arial').slice(0,3);
     const image=/^data:image\/(?:png|jpeg|webp);base64,/.test(n.imageData||'')?`<image x="12" y="66" width="${n.w-24}" height="${Math.max(75,n.h-112)}" preserveAspectRatio="xMidYMid meet" href="${escape(n.imageData)}"/>`:'';
-    const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="23" text-anchor="end" fill="#c4b5fd" font-size="10" font-weight="700" font-family="Arial">${escape(n.scopeTag)}</text>`:'';
+    const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="23" text-anchor="end" fill="${escape(n.scopeTagDarkColor||'#c4b5fd')}" font-size="10" font-weight="700" font-family="Arial">${escape(n.scopeTag)}</text>`:'';
     return `<g transform="translate(${n.x},${n.y})"><rect width="${n.w}" height="${n.h}" rx="12" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5"/>
     <text x="14" y="23" fill="${headerFill}" font-size="12" font-weight="700" font-family="Arial">${escape(role)}</text>${scopeTag}
     ${textLines(label,14,43,15,'font-family="Arial" font-size="13" fill="#f4f8f8"')}
@@ -126,7 +221,7 @@ function renderCardSvg(n){
   const labelY=24+(role.length-1)*13+25;
   const h=n.h;
   const status=n.rejected?'Rejected':n.locked?'Locked':n.status;
-  const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="${h-12}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#5b46c4">${escape(n.scopeTag)}</text>`:'';
+  const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="${h-12}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="${escape(n.scopeTagColor||'#5b46c4')}">${escape(n.scopeTag)}</text>`:'';
   return `<g transform="translate(${n.x},${n.y})" opacity="${n.rejected?'.54':'1'}">
     <rect width="${n.w}" height="${h}" rx="12" fill="#ffffff" stroke="${c}" stroke-opacity="${n.selected?'.75':'.30'}" stroke-width="${n.selected?2.2:1}"/>
     <rect width="5" height="${h-20}" x="0" y="10" rx="2.5" fill="${c}"/>
@@ -136,7 +231,7 @@ function renderCardSvg(n){
     ${scopeTag}
   </g>`;
 }
-function renderLegendStripSvg(width,y,{hasDrawingStages=false,includeRejected=true}={}){
+function renderLegendStripSvg(width,y,{hasDrawingStages=false,includeRejected=true,hasCrossMap=false}={}){
   const items=[
     ['Input',TYPES.input],
     ['Interpretation',TYPES.interpretation],
@@ -157,6 +252,7 @@ function renderLegendStripSvg(width,y,{hasDrawingStages=false,includeRejected=tr
   const wireItems=[['Active','', '#5b667a', 2.2]];
   wireItems.push(['Provisional','6 4','#64748b',2]);
   if(includeRejected)wireItems.push(['Rejected','3 4','#94a3b8',1.6]);
+  if(hasCrossMap)wireItems.push(['Cross-map','','#0f766e',2.6]);
   const wireParts=wireItems.map(([label,dash,color,sw])=>{
     const estW=Math.ceil(label.length*6.2)+38;
     const part=`<g transform="translate(${cx},${y+23})"><line x1="0" y1="-3" x2="22" y2="-3" stroke="${color}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:''}/><text x="27" y="1" font-family="Arial, sans-serif" font-size="10.5" fill="#475569">${escape(label)}</text></g>`;
@@ -209,7 +305,10 @@ function stateNodeData(rawNodes,roleResolver,scopeTagResolver=null){
     const label=String(n?.label||'').trim()||'Untitled reasoning move';
     const resolved=roleResolver?roleResolver(n):'';
     const role=String(resolved||n?.type||'Node').trim();
-    const scopeTag=scopeTagResolver?String(scopeTagResolver(n)||'').trim():'';
+    const rawTag=scopeTagResolver?scopeTagResolver(n):'';
+    const scopeTag=typeof rawTag==='object'&&rawTag?String(rawTag.label||'').trim():String(rawTag||'').trim();
+    const scopeTagColor=typeof rawTag==='object'&&rawTag&&rawTag.color?String(rawTag.color):'#5b46c4';
+    const scopeTagDarkColor=typeof rawTag==='object'&&rawTag&&rawTag.darkColor?String(rawTag.darkColor):'#c4b5fd';
     const isDrawingStage=Boolean(n?.meta?.drawingStageId);
     const artifactKind=String(n?.meta?.artifactKind||'');
     const w=Math.max(220,Number(n?.meta?.cardWidth)||(artifactKind?320:236));
@@ -225,6 +324,8 @@ function stateNodeData(rawNodes,roleResolver,scopeTagResolver=null){
       label,
       role,
       scopeTag,
+      scopeTagColor,
+      scopeTagDarkColor,
       status:n?.status==='provisional'?'Provisional':n?.status==='rejected'?'Rejected':'',
       x:Number.isFinite(rawX)?rawX:fallbackX,
       y:Number.isFinite(rawY)?rawY:fallbackY,
@@ -257,6 +358,8 @@ export function createStateMapSnapshot({
   emptyMessage='',
   roleResolver=null,
   scopeTagResolver=null,
+  bandResolver=null,
+  crossMapResolver=null,
   signalResolver=null,
   showWireSignals=true
 }={}){
@@ -266,27 +369,55 @@ export function createStateMapSnapshot({
   const nodeIds=new Set(filtered.map(n=>n.id));
   const rawById=new Map(rawNodes.map(n=>[n.id,n]));
   const edgeData=rawEdges.filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target)&&(!omitRejected||e.status!=='rejected'));
-  const nodes=arrange?presentationLayout(filtered,edgeData):filtered;
+  const banded=bandResolver?bandedPresentationLayout(filtered,edgeData,rawById,bandResolver,arrange):null;
+  const nodes=banded?banded.nodes:(arrange?presentationLayout(filtered,edgeData):filtered);
   const byId=new Map(nodes.map(n=>[n.id,n]));
-  const box=boundsFor(nodes);
+  const box=banded?banded.box:boundsFor(nodes);
+  const bandsSvg=banded?banded.bandsSvg:'';
+  const nodeBandKey=banded?banded.nodeBandKey:null;
+  const edgeEntries=edgeData.map(e=>{
+    const srcRaw=rawById.get(e.source),tgtRaw=rawById.get(e.target);
+    const crossInfo=crossMapResolver?crossMapResolver(e,srcRaw,tgtRaw):null;
+    return {e,srcRaw,tgtRaw,isCrossMap:Boolean(crossInfo?.isCrossMap),relationNote:String(crossInfo?.relationNote||'').trim()};
+  });
+  const hasCrossMap=edgeEntries.some(x=>x.isCrossMap);
+  const orderedEdges=[...edgeEntries.filter(x=>!x.isCrossMap),...edgeEntries.filter(x=>x.isCrossMap)];
   const headerH=includeLegend?(subtitle?96:78):66;
   const footerH=includeLegend?54:0;
-  const minWidth=includeLegend?980:0;
+  const minWidth=includeLegend?(hasCrossMap?1080:980):0;
   const width=Math.max(Math.ceil(box.width),minWidth);
   const contentOffsetX=includeLegend && width>Math.ceil(box.width)?Math.round((width-box.width)/2):0;
-  const wires=edgeData.map(e=>{
+  const pillParts=[];
+  const wires=orderedEdges.map(({e,srcRaw,tgtRaw,isCrossMap,relationNote})=>{
     const a=byId.get(e.source),b=byId.get(e.target);
     if(!a||!b)return '';
-    const d=wireCurve(a,b);
+    const diffBand=Boolean(nodeBandKey && nodeBandKey.get(a.id)!==nodeBandKey.get(b.id));
+    const geom=(isCrossMap&&diffBand)?crossBandWireGeometry(a,b):null;
+    const d=geom?geom.d:wireCurve(a,b);
     const status=e.status||'active';
-    const stroke=status==='rejected'?'#94a3b8':status==='provisional'?'#64748b':'#5b667a';
+    const stroke=isCrossMap?(status==='rejected'?'#94a3b8':'#0f766e'):(status==='rejected'?'#94a3b8':status==='provisional'?'#64748b':'#5b667a');
     const dash=status==='provisional'?'7 5':status==='rejected'?'3 4':'';
-    const opacity=status==='rejected'?0.45:status==='provisional'?0.8:0.88;
+    const opacity=status==='rejected'?0.45:isCrossMap?0.92:status==='provisional'?0.8:0.88;
     let sw=2.1;
     if(showWireSignals && signalResolver){
-      const srcRaw=rawById.get(e.source),tgtRaw=rawById.get(e.target);
       const sig=srcRaw&&tgtRaw?signalResolver(srcRaw,tgtRaw):null;
       if(sig?.band)sw=signalStrokeWidth(sig.band);
+    }
+    if(isCrossMap)sw=Math.max(2.4,sw);
+    if(isCrossMap && relationNote){
+      const trimmed=relationNote.length>28?`${relationNote.slice(0,27)}…`:relationNote;
+      const pillText=`⇄ ${trimmed}`;
+      const pillW=Math.max(66,Math.ceil(pillText.length*5.8)+18);
+      const pillH=18;
+      let mid;
+      if(geom){
+        mid=cubicMidpoint(geom.x1,geom.y1,geom.cx1,geom.cy1,geom.cx2,geom.cy2,geom.x2,geom.y2);
+      }else{
+        const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2;
+        const dx=Math.max(50,Math.abs(x2-x1)*.45),direction=x2>=x1?1:-1;
+        mid=cubicMidpoint(x1,y1,x1+dx*direction,y1,x2-dx*direction,y2,x2,y2);
+      }
+      pillParts.push(`<g transform="translate(${Math.round(mid.x)},${Math.round(mid.y)})"><rect x="${-pillW/2}" y="${-pillH/2}" width="${pillW}" height="${pillH}" rx="9" fill="#e6f4f4" stroke="#0f766e" stroke-width="1"/><text x="0" y="3.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#0f5c60">${escape(pillText)}</text></g>`);
     }
     return `<path d="${escape(d)}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
   }).join('');
@@ -298,22 +429,23 @@ export function createStateMapSnapshot({
   const title=String(projectName||'TRACEWORK Reasoning Map');
   const badgeText=String(scopeBadge||'SITE ANALYSIS MAP').toUpperCase();
   const badgeW=Math.max(120,Math.ceil(badgeText.length*6.8)+22);
+  const crossSummary=hasCrossMap?` • ${edgeEntries.filter(x=>x.isCrossMap).length} cross-map`:'';
   const headerSvg=includeLegend
     ?`<rect x="0" y="0" width="${width}" height="4" fill="${escape(scopeAccent)}"/>
       <rect x="32" y="16" width="${badgeW}" height="18" rx="9" fill="${escape(scopeBadgeBg)}" stroke="${escape(scopeAccent)}" stroke-opacity="0.35" stroke-width="1"/>
       <text x="${32+badgeW/2}" y="28.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.4" fill="${escape(scopeBadgeText)}">${escape(badgeText)}</text>
       <text x="32" y="55" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#1e293b">${escape(title)}</text>
       ${subtitle?`<text x="32" y="72" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="${escape(scopeBadgeText)}">${escape(subtitle)}</text>`:''}
-      <text x="32" y="${subtitle?86:70}" font-family="Arial, sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} node${nodes.length===1?'':'s'} • ${edgeData.length} connection${edgeData.length===1?'':'s'}</text>
+      <text x="32" y="${subtitle?86:70}" font-family="Arial, sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} node${nodes.length===1?'':'s'} • ${edgeData.length} connection${edgeData.length===1?'':'s'}${crossSummary}</text>
       <line x1="24" y1="${headerH-4}" x2="${width-24}" y2="${headerH-4}" stroke="#e2e8f0" stroke-width="1"/>`
     :`<text x="32" y="29" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#24283b">${escape(title)}</text>
-      <text x="32" y="48" font-family="Arial,sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(viewLabel)} • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} nodes</text>`;
+      <text x="32" y="48" font-family="Arial,sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(viewLabel)} • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} nodes${crossSummary}</text>`;
   const hasDrawingStages=nodes.some(n=>n.isDrawingStage);
-  const footerSvg=includeLegend?renderLegendStripSvg(width,contentH-footerH,{hasDrawingStages,includeRejected:!omitRejected}):'';
+  const footerSvg=includeLegend?renderLegendStripSvg(width,contentH-footerH,{hasDrawingStages,includeRejected:!omitRejected,hasCrossMap}):'';
   const markup=`<svg xmlns="${SVGNS}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${contentH}" viewBox="0 0 ${width} ${contentH}" role="img" aria-label="${escape(title)} — ${escape(viewLabel)}">
   <rect width="100%" height="100%" fill="#ffffff"/>
   ${headerSvg}
-  <g transform="translate(${-box.left+contentOffsetX},${-box.top+headerH})">${wires}${cards}</g>
+  <g transform="translate(${-box.left+contentOffsetX},${-box.top+headerH})">${bandsSvg}${wires}${cards}${pillParts.join('')}</g>
   ${footerSvg}
   </svg>`;
   return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,nodeIds:nodes.map(n=>n.id),edgeIds:edgeData.map(e=>e.id),viewLabel,title,fileSuffix:fileSuffix||'site-map'};

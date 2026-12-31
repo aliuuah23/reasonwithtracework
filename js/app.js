@@ -4,7 +4,7 @@ import { traceImagePrompt, generatedImagePlate } from './reasoning/trace-image-p
 import { auditProject } from './core/project-audit.js';
 import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=d2.11-final-d2-visual-parity';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
-import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g5-1-all-buildings-json-scope';
+import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF, exportMapJSON, safeExportName } from './graph/map-export.js?v=g6-combined-map-export';
 import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
 import { saveProject, loadProject, listProjects, ensureProject, deleteProject, clearAllProjects, exportProject } from './core/storage.js';
 import { loadOntology, typeLabels } from './core/ontology.js';
@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=g5-1-all-buildings-json-scope';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g6-combined-map-export';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -559,7 +559,7 @@ function bindGlobalEvents(){
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
   $('#exportJsonButton').onclick=()=>openJsonExportModal();
   $('#exportMapButton').onclick=()=>openMapExport();
-  $('#exportMapTraceButton').onclick=()=>openMapExport();
+  $('#exportMapTraceButton').onclick=()=>openMapExport({initialScope:'combined'});
   $('#importJsonButton').onclick=()=>$('#importJsonFile').click();
   $('#importJsonFile').onchange=handleProjectImport;
   $('#projectAuditButton').onclick=openProjectAudit;
@@ -3433,6 +3433,9 @@ function bindTraceDrawingActions(){
   root.querySelectorAll('[data-export-all-buildings-map]').forEach(btn=>{
     btn.onclick=()=>openMapExport({initialScope:'building',initialBuildingId:'__all__'});
   });
+  root.querySelectorAll('[data-export-combined-map]').forEach(btn=>{
+    btn.onclick=()=>openMapExport({initialScope:'combined'});
+  });
 }
 function moveDrawingStage(id,dir){
   const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
@@ -4274,6 +4277,7 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
       if(!h)return false;
       if(scope==='site')return h.projectWorkspace==='site'||referencedHotspotIds.has(h.id);
       if(scope==='building')return h.projectWorkspace!=='site'||referencedHotspotIds.has(h.id);
+      if(scope==='combined')return referencedHotspotIds.has(h.id)||h.projectWorkspace==='site'||(hasBuilding&&h.projectWorkspace!=='site');
       return referencedHotspotIds.has(h.id)||(hasSite&&h.projectWorkspace==='site')||(hasBuilding&&h.projectWorkspace!=='site');
     });
   const originalSiteName=String(liveState.siteName||'').trim();
@@ -4294,6 +4298,26 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
   if(scope==='full'){
     scopeLabel='Full project (rejected hidden)';
     scopeSuffixLabel='Full project';
+  }else if(scope==='combined'){
+    const targets=Array.isArray(buildingTargets)&&buildingTargets.length?buildingTargets:(buildingTarget?[buildingTarget]:[]);
+    namedBuildingIds=new Set(targets.filter(t=>t&&!t.isUnassigned).map(t=>t.id));
+    const keptBuildings=(Array.isArray(cloned.buildings)?cloned.buildings:[]).filter(b=>namedBuildingIds.has(b.id));
+    cloned.buildings=keptBuildings;
+    cloned.projectWorkspace=keptBuildings.length?'building':'site';
+    cloned.activeBuildingId=keptBuildings.some(b=>b.id===liveState.activeBuildingId)?liveState.activeBuildingId:(keptBuildings[0]?.id||null);
+    exportedBuildingIds=keptBuildings.map(b=>b.id);
+    exportedBuildingNames=targets.map(t=>t?.name||'Building Design');
+    if(targets.length===1){
+      const single=targets[0];
+      exportedBuildingId=single&&!single.isUnassigned?single.id:null;
+      exportedBuildingName=single?.name||'Building Design';
+      scopeLabel=viewLabel||`Site + ${exportedBuildingName} — Combined map`;
+      scopeSuffixLabel=`Site + ${exportedBuildingName}`;
+    }else{
+      exportedBuildingName=exportedBuildingNames.join(' + ');
+      scopeLabel=viewLabel||'Combined Project map';
+      scopeSuffixLabel='Combined map';
+    }
   }else if(scope==='site'){
     cloned.projectWorkspace='site';
     cloned.buildings=[];
@@ -4344,6 +4368,7 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
     const dScope=String(item.scope||'project');
     if(scope==='site')return dScope==='site';
     if(scope==='building')return dScope.startsWith('building:')&&namedBuildingIds.has(dScope.slice('building:'.length));
+    if(scope==='combined')return dScope==='site'||dScope==='project'||(dScope.startsWith('building:')&&namedBuildingIds.has(dScope.slice('building:'.length)));
     return (hasSite&&dScope==='site')||(hasBuilding&&dScope.startsWith('building:')&&(cloned.buildings||[]).some(b=>dScope===`building:${b.id}`));
   }).map(item=>item.linkedNodeId&&!nodeIdSet.has(item.linkedNodeId)?{...item,linkedNodeId:null}:item);
   const rawComments=Array.isArray(cloned.comments)?cloned.comments:[];
@@ -4388,6 +4413,11 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
     counts:{
       nodes:exportedNodes.length,
       edges:exportedEdges.length,
+      crossMapEdges:exportedEdges.filter(e=>{
+        const src=exportedNodes.find(n=>n.id===e.source);
+        const tgt=exportedNodes.find(n=>n.id===e.target);
+        return Boolean(src&&tgt&&isSiteNode(cloned,src)!==isSiteNode(cloned,tgt));
+      }).length,
       hotspots:exportedHotspots.length,
       drawingStages:exportedDrawings.length
     }
@@ -4397,12 +4427,14 @@ function buildScopedJsonExport(liveState,{scope,buildingTarget=null,buildingTarg
 function openMapExport({initialScope=null,initialBuildingId=null}={}){
   const state=getState();
   if(!state.nodes?.length){toast('Add a reasoning node before exporting a map.');return;}
-  const siteNodes=(state.nodes||[]).filter(n=>isSiteNode(state,n));
+  const allNodes=Array.isArray(state.nodes)?state.nodes:[];
+  const siteNodes=allNodes.filter(n=>isSiteNode(state,n));
   const buildingTargets=buildingExportTargets(state);
   const nonEmptyTargets=buildingTargets.filter(t=>t.nodes.length>0);
   const totalBuildingNodes=buildingTargets.reduce((sum,t)=>sum+t.nodes.length,0);
   const currentTrace=currentViewTrace(state);
   const hasCurrentNodes=currentTrace.nodes.length>0;
+  const hasCombinedPairs=siteNodes.length>0 && nonEmptyTargets.length>=2;
   if(initialScope==='site' && !siteNodes.length){
     toast('Add at least one Site Analysis node before exporting a Site Analysis map.');
     return;
@@ -4426,9 +4458,12 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
   }else{
     selectedBuildingId=(nonEmptyTargets[0]||buildingTargets[0])?.id||'';
   }
+  let selectedCombinedKey='__full__';
   const multiSelectedIds=new Set(nonEmptyTargets.map(t=>t.id));
   let activeScope='current';
-  if(initialScope==='site'){
+  if(initialScope==='combined'){
+    activeScope='combined';
+  }else if(initialScope==='site'){
     activeScope='site';
   }else if(initialScope==='building'){
     activeScope='building';
@@ -4452,6 +4487,10 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
   const currentDisabledAttr=hasCurrentNodes?'':' disabled title="No nodes are currently visible in Workspace."';
   const siteDisabledAttr=siteNodes.length?'':' disabled title="Add Site Analysis nodes to export a Site Analysis map."';
   const buildingDisabledAttr=totalBuildingNodes?'':' disabled title="Add Building Design nodes to export a Building Design map."';
+  const combinedOptionsHtml=hasCombinedPairs
+    ?`<option value="__full__" selected>Full map — Site + all buildings (${allNodes.length} node${allNodes.length===1?'':'s'})</option>`
+      +nonEmptyTargets.map(t=>`<option value="pair:${escapeHtml(t.id)}">Site + ${escapeHtml(t.name)} (${siteNodes.length+t.nodes.length} node${siteNodes.length+t.nodes.length===1?'':'s'})</option>`).join('')
+    :'';
   const multiBuildingOptionsHtml=nonEmptyTargets.length>=2
     ?`<option value="__all__"${selectedBuildingId==='__all__'?' selected':''}>All buildings (${totalBuildingNodes} node${totalBuildingNodes===1?'':'s'})</option><option value="__multi__"${selectedBuildingId==='__multi__'?' selected':''}>Multiple buildings (choose)…</option>`
     :'';
@@ -4461,9 +4500,14 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
   // map filters, branching history, or any existing workspace state.
   openModal(`<h2 id="modalTitle">Export reasoning map</h2>
     <div class="map-export-scope-bar" role="group" aria-label="Map export scope">
+      <button type="button" class="map-export-scope-btn is-combined${activeScope==='combined'?' active':''}" data-export-scope="combined">Full / Combined map (${allNodes.length})</button>
       <button type="button" class="map-export-scope-btn${activeScope==='current'?' active':''}" data-export-scope="current"${currentDisabledAttr}>Current view</button>
       <button type="button" class="map-export-scope-btn is-site${activeScope==='site'?' active':''}" data-export-scope="site"${siteDisabledAttr}>Site Analysis map (${siteNodes.length})</button>
       <button type="button" class="map-export-scope-btn is-building${activeScope==='building'?' active':''}" data-export-scope="building"${buildingDisabledAttr}>Building map (${totalBuildingNodes})</button>
+    </div>
+    <div class="map-export-combined-row" id="exportCombinedRow"${activeScope==='combined'&&hasCombinedPairs?'':' hidden'}>
+      <label for="exportCombinedSelect">Combined scope</label>
+      <select id="exportCombinedSelect" aria-label="Select full or combined map scope">${combinedOptionsHtml}</select>
     </div>
     <div class="map-export-building-row" id="exportBuildingRow"${activeScope==='building'?'':' hidden'}>
       <label for="exportBuildingSelect">Building</label>
@@ -4494,6 +4538,8 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
     <p class="export-map-note">The preview is the version that will be exported. Hidden branches and auto-arranged positions are <strong>not</strong> deleted or saved back to the project.</p>
     <div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Close</button></div>`,{onOpen:m=>{
     const scopeBtns=[...m.querySelectorAll('[data-export-scope]')];
+    const combinedRow=m.querySelector('#exportCombinedRow');
+    const combinedSelect=m.querySelector('#exportCombinedSelect');
     const buildingRow=m.querySelector('#exportBuildingRow');
     const buildingSelect=m.querySelector('#exportBuildingSelect');
     const buildingChecklist=m.querySelector('#exportBuildingChecklist');
@@ -4507,6 +4553,25 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
     const area=m.querySelector('#exportPreviewArea'),artwork=m.querySelector('#exportPreviewArtwork');
     const status=m.querySelector('#exportPreviewStatus'),choices=[...m.querySelectorAll('[data-map-format]')];
     let preview=null;
+    const resolveCombinedSelection=()=>{
+      if(hasCombinedPairs && selectedCombinedKey.startsWith('pair:')){
+        const bid=selectedCombinedKey.slice('pair:'.length);
+        const target=nonEmptyTargets.find(t=>t.id===bid)||null;
+        if(target){
+          return {isFull:false,pairTarget:target,nodes:[...siteNodes,...target.nodes]};
+        }
+      }
+      return {isFull:true,pairTarget:null,nodes:allNodes};
+    };
+    const countCrossEdges=(liveState,nodeList)=>{
+      const ids=new Set(nodeList.map(n=>n.id));
+      const byId=new Map(nodeList.map(n=>[n.id,n]));
+      return (liveState.edges||[]).filter(e=>{
+        if(!ids.has(e.source)||!ids.has(e.target))return false;
+        const src=byId.get(e.source),tgt=byId.get(e.target);
+        return Boolean(src&&tgt&&isSiteNode(liveState,src)!==isSiteNode(liveState,tgt));
+      }).length;
+    };
     const resolveChosenBuildingTargets=()=>{
       if(selectedBuildingId==='__all__'){
         return {targets:nonEmptyTargets,isAll:nonEmptyTargets.length>1,isMulti:false};
@@ -4524,10 +4589,15 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
         btn.classList.toggle('active',isCurrent);
         btn.setAttribute('aria-pressed',String(isCurrent));
       });
+      if(combinedRow)combinedRow.hidden=!(activeScope==='combined'&&hasCombinedPairs);
       if(buildingRow)buildingRow.hidden=activeScope!=='building';
       if(buildingChecklist)buildingChecklist.hidden=!(activeScope==='building'&&selectedBuildingId==='__multi__');
       if(includeMetaWrap)includeMetaWrap.hidden=activeScope==='current';
-      if(activeScope==='site'){
+      if(activeScope==='combined'){
+        const combo=resolveCombinedSelection();
+        if(includeMetaTitle)includeMetaTitle.textContent=combo.isFull?'Include full map title banner & legend':'Include combined title banner & legend';
+        if(includeMetaDesc)includeMetaDesc.textContent='Add a presentation title block, swimlane bands, and ontology/wire/cross-map legend for boards and slides.';
+      }else if(activeScope==='site'){
         if(includeMetaTitle)includeMetaTitle.textContent='Include site title banner & legend';
         if(includeMetaDesc)includeMetaDesc.textContent=`Add a presentation title block${siteName||siteLocation?' (with Site name/location)':''} and ontology/wire legend for boards and slides.`;
       }else if(activeScope==='building'){
@@ -4536,7 +4606,18 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
         if(includeMetaDesc)includeMetaDesc.textContent=`Add a presentation title block${siteName?' (with Building and Site context)':''} and ontology/wire legend for boards and slides.`;
       }
       if(scopeDesc){
-        if(activeScope==='site'){
+        if(activeScope==='combined'){
+          const liveState=getState();
+          const combo=resolveCombinedSelection();
+          const crossCount=countCrossEdges(liveState,combo.nodes);
+          const crossLine=crossCount?` with <strong>⇄ ${crossCount} cross-map link${crossCount===1?'':'s'}</strong>`:'';
+          const siteLine=siteName?` (Site: <strong>${escapeHtml(siteName)}</strong>)`:'';
+          if(combo.isFull){
+            scopeDesc.innerHTML=`Exports the <strong>full project map</strong> (<strong>${combo.nodes.length} node${combo.nodes.length===1?'':'s'}</strong> across Site Analysis and all buildings)${crossLine}${siteLine} in stacked swimlane bands as SVG, PNG, PDF, or JSON.`;
+          }else{
+            scopeDesc.innerHTML=`Exports <strong>Site + ${escapeHtml(combo.pairTarget.name)}</strong> (<strong>${combo.nodes.length} node${combo.nodes.length===1?'':'s'}</strong>)${crossLine}${siteLine} in stacked swimlane bands as SVG, PNG, PDF, or scoped JSON.`;
+          }
+        }else if(activeScope==='site'){
           const metaLine=siteSubtitle?` (<strong>${escapeHtml(siteSubtitle)}</strong>)`:'';
           scopeDesc.innerHTML=`Exports all <strong>${siteNodes.length} Site Analysis node${siteNodes.length===1?'':'s'}</strong> and internal connections${metaLine} as SVG, PNG, PDF, or scoped JSON without changing your workspace.`;
         }else if(activeScope==='building'){
@@ -4568,7 +4649,58 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
         const roleResolver=n=>frameworkRoleForNode(n,fwId)?.label||n.type||'Node';
         const signalResolver=(src,tgt)=>transitionEvidence(src.type,tgt.type,pilotEvidence);
         let snap;
-        if(activeScope==='site'){
+        if(activeScope==='combined'){
+          const combo=resolveCombinedSelection();
+          const liveBuildings=projectBuildings(liveState);
+          const buildingOrderMap=new Map(liveBuildings.map((b,idx)=>[b.id,idx]));
+          const bandResolver=n=>{
+            if(isSiteNode(liveState,n)){
+              return {key:'site',label:siteName?`Site Analysis — ${siteName}`:'Site Analysis',kind:'site',order:0};
+            }
+            const bid=n?.meta?.buildingId||'';
+            const match=bid?liveBuildings.find(b=>b.id===bid):null;
+            if(match){
+              return {key:`building:${match.id}`,label:match.name||'Untitled building',kind:'building',order:1+(buildingOrderMap.get(match.id)??0)};
+            }
+            return {key:'unassigned',label:'Unassigned (Building Design)',kind:'unassigned',order:999};
+          };
+          const combinedTagResolver=n=>isSiteNode(liveState,n)
+            ?{label:'Site',color:'#0f5c60',darkColor:'#99f6e4'}
+            :{label:buildingLabelForNode(liveState,n),color:'#5b46c4',darkColor:'#c4b5fd'};
+          const crossMapResolver=(e,src,tgt)=>({
+            isCrossMap:Boolean(src&&tgt&&isSiteNode(liveState,src)!==isSiteNode(liveState,tgt)),
+            relationNote:String(e?.meta?.relationNote||'').trim()
+          });
+          const comboSubtitle=combo.isFull
+            ?(siteSubtitleParts.length?`Site + all buildings · ${siteSubtitle}`:'Site Analysis + all buildings')
+            :(siteName?`Site (${siteName}) + ${combo.pairTarget.name}`:`Site + ${combo.pairTarget.name}`);
+          const comboFileSuffix=combo.isFull
+            ?'full-map'
+            :`combined-${buildingFileSuffix(combo.pairTarget).replace(/-map$/,'')}-map`;
+          snap=createStateMapSnapshot({
+            nodes:combo.nodes,
+            edges:liveState.edges||[],
+            projectName:liveState.projectName||'TRACEWORK',
+            viewLabel:combo.isFull?'Full Project Map':`Site + ${combo.pairTarget.name} — Combined Project Map`,
+            frameworkLabel:fwLabel,
+            omitRejected:hide.checked,
+            arrange:arrange.checked,
+            scopeBadge:combo.isFull?'FULL PROJECT MAP':'COMBINED PROJECT MAP',
+            scopeAccent:'#0f766e',
+            scopeBadgeBg:'#e6f4f4',
+            scopeBadgeText:'#0f5c60',
+            subtitle:comboSubtitle,
+            includeLegend:includeMeta.checked,
+            fileSuffix:comboFileSuffix,
+            emptyMessage:'No nodes remain with these export settings. Uncheck Hide rejected pathways.',
+            roleResolver,
+            scopeTagResolver:combinedTagResolver,
+            bandResolver,
+            crossMapResolver,
+            signalResolver,
+            showWireSignals
+          });
+        }else if(activeScope==='site'){
           snap=createStateMapSnapshot({
             nodes:siteNodes,
             edges:liveState.edges||[],
@@ -4655,7 +4787,10 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
         area.hidden=false;preview=snap;
         choices.forEach(button=>button.disabled=false);
         const chosenBuilding=activeScope==='building'?resolveChosenBuildingTargets():null;
-        const scopeText=activeScope==='site'
+        const comboPreview=activeScope==='combined'?resolveCombinedSelection():null;
+        const scopeText=activeScope==='combined'
+          ?(comboPreview?.isFull?'Full project preview':`Site + ${comboPreview?.pairTarget?.name||'Building'} preview`)
+          :activeScope==='site'
           ?'Site Analysis preview'
           :activeScope==='building'
             ?(chosenBuilding?.isAll && chosenBuilding.targets.length>1
@@ -4680,6 +4815,11 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
       if(preview)buildPreview();
       else{status.textContent='No preview generated yet.';}
     });
+    if(combinedSelect)combinedSelect.onchange=()=>{
+      selectedCombinedKey=combinedSelect.value;
+      syncScopeUI();
+      if(preview)buildPreview();
+    };
     if(buildingSelect)buildingSelect.onchange=()=>{
       selectedBuildingId=buildingSelect.value;
       syncScopeUI();
@@ -4715,7 +4855,10 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
       if(fmt==='pdf'){try{exportMapPDF(snap);}catch(err){toast(err.message);}return;}
       button.disabled=true;
       const chosenBuilding=activeScope==='building'?resolveChosenBuildingTargets():null;
-      const scopeLabelToast=activeScope==='site'
+      const comboInfo=activeScope==='combined'?resolveCombinedSelection():null;
+      const scopeLabelToast=activeScope==='combined'
+        ?(comboInfo?.isFull?'Full project ':'Combined ')
+        :activeScope==='site'
         ?'Site Analysis '
         :activeScope==='building'
           ?(chosenBuilding?.isAll && chosenBuilding.targets.length>1
@@ -4729,24 +4872,28 @@ function openMapExport({initialScope=null,initialBuildingId=null}={}){
         else if(fmt==='png')await exportMapPNG(snap,{scale:activeScope==='current'?2:3});
         else if(fmt==='json'){
           const liveState=getState();
-          const scoped=buildScopedJsonExport(liveState,{
-            scope:activeScope,
-            buildingTargets:activeScope==='building'?(chosenBuilding?.targets||[]):null,
-            isAllBuildings:Boolean(activeScope==='building'&&chosenBuilding?.isAll),
-            viewLabel:snap.viewLabel||currentLabel,
-            omitRejected:hide.checked,
-            nodeIds:snap.nodeIds||[],
-            edgeIds:snap.edgeIds||[],
-            fileSuffix:snap.fileSuffix||'map'
-          });
-          exportMapJSON(scoped,`${safeExportName(snap.title)}-${snap.fileSuffix||'map'}.json`);
+          if(activeScope==='combined' && comboInfo?.isFull && !hide.checked){
+            exportMapJSON(structuredClone(liveState),`${safeExportName(snap.title)}-${snap.fileSuffix||'full-map'}.json`);
+          }else{
+            const scoped=buildScopedJsonExport(liveState,{
+              scope:activeScope==='combined'?(comboInfo?.isFull?'full':'combined'):activeScope,
+              buildingTargets:activeScope==='building'?(chosenBuilding?.targets||[]):activeScope==='combined'&&!comboInfo?.isFull?[comboInfo.pairTarget]:null,
+              isAllBuildings:Boolean(activeScope==='building'&&chosenBuilding?.isAll),
+              viewLabel:snap.viewLabel||currentLabel,
+              omitRejected:hide.checked,
+              nodeIds:snap.nodeIds||[],
+              edgeIds:snap.edgeIds||[],
+              fileSuffix:snap.fileSuffix||'map'
+            });
+            exportMapJSON(scoped,`${safeExportName(snap.title)}-${snap.fileSuffix||'map'}.json`);
+          }
         }
         toast(`${scopeLabelToast}${fmt.toUpperCase()} map exported.`);
       }catch(err){toast(`Map export failed: ${err.message}`);}
       finally{button.disabled=false;}
     });
     syncScopeUI();
-    if(initialScope==='site'||initialScope==='building')buildPreview();
+    if(initialScope==='combined'||initialScope==='site'||initialScope==='building')buildPreview();
   }});
 }
 function openJsonExportModal(){
