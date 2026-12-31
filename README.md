@@ -1,3 +1,35 @@
+# TRACEWORK — G4 (31 December 2026)
+
+**G4: Site Map Export.** Built directly on **G3.1** (user passed G3/G3.1 on 31 Dec 2026 and authorised advancing to G4). **G4 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G5–G7 have not started.**
+
+- **Presentation-quality Site Analysis Map export (`js/graph/map-export.js`, `js/app.js`):**
+  - Added `createStateMapSnapshot()` in `js/graph/map-export.js` to render all Site Analysis nodes and internal Site connections straight from project state as vector SVG, high-resolution PNG (`scale: 3`, clamped safely by `8192px` / `24MP` limits), or vector print PDF (A3 landscape).
+  - Exports include a clean presentation header (`SITE ANALYSIS MAP` badge, top teal accent bar, project title, optional `Site: <name> · <location>` subtitle, framework/mode/node/connection count) and an optional bottom ontology + wire status legend strip (`minWidth: 980px` so labels never clip on small maps).
+  - Updated `renderCardSvg()` (shared by both `Current view` and state-based exports) so **`Drawing Stage`** cards render in their warm amber/ochre palette (`#2b2117` / `#e09f3e` / `#fef3c7`) instead of slate-teal **`Image / Reference`**.
+  - Filenames include `-site-map.svg` / `-site-map.png` for Site Analysis exports while preserving `-map.svg` / `-map.png` for **`Current view`**.
+- **Export scope switcher & direct `My Trace` trigger (`js/app.js`, `js/ui/trace-panel.js`, `css/components.css`):**
+  - Added **`Current view`** / **`Site Analysis map (N)`** scope buttons and **`Include site title banner & legend`** toggle inside **`Export reasoning map`** (`openMapExport()`). Automatically defaults to **`Site Analysis map`** when opened from **Site Analysis** workspace or via **`Export site map`**.
+  - Added **`Export site map`** button directly inside the **Site Analysis** tile under top-nav **`My Trace`** → **`Saved workspaces`** (auto-generates the preview on open).
+  - Existing **`Current view`** DOM-based export remains intact.
+- **Exact files changed (7):** `index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G3.1 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_G4_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G4 — Site Map Export`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G4 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**) that has **Site Analysis** nodes (and optionally a **Site name** / **Site location**).
+3. In **Workspace**, switch **Workspace** to **`Site Analysis`** and click **`⇩ Export map`**. Confirm **`Export reasoning map`** opens with **`Site Analysis map (N)`** selected in teal and **`Include site title banner & legend`** checked.
+4. Click **`Preview map`**. Confirm the preview shows the **`SITE ANALYSIS MAP`** badge, top teal bar, project title, `Site: <name> · <location>` subtitle (if filled), all Site Analysis nodes & internal wires (no Building Design nodes), and the bottom ontology/wire legend strip.
+5. Toggle **`Hide rejected pathways`**, **`Automatically arrange export`**, and **`Include site title banner & legend`**; confirm the preview updates live each time.
+6. Click **`SVG · Editable vector`**, **`PNG · High-resolution image`**, and **`PDF · Vector print`**. Confirm SVG and PNG download as `<project>-site-map.svg` / `<project>-site-map.png` (crisp high-res) and PDF opens A3 print preview.
+7. Go to top-nav **`My Trace`** → **`Saved workspaces`** and click **`Export site map`** on the **Site Analysis** tile. Confirm the modal opens directly on **`Site Analysis map (N)`** with preview already rendered.
+8. Switch the modal toggle to **`Current view`** (or open **`⇩ Export map`** from **Building Design**), preview, and confirm existing **`Current view`** export still works with **zero Console errors**.
+
+---
+
 # TRACEWORK — G3.1 (31 December 2026)
 
 **G3.1: Drawing Overlay Resize & Alignment.** Built directly on **G3** (G3 tested by user 31 Dec 2026; resize/alignment and disabled-button styling requested as G3.1). **G3.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G4–G7 have not started.**

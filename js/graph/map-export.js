@@ -39,7 +39,8 @@ function nodeData(root){
       x:el.offsetLeft,y:el.offsetTop,w:Math.max(210,el.offsetWidth||230),
       h:Math.max(92,el.offsetHeight||92,34+wrapText(role,el.offsetWidth-34,'700 11px Arial').length*13+wrapText(label,el.offsetWidth-30,'600 13px Arial').length*19+27),rejected:el.classList.contains('rejected'),
       selected:el.classList.contains('selected'),locked:el.classList.contains('locked'),
-      artifactKind:el.dataset.artifact||'',imageData:el.querySelector('.node-artifact-image')?.getAttribute('src')||'',
+      artifactKind:el.dataset.artifact||'',isDrawingStage:el.dataset.drawingStage==='true'||el.classList.contains('is-drawing-stage'),
+      imageData:el.querySelector('.node-artifact-image')?.getAttribute('src')||'',
       excerpt:el.querySelector('.node-artifact-excerpt')?.textContent||''};
   });
 }
@@ -101,6 +102,64 @@ function wireCurve(a,b){
   const dx=Math.max(50,Math.abs(x2-x1)*.45),direction=x2>=x1?1:-1;
   return `M ${x1} ${y1} C ${x1+dx*direction} ${y1}, ${x2-dx*direction} ${y2}, ${x2} ${y2}`;
 }
+function renderCardSvg(n){
+  if(n.artifactKind){
+    const isDrawing=Boolean(n.isDrawingStage);
+    const role=isDrawing?'Drawing Stage':n.artifactKind==='image-reference'?'Image / Reference':n.artifactKind==='architectural-proposition'?'Architectural Proposition':'Reasoning Summary';
+    const cardFill=isDrawing?'#2b2117':'#1d2730';
+    const cardStroke=isDrawing?'#e09f3e':'#73b5b4';
+    const headerFill=isDrawing?'#fef3c7':'#a5dcda';
+    const excerptFill=isDrawing?'#f3dfb8':'#c5d8dc';
+    const label=wrapText(n.label,n.w-28,'600 13px Arial').slice(0,3);
+    const image=/^data:image\/(?:png|jpeg|webp);base64,/.test(n.imageData||'')?`<image x="12" y="66" width="${n.w-24}" height="${Math.max(75,n.h-112)}" preserveAspectRatio="xMidYMid meet" href="${escape(n.imageData)}"/>`:'';
+    return `<g transform="translate(${n.x},${n.y})"><rect width="${n.w}" height="${n.h}" rx="12" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5"/>
+    <text x="14" y="23" fill="${headerFill}" font-size="12" font-weight="700" font-family="Arial">${escape(role)}</text>
+    ${textLines(label,14,43,15,'font-family="Arial" font-size="13" fill="#f4f8f8"')}
+    ${image||textLines(wrapText(n.excerpt||'Recorded reasoning digest',n.w-26,'12px Arial').slice(0,7),14,92,18,`font-family="Arial" font-size="12" fill="${excerptFill}"`)}</g>`;
+  }
+  const c=TYPES[n.type]||TYPES.note;
+  const label=wrapText(n.label,n.w-30,'600 13px Arial');
+  const role=wrapText(n.role,n.w-34,'700 11px Arial');
+  const labelY=24+(role.length-1)*13+25;
+  const h=n.h;
+  const status=n.rejected?'Rejected':n.locked?'Locked':n.status;
+  return `<g transform="translate(${n.x},${n.y})" opacity="${n.rejected?'.54':'1'}">
+    <rect width="${n.w}" height="${h}" rx="12" fill="#ffffff" stroke="${c}" stroke-opacity="${n.selected?'.75':'.30'}" stroke-width="${n.selected?2.2:1}"/>
+    <rect width="5" height="${h-20}" x="0" y="10" rx="2.5" fill="${c}"/>
+    ${textLines(role,16,22,13,`font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="${c}"`)}
+    ${textLines(label,16,labelY,19,`font-family="Arial, sans-serif" font-weight="600" font-size="13" fill="#1e293b"`)}
+    ${status?`<text x="16" y="${h-12}" font-family="Arial, sans-serif" font-size="10" fill="#697384">${escape(status)}</text>`:''}
+  </g>`;
+}
+function renderLegendStripSvg(width,y,{hasDrawingStages=false,includeRejected=true}={}){
+  const items=[
+    ['Input',TYPES.input],
+    ['Interpretation',TYPES.interpretation],
+    ['Grounding',TYPES.grounding],
+    ['Spatial consequence',TYPES.consequence],
+    ['Evaluation',TYPES.evaluation],
+    ['Goal',TYPES.goal]
+  ];
+  if(hasDrawingStages)items.push(['Drawing Stage','#e09f3e']);
+  let cx=32;
+  const nodeParts=items.map(([label,color])=>{
+    const estW=Math.ceil(label.length*6.2)+26;
+    const part=`<g transform="translate(${cx},${y+23})"><rect width="10" height="10" rx="3" y="-8" fill="${color}"/><text x="15" y="1" font-family="Arial, sans-serif" font-size="10.5" fill="#475569">${escape(label)}</text></g>`;
+    cx+=estW;
+    return part;
+  }).join('');
+  cx+=14;
+  const wireItems=[['Active','', '#5b667a', 2.2]];
+  wireItems.push(['Provisional','6 4','#64748b',2]);
+  if(includeRejected)wireItems.push(['Rejected','3 4','#94a3b8',1.6]);
+  const wireParts=wireItems.map(([label,dash,color,sw])=>{
+    const estW=Math.ceil(label.length*6.2)+38;
+    const part=`<g transform="translate(${cx},${y+23})"><line x1="0" y1="-3" x2="22" y2="-3" stroke="${color}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:''}/><text x="27" y="1" font-family="Arial, sans-serif" font-size="10.5" fill="#475569">${escape(label)}</text></g>`;
+    cx+=estW;
+    return part;
+  }).join('');
+  return `<g><line x1="24" y1="${y}" x2="${width-24}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>${nodeParts}${wireParts}</g>`;
+}
 function svgSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,frameworkLabel,omitRejected=false,arrange=true}){
   const original=nodeData(surface);
   const filtered=omitRejected?original.filter(n=>!n.rejected):original;
@@ -121,30 +180,7 @@ function svgSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,framew
     const opacity=Math.max(.2,Math.min(1,parseFloat(st.opacity)||.85));
     return `<path d="${escape(d)}" fill="none" stroke="${escape(st.stroke&&st.stroke!=='none'?st.stroke:'#798293')}" stroke-width="${width}" opacity="${opacity}"${st.strokeDasharray&&st.strokeDasharray!=='none'?` stroke-dasharray="${escape(st.strokeDasharray)}"`:''}/>`;
   }).join('');
-  const cards=nodes.map(n=>{
-    if(n.artifactKind){
-      const role=n.artifactKind==='image-reference'?'Image / Reference':n.artifactKind==='architectural-proposition'?'Architectural Proposition':'Reasoning Summary';
-      const label=wrapText(n.label,n.w-28,'600 13px Arial').slice(0,3);
-      const image=/^data:image\/(?:png|jpeg|webp);base64,/.test(n.imageData||'')?`<image x="12" y="66" width="${n.w-24}" height="${Math.max(75,n.h-112)}" preserveAspectRatio="xMidYMid meet" href="${escape(n.imageData)}"/>`:'';
-      return `<g transform="translate(${n.x},${n.y})"><rect width="${n.w}" height="${n.h}" rx="12" fill="#1d2730" stroke="#73b5b4" stroke-width="1.5"/>
-      <text x="14" y="23" fill="#a5dcda" font-size="12" font-weight="700" font-family="Arial">${escape(role)}</text>
-      ${textLines(label,14,43,15,'font-family="Arial" font-size="13" fill="#f4f8f8"')}
-      ${image||textLines(wrapText(n.excerpt||'Recorded reasoning digest',n.w-26,'12px Arial').slice(0,7),14,92,18,'font-family="Arial" font-size="12" fill="#c5d8dc"')}</g>`;
-    }
-    const c=TYPES[n.type]||TYPES.note;
-    const label=wrapText(n.label,n.w-30,'600 13px Arial');
-    const role=wrapText(n.role,n.w-34,'700 11px Arial');
-    const labelY=24+(role.length-1)*13+25;
-    const h=n.h;
-    const status=n.rejected?'Rejected':n.locked?'Locked':n.status;
-    return `<g transform="translate(${n.x},${n.y})" opacity="${n.rejected?'.54':'1'}">
-      <rect width="${n.w}" height="${h}" rx="12" fill="#ffffff" stroke="${c}" stroke-opacity="${n.selected?'.75':'.30'}" stroke-width="${n.selected?2.2:1}"/>
-      <rect width="5" height="${h-20}" x="0" y="10" rx="2.5" fill="${c}"/>
-      ${textLines(role,16,22,13,`font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="${c}"`)}
-      ${textLines(label,16,labelY,19,`font-family="Arial, sans-serif" font-weight="600" font-size="13" fill="#1e293b"`)}
-      ${status?`<text x="16" y="${h-12}" font-family="Arial, sans-serif" font-size="10" fill="#697384">${escape(status)}</text>`:''}
-    </g>`;
-  }).join('');
+  const cards=nodes.map(n=>renderCardSvg(n)).join('');
   const contentH=Math.max(height,...nodes.map(n=>n.y+n.h-box.top+48));
   const mode=arrange?'Auto-arranged export':'Current layout';
   const rejection=omitRejected?' • Rejected pathways hidden':'';
@@ -154,13 +190,134 @@ function svgSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,framew
   <text x="32" y="48" font-family="Arial,sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(viewLabel)} • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} nodes</text>
   <g transform="translate(${-box.left},${-box.top+66})">${wires}${cards}</g>
   </svg>`;
-  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,title};
+  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,title,fileSuffix:'map'};
+}
+function signalStrokeWidth(band){
+  if(band==='frequent')return 3.2;
+  if(band==='observed')return 2.5;
+  if(band==='limited')return 1.9;
+  if(band==='unseen')return 1.5;
+  return 2.1;
+}
+function stateNodeData(rawNodes,roleResolver){
+  return rawNodes.map((n,idx)=>{
+    const label=String(n?.label||'').trim()||'Untitled reasoning move';
+    const resolved=roleResolver?roleResolver(n):'';
+    const role=String(resolved||n?.type||'Node').trim();
+    const isDrawingStage=Boolean(n?.meta?.drawingStageId);
+    const artifactKind=String(n?.meta?.artifactKind||'');
+    const w=Math.max(220,Number(n?.meta?.cardWidth)||(artifactKind?320:236));
+    const h=artifactKind
+      ?Math.max(220,Number(n?.meta?.cardHeight)||260)
+      :Math.max(96,36+wrapText(role,w-34,'700 11px Arial').length*13+wrapText(label,w-30,'600 13px Arial').length*19+28);
+    const rawX=Number(n?.x),rawY=Number(n?.y);
+    const fallbackX=(idx%4)*290;
+    const fallbackY=Math.floor(idx/4)*170;
+    return {
+      id:String(n?.id||''),
+      type:String(n?.type||'note'),
+      label,
+      role,
+      status:n?.status==='provisional'?'Provisional':n?.status==='rejected'?'Rejected':'',
+      x:Number.isFinite(rawX)?rawX:fallbackX,
+      y:Number.isFinite(rawY)?rawY:fallbackY,
+      w,h,
+      rejected:n?.status==='rejected',
+      selected:false,
+      locked:Boolean(n?.meta?.locked),
+      artifactKind,
+      isDrawingStage,
+      imageData:String(n?.meta?.imageData||''),
+      excerpt:String(n?.meta?.excerpt||n?.meta?.summary||'')
+    };
+  });
+}
+export function createStateMapSnapshot({
+  nodes:rawNodes=[],
+  edges:rawEdges=[],
+  projectName='',
+  viewLabel='Site Analysis Map',
+  frameworkLabel='TRACEWORK Grammar',
+  omitRejected=false,
+  arrange=true,
+  scopeBadge='SITE ANALYSIS MAP',
+  scopeAccent='#0d7377',
+  scopeBadgeBg='#e6f4f4',
+  scopeBadgeText='#0f5c60',
+  subtitle='',
+  includeLegend=true,
+  fileSuffix='site-map',
+  roleResolver=null,
+  signalResolver=null,
+  showWireSignals=true
+}={}){
+  const original=stateNodeData(rawNodes,roleResolver);
+  const filtered=omitRejected?original.filter(n=>!n.rejected):original;
+  if(!filtered.length)throw Error('No Site Analysis nodes remain with these export settings. Uncheck Hide rejected pathways.');
+  const nodeIds=new Set(filtered.map(n=>n.id));
+  const rawById=new Map(rawNodes.map(n=>[n.id,n]));
+  const edgeData=rawEdges.filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target)&&(!omitRejected||e.status!=='rejected'));
+  const nodes=arrange?presentationLayout(filtered,edgeData):filtered;
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const box=boundsFor(nodes);
+  const headerH=includeLegend?(subtitle?96:78):66;
+  const footerH=includeLegend?54:0;
+  const minWidth=includeLegend?980:0;
+  const width=Math.max(Math.ceil(box.width),minWidth);
+  const contentOffsetX=includeLegend && width>Math.ceil(box.width)?Math.round((width-box.width)/2):0;
+  const wires=edgeData.map(e=>{
+    const a=byId.get(e.source),b=byId.get(e.target);
+    if(!a||!b)return '';
+    const d=wireCurve(a,b);
+    const status=e.status||'active';
+    const stroke=status==='rejected'?'#94a3b8':status==='provisional'?'#64748b':'#5b667a';
+    const dash=status==='provisional'?'7 5':status==='rejected'?'3 4':'';
+    const opacity=status==='rejected'?0.45:status==='provisional'?0.8:0.88;
+    let sw=2.1;
+    if(showWireSignals && signalResolver){
+      const srcRaw=rawById.get(e.source),tgtRaw=rawById.get(e.target);
+      const sig=srcRaw&&tgtRaw?signalResolver(srcRaw,tgtRaw):null;
+      if(sig?.band)sw=signalStrokeWidth(sig.band);
+    }
+    return `<path d="${escape(d)}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+  }).join('');
+  const cards=nodes.map(n=>renderCardSvg(n)).join('');
+  const graphBottom=Math.max(Math.ceil(box.height),...nodes.map(n=>n.y+n.h-box.top+48));
+  const contentH=graphBottom+headerH+footerH;
+  const mode=arrange?'Auto-arranged export':'Saved layout';
+  const rejection=omitRejected?' • Rejected pathways hidden':'';
+  const title=String(projectName||'TRACEWORK Site Analysis Map');
+  const badgeText=String(scopeBadge||'SITE ANALYSIS MAP').toUpperCase();
+  const badgeW=Math.max(120,Math.ceil(badgeText.length*6.8)+22);
+  const headerSvg=includeLegend
+    ?`<rect x="0" y="0" width="${width}" height="4" fill="${escape(scopeAccent)}"/>
+      <rect x="32" y="16" width="${badgeW}" height="18" rx="9" fill="${escape(scopeBadgeBg)}" stroke="${escape(scopeAccent)}" stroke-opacity="0.35" stroke-width="1"/>
+      <text x="${32+badgeW/2}" y="28.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.4" fill="${escape(scopeBadgeText)}">${escape(badgeText)}</text>
+      <text x="32" y="55" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#1e293b">${escape(title)}</text>
+      ${subtitle?`<text x="32" y="72" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="${escape(scopeBadgeText)}">${escape(subtitle)}</text>`:''}
+      <text x="32" y="${subtitle?86:70}" font-family="Arial, sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} node${nodes.length===1?'':'s'} • ${edgeData.length} connection${edgeData.length===1?'':'s'}</text>
+      <line x1="24" y1="${headerH-4}" x2="${width-24}" y2="${headerH-4}" stroke="#e2e8f0" stroke-width="1"/>`
+    :`<text x="32" y="29" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#24283b">${escape(title)}</text>
+      <text x="32" y="48" font-family="Arial,sans-serif" font-size="11" fill="#64748b">TRACEWORK • ${escape(viewLabel)} • ${escape(frameworkLabel)} • ${mode}${rejection} • ${nodes.length} nodes</text>`;
+  const hasDrawingStages=nodes.some(n=>n.isDrawingStage);
+  const footerSvg=includeLegend?renderLegendStripSvg(width,contentH-footerH,{hasDrawingStages,includeRejected:!omitRejected}):'';
+  const markup=`<svg xmlns="${SVGNS}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${contentH}" viewBox="0 0 ${width} ${contentH}" role="img" aria-label="${escape(title)} — ${escape(viewLabel)}">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  ${headerSvg}
+  <g transform="translate(${-box.left+contentOffsetX},${-box.top+headerH})">${wires}${cards}</g>
+  ${footerSvg}
+  </svg>`;
+  return {svg:markup,width,height:contentH,count:nodes.length,hiddenCount:original.length-filtered.length,wireCount:edgeData.length,title,fileSuffix:fileSuffix||'site-map'};
 }
 export function createMapSnapshot({surface,edges,projectEdges=[],projectName,viewLabel,frameworkLabel,omitRejected=false,arrange=true}){
   return svgSnapshot({surface,edges,projectEdges,projectName,viewLabel,frameworkLabel,omitRejected,arrange});
 }
-export function exportMapSVG(snap){saveBlob(new Blob([snap.svg],{type:'image/svg+xml;charset=utf-8'}),safeName(snap.title)+'-map.svg');}
+export function exportMapSVG(snap){
+  const suffix=snap.fileSuffix||'map';
+  saveBlob(new Blob([snap.svg],{type:'image/svg+xml;charset=utf-8'}),`${safeName(snap.title)}-${suffix}.svg`);
+}
 export async function exportMapPNG(snap,{scale=2}={}){
+  const suffix=snap.fileSuffix||'map';
   let k=Math.min(scale,8192/Math.max(snap.width,snap.height),Math.sqrt(24_000_000/(snap.width*snap.height)));
   k=Math.max(.1,k);
   const canvas=document.createElement('canvas');canvas.width=Math.round(snap.width*k);canvas.height=Math.round(snap.height*k);
@@ -170,7 +327,7 @@ export async function exportMapPNG(snap,{scale=2}={}){
     const img=new Image();img.decoding='sync';await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('SVG could not be rendered into PNG.'));img.src=url;});
     ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-    if(!blob)throw Error('PNG generation failed.');saveBlob(blob,safeName(snap.title)+'-map.png');
+    if(!blob)throw Error('PNG generation failed.');saveBlob(blob,`${safeName(snap.title)}-${suffix}.png`);
   }finally{URL.revokeObjectURL(url);}
 }
 export function exportMapPDF(snap){

@@ -2991,3 +2991,62 @@ html.tutorial-tour-active{overflow:hidden}
     grid-template-columns: 1fr;
   }
 }
+
+/* G4 — Site Map Export scope switcher & My Trace export trigger */
+.map-export-scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+.map-export-scope-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-soft, #f8fafc);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.map-export-scope-btn:hover:not(:disabled) {
+  border-color: var(--accent, #4f46e5);
+}
+.map-export-scope-btn.active {
+  background: var(--accent, #4f46e5);
+  border-color: var(--accent, #4f46e5);
+  color: #fff;
+}
+.map-export-scope-btn.is-site.active {
+  background: #0d7377;
+  border-color: #0d7377;
+  color: #fff;
+}
+.map-export-scope-btn.is-site:not(.active):not(:disabled) {
+  background: #e6f4f4;
+  border-color: #8cc5c7;
+  color: #0f5c60;
+}
+.map-export-scope-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+.trace-workspace-export-btn {
+  margin-top: 6px;
+  align-self: flex-start;
+  justify-self: start;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-color: #8cc5c7;
+  color: #0f5c60;
+  background: #e6f4f4;
+}
+.trace-workspace-export-btn:hover {
+  border-color: #0d7377;
+  background: #d5ecec;
+}

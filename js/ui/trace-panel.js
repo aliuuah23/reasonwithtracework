@@ -129,7 +129,8 @@ export function renderTraceDashboard(state){
   if(hasSiteData){
     const parts=[`${siteNodes.length} node${siteNodes.length===1?'':'s'}`];
     if(filledSiteFields)parts.push(`${filledSiteFields}/3 site fields`);
-    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-site">Site Analysis</span><strong>${esc(siteName||'Site Analysis')}</strong>${siteLocation?`<span class="trace-workspace-meta">${esc(siteLocation)}</span>`:''}<span class="trace-workspace-meta">${esc(parts.join(' · '))}</span></div>`);
+    const exportBtn=siteNodes.length?`<button type="button" class="secondary-button compact trace-workspace-export-btn" data-export-site-map="true">Export site map</button>`:'';
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-site">Site Analysis</span><strong>${esc(siteName||'Site Analysis')}</strong>${siteLocation?`<span class="trace-workspace-meta">${esc(siteLocation)}</span>`:''}<span class="trace-workspace-meta">${esc(parts.join(' · '))}</span>${exportBtn}</div>`);
   }
   for(const b of buildings){
     const count=buildingNodes.filter(n=>n.meta?.buildingId===b.id).length;

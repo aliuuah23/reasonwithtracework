@@ -4,7 +4,7 @@ import { traceImagePrompt, generatedImagePlate } from './reasoning/trace-image-p
 import { auditProject } from './core/project-audit.js';
 import { supportedOptions, aggregateFormOptions, makePropositionSpec, renderPropositionSVG, propositionMarkdown } from './reasoning/architectural-propositions.js?v=d2.11-final-d2-visual-parity';
 import { startSuggestions, nextSuggestions, compareFrameworkReadings, decisionDigest, decisionBrief } from './reasoning/framework-intelligence.js?v=d2.13-framework-prompts';
-import { createMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF } from './graph/map-export.js?v=d2.13-image-export';
+import { createMapSnapshot, createStateMapSnapshot, exportMapSVG, exportMapPNG, exportMapPDF } from './graph/map-export.js?v=g4-site-map-export';
 import { getState, resetState, replaceState, patchState, updateState as updateBaseState, subscribe, logEvent } from './core/state.js';
 import { saveProject, loadProject, listProjects, ensureProject, deleteProject, clearAllProjects, exportProject } from './core/storage.js';
 import { loadOntology, typeLabels } from './core/ontology.js';
@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=g3-drawing-overlays';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g4-site-map-export';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -558,7 +558,7 @@ function bindGlobalEvents(){
   $('#zoomInButton').onclick=()=>zoomTo(canvasZoom+.1);
   $('#pathwaySearch').addEventListener('input',e=>renderPathwayCards(e.target.value));
   $('#exportJsonButton').onclick=()=>{flushProjectSave({withViewport:true});exportProject(getState());toast('Project exported.');};
-  $('#exportMapButton').onclick=openMapExport;
+  $('#exportMapButton').onclick=()=>openMapExport();
   $('#exportMapTraceButton').onclick=()=>{showView('workspace');openMapExport();};
   $('#importJsonButton').onclick=()=>$('#importJsonFile').click();
   $('#importJsonFile').onchange=handleProjectImport;
@@ -3424,6 +3424,9 @@ function bindTraceDrawingActions(){
   root.querySelectorAll('[data-delete-drawing]').forEach(btn=>{
     btn.onclick=()=>deleteDrawingStage(btn.dataset.deleteDrawing);
   });
+  root.querySelectorAll('[data-export-site-map]').forEach(btn=>{
+    btn.onclick=()=>openMapExport({initialScope:'site'});
+  });
 }
 function moveDrawingStage(id,dir){
   const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
@@ -4200,20 +4203,46 @@ function confirmResetLocalData(){
   }});
 }
 
-function openMapExport(){
-  if(!getState().nodes?.length){toast('Add a reasoning node before exporting a map.');return;}
-  const label=workspaceMapMode==='aggregate'
+function openMapExport({initialScope=null}={}){
+  const state=getState();
+  if(!state.nodes?.length){toast('Add a reasoning node before exporting a map.');return;}
+  const siteNodes=(state.nodes||[]).filter(n=>isSiteNode(state,n));
+  const hasRenderedCanvas=Boolean(els.graphSurface && els.graphSurface.querySelectorAll('.graph-node').length>0);
+  if(initialScope==='site' && !siteNodes.length){
+    toast('Add at least one Site Analysis node before exporting a Site Analysis map.');
+    return;
+  }
+  const currentLabel=workspaceMapMode==='aggregate'
     ?`Aggregate ${aggregateArrangeBlend===100?'Arrange':'Original'} Map`
     :workspaceMapMode==='workspace'
       ?`Field ${aggregateArrangeBlend===100?'Arrange':'Original'} Map`
       :`${focusPathRootId?'Focus Path':'Focus Map'} · ${focusArrangeMode?'Arrange':'Original'}`;
+  let activeScope='current';
+  if(initialScope==='site'){
+    activeScope='site';
+  }else if(effectiveProjectWorkspace(state)==='site' && siteNodes.length>0){
+    activeScope='site';
+  }else if(!hasRenderedCanvas && siteNodes.length>0){
+    activeScope='site';
+  }
+  const siteName=String(state.siteName||'').trim();
+  const siteLocation=String(state.siteLocation||'').trim();
+  const siteSubtitleParts=[siteName,siteLocation].filter(Boolean);
+  const siteSubtitle=siteSubtitleParts.length?`Site: ${siteSubtitleParts.join(' · ')}`:'';
+  const currentDisabledAttr=hasRenderedCanvas?'':' disabled title="Switch to Workspace first to export the current canvas view."';
+  const siteDisabledAttr=siteNodes.length?'':' disabled title="Add Site Analysis nodes to export a Site Analysis map."';
   // Preview uses a separate SVG snapshot; it does not change saved node positions,
   // map filters, branching history, or any existing workspace state.
   openModal(`<h2 id="modalTitle">Export reasoning map</h2>
-    <p>Choose what the exported map includes, then preview the <strong>${escapeHtml(label)}</strong> before downloading. For all pathways, first switch to Aggregate Map → Show all.</p>
+    <div class="map-export-scope-bar" role="group" aria-label="Map export scope">
+      <button type="button" class="map-export-scope-btn${activeScope==='current'?' active':''}" data-export-scope="current"${currentDisabledAttr}>Current view</button>
+      <button type="button" class="map-export-scope-btn is-site${activeScope==='site'?' active':''}" data-export-scope="site"${siteDisabledAttr}>Site Analysis map (${siteNodes.length})</button>
+    </div>
+    <p id="exportScopeDesc"></p>
     <div class="map-export-options">
       <label class="map-export-toggle"><input type="checkbox" id="exportHideRejected" checked><span><strong>Hide rejected pathways</strong><small>Leave rejected reasoning in the TRACEWORK project; exclude it from this export only.</small></span></label>
       <label class="map-export-toggle"><input type="checkbox" id="exportAutoArrange" checked><span><strong>Automatically arrange export</strong><small>Create a clean, connected presentation layout without moving your saved nodes.</small></span></label>
+      <label class="map-export-toggle" id="exportIncludeMetaWrap"><input type="checkbox" id="exportIncludeMeta" checked><span><strong>Include site title banner &amp; legend</strong><small>Add a presentation title block${siteName||siteLocation?' (with Site name/location)':''} and ontology/wire legend for boards and slides.</small></span></label>
     </div>
     <div class="map-export-preview-actions"><button class="primary-button compact" id="exportPreviewButton" type="button">Preview map</button><span id="exportPreviewStatus" role="status">No preview generated yet.</span></div>
     <div class="map-export-preview" id="exportPreviewArea" hidden><div id="exportPreviewArtwork" class="map-export-preview-artwork"></div></div>
@@ -4222,41 +4251,97 @@ function openMapExport(){
     <button type="button" class="secondary-button export-map-choice" data-map-format="pdf" disabled><strong>PDF · Vector print</strong><small>A3 landscape, choose Save as PDF in Chrome</small></button></div>
     <p class="export-map-note">The preview is the version that will be exported. Hidden branches and auto-arranged positions are <strong>not</strong> deleted or saved back to the project.</p>
     <div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Close</button></div>`,{onOpen:m=>{
+    const scopeBtns=[...m.querySelectorAll('[data-export-scope]')];
+    const scopeDesc=m.querySelector('#exportScopeDesc');
     const hide=m.querySelector('#exportHideRejected'),arrange=m.querySelector('#exportAutoArrange');
+    const includeMeta=m.querySelector('#exportIncludeMeta'),includeMetaWrap=m.querySelector('#exportIncludeMetaWrap');
     const area=m.querySelector('#exportPreviewArea'),artwork=m.querySelector('#exportPreviewArtwork');
     const status=m.querySelector('#exportPreviewStatus'),choices=[...m.querySelectorAll('[data-map-format]')];
     let preview=null;
+    const syncScopeUI=()=>{
+      scopeBtns.forEach(btn=>{
+        const isCurrent=btn.dataset.exportScope===activeScope;
+        btn.classList.toggle('active',isCurrent);
+        btn.setAttribute('aria-pressed',String(isCurrent));
+      });
+      if(includeMetaWrap)includeMetaWrap.hidden=activeScope!=='site';
+      if(scopeDesc){
+        if(activeScope==='site'){
+          const metaLine=siteSubtitle?` (<strong>${escapeHtml(siteSubtitle)}</strong>)`:'';
+          scopeDesc.innerHTML=`Exports all <strong>${siteNodes.length} Site Analysis node${siteNodes.length===1?'':'s'}</strong> and internal connections${metaLine} as a presentation-ready map without changing your workspace.`;
+        }else{
+          scopeDesc.innerHTML=`Choose what the exported map includes, then preview the <strong>${escapeHtml(currentLabel)}</strong> before downloading. For all pathways, first switch to Aggregate Map → Show all.`;
+        }
+      }
+    };
     const buildPreview=()=>{
       try{
-        const snap=createMapSnapshot({
-          surface:els.graphSurface,edges:els.graphEdges,projectEdges:getState().edges||[],
-          projectName:getState().projectName,viewLabel:label,frameworkLabel:getFramework(getState().frameworkId).label,
-          omitRejected:hide.checked,arrange:arrange.checked
-        });
+        const liveState=getState();
+        const fwId=liveState.frameworkId||'tracework';
+        const fwLabel=getFramework(fwId).label;
+        const snap=activeScope==='site'
+          ?createStateMapSnapshot({
+            nodes:siteNodes,
+            edges:liveState.edges||[],
+            projectName:liveState.projectName||'TRACEWORK',
+            viewLabel:'Site Analysis Map',
+            frameworkLabel:fwLabel,
+            omitRejected:hide.checked,
+            arrange:arrange.checked,
+            scopeBadge:'SITE ANALYSIS MAP',
+            subtitle:siteSubtitle,
+            includeLegend:includeMeta.checked,
+            fileSuffix:'site-map',
+            roleResolver:n=>frameworkRoleForNode(n,fwId)?.label||n.type||'Node',
+            signalResolver:(src,tgt)=>transitionEvidence(src.type,tgt.type,pilotEvidence),
+            showWireSignals
+          })
+          :createMapSnapshot({
+            surface:els.graphSurface,edges:els.graphEdges,projectEdges:liveState.edges||[],
+            projectName:liveState.projectName,viewLabel:currentLabel,frameworkLabel:fwLabel,
+            omitRejected:hide.checked,arrange:arrange.checked
+          });
         // SVG content is generated from escaped node labels and trusted CSS colours.
         artwork.innerHTML=snap.svg;
         area.hidden=false;preview=snap;
         choices.forEach(button=>button.disabled=false);
-        status.textContent=`Preview ready: ${snap.count} nodes, ${snap.wireCount} connections${snap.hiddenCount?`, ${snap.hiddenCount} rejected nodes hidden`:''}.`;
+        const scopeText=activeScope==='site'?'Site Analysis preview':'Preview';
+        status.textContent=`${scopeText} ready: ${snap.count} nodes, ${snap.wireCount} connections${snap.hiddenCount?`, ${snap.hiddenCount} rejected nodes hidden`:''}.`;
       }catch(err){
         preview=null;artwork.innerHTML='';area.hidden=true;
         choices.forEach(button=>button.disabled=true);
         status.textContent=err.message||'Could not preview map.';
       }
     };
+    scopeBtns.forEach(btn=>btn.onclick=()=>{
+      if(btn.disabled)return;
+      const next=btn.dataset.exportScope;
+      if(next===activeScope)return;
+      activeScope=next;
+      syncScopeUI();
+      if(preview)buildPreview();
+      else{status.textContent='No preview generated yet.';}
+    });
     m.querySelector('#exportPreviewButton').onclick=buildPreview;
     // A changed option never exports a stale preview.
     hide.onchange=()=>{if(preview)buildPreview();};
     arrange.onchange=()=>{if(preview)buildPreview();};
+    if(includeMeta)includeMeta.onchange=()=>{if(preview)buildPreview();};
     choices.forEach(button=>button.onclick=async()=>{
       if(!preview)return;
       const fmt=button.dataset.mapFormat,snap=preview;
       if(fmt==='pdf'){try{exportMapPDF(snap);}catch(err){toast(err.message);}return;}
       button.disabled=true;
-      try{if(fmt==='svg')exportMapSVG(snap);else await exportMapPNG(snap);toast(`${fmt.toUpperCase()} map exported.`);}
-      catch(err){toast(`Map export failed: ${err.message}`);}
+      const pngScale=activeScope==='site'?3:2;
+      try{
+        if(fmt==='svg')exportMapSVG(snap);
+        else await exportMapPNG(snap,{scale:pngScale});
+        toast(`${activeScope==='site'?'Site Analysis ':''}${fmt.toUpperCase()} map exported.`);
+      }catch(err){toast(`Map export failed: ${err.message}`);}
       finally{button.disabled=false;}
     });
+    syncScopeUI();
+    if(initialScope==='site')buildPreview();
   }});
 }
 function openProjectAudit(){
