@@ -114,8 +114,9 @@ function renderCardSvg(n){
     const excerptFill=isDrawing?'#f3dfb8':'#c5d8dc';
     const label=wrapText(n.label,n.w-28,'600 13px Arial').slice(0,3);
     const image=/^data:image\/(?:png|jpeg|webp);base64,/.test(n.imageData||'')?`<image x="12" y="66" width="${n.w-24}" height="${Math.max(75,n.h-112)}" preserveAspectRatio="xMidYMid meet" href="${escape(n.imageData)}"/>`:'';
+    const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="23" text-anchor="end" fill="#c4b5fd" font-size="10" font-weight="700" font-family="Arial">${escape(n.scopeTag)}</text>`:'';
     return `<g transform="translate(${n.x},${n.y})"><rect width="${n.w}" height="${n.h}" rx="12" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5"/>
-    <text x="14" y="23" fill="${headerFill}" font-size="12" font-weight="700" font-family="Arial">${escape(role)}</text>
+    <text x="14" y="23" fill="${headerFill}" font-size="12" font-weight="700" font-family="Arial">${escape(role)}</text>${scopeTag}
     ${textLines(label,14,43,15,'font-family="Arial" font-size="13" fill="#f4f8f8"')}
     ${image||textLines(wrapText(n.excerpt||'Recorded reasoning digest',n.w-26,'12px Arial').slice(0,7),14,92,18,`font-family="Arial" font-size="12" fill="${excerptFill}"`)}</g>`;
   }
@@ -125,12 +126,14 @@ function renderCardSvg(n){
   const labelY=24+(role.length-1)*13+25;
   const h=n.h;
   const status=n.rejected?'Rejected':n.locked?'Locked':n.status;
+  const scopeTag=n.scopeTag?`<text x="${n.w-14}" y="${h-12}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#5b46c4">${escape(n.scopeTag)}</text>`:'';
   return `<g transform="translate(${n.x},${n.y})" opacity="${n.rejected?'.54':'1'}">
     <rect width="${n.w}" height="${h}" rx="12" fill="#ffffff" stroke="${c}" stroke-opacity="${n.selected?'.75':'.30'}" stroke-width="${n.selected?2.2:1}"/>
     <rect width="5" height="${h-20}" x="0" y="10" rx="2.5" fill="${c}"/>
     ${textLines(role,16,22,13,`font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="${c}"`)}
     ${textLines(label,16,labelY,19,`font-family="Arial, sans-serif" font-weight="600" font-size="13" fill="#1e293b"`)}
     ${status?`<text x="16" y="${h-12}" font-family="Arial, sans-serif" font-size="10" fill="#697384">${escape(status)}</text>`:''}
+    ${scopeTag}
   </g>`;
 }
 function renderLegendStripSvg(width,y,{hasDrawingStages=false,includeRejected=true}={}){
@@ -201,11 +204,12 @@ function signalStrokeWidth(band){
   if(band==='unseen')return 1.5;
   return 2.1;
 }
-function stateNodeData(rawNodes,roleResolver){
+function stateNodeData(rawNodes,roleResolver,scopeTagResolver=null){
   return rawNodes.map((n,idx)=>{
     const label=String(n?.label||'').trim()||'Untitled reasoning move';
     const resolved=roleResolver?roleResolver(n):'';
     const role=String(resolved||n?.type||'Node').trim();
+    const scopeTag=scopeTagResolver?String(scopeTagResolver(n)||'').trim():'';
     const isDrawingStage=Boolean(n?.meta?.drawingStageId);
     const artifactKind=String(n?.meta?.artifactKind||'');
     const w=Math.max(220,Number(n?.meta?.cardWidth)||(artifactKind?320:236));
@@ -220,6 +224,7 @@ function stateNodeData(rawNodes,roleResolver){
       type:String(n?.type||'note'),
       label,
       role,
+      scopeTag,
       status:n?.status==='provisional'?'Provisional':n?.status==='rejected'?'Rejected':'',
       x:Number.isFinite(rawX)?rawX:fallbackX,
       y:Number.isFinite(rawY)?rawY:fallbackY,
@@ -251,10 +256,11 @@ export function createStateMapSnapshot({
   fileSuffix='site-map',
   emptyMessage='',
   roleResolver=null,
+  scopeTagResolver=null,
   signalResolver=null,
   showWireSignals=true
 }={}){
-  const original=stateNodeData(rawNodes,roleResolver);
+  const original=stateNodeData(rawNodes,roleResolver,scopeTagResolver);
   const filtered=omitRejected?original.filter(n=>!n.rejected):original;
   if(!filtered.length)throw Error(emptyMessage||'No nodes remain with these export settings. Uncheck Hide rejected pathways.');
   const nodeIds=new Set(filtered.map(n=>n.id));

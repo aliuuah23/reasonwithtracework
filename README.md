@@ -1,3 +1,39 @@
+# TRACEWORK — G5.1 (31 December 2026)
+
+**G5.1: All Buildings Map & Scoped JSON Export Settings.** Built directly on **G5** (user requested an **All buildings** map export and the same scope settings for **JSON** exports so the whole map is not exported every time). **G5.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G6–G7 have not started.**
+
+- **All buildings & multiple buildings map export (`js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `css/components.css`):**
+  - Extended **`Building`** dropdown inside **`Export reasoning map`** (`openMapExport()`) with **`All buildings (N nodes)`** and **`Multiple buildings (choose)…`** (with checkboxes, **`Select all`**, and **`Clear`**) whenever 2+ buildings (including **`Unassigned (Building Design)`**) have nodes.
+  - Added optional `scopeTagResolver` to `stateNodeData()` / `createStateMapSnapshot()` so multi-building and all-buildings SVG/PNG/PDF exports label every card with its building name (bottom-right violet tag on reasoning cards, top-right tag on artifact cards).
+  - Exports use **`ALL BUILDINGS MAP`** / **`SELECTED BUILDINGS MAP`** badges, dynamic `All buildings (...) · Site: ...` / `Buildings: ... · Site: ...` subtitles, and `-all-buildings-map.*` / `-selected-buildings-map.*` filenames (internal connections only; single-building exports remain unchanged).
+  - Added an **`All buildings`** tile with **`Export all buildings map`** inside top-nav **`My Trace`** → **`Saved workspaces`** when 2+ buildings have nodes.
+- **Scoped JSON export settings on `Export project` (`js/app.js`, `css/components.css`):**
+  - Clicking **`Export project`** (`#exportJsonButton`) in top-nav **`My Trace`** now opens **`Export JSON data`** (`openJsonExportModal()`) with four scope choices: **`Full map / project (N)`**, **`Site Analysis (N)`**, **`All buildings (N)`**, and **`Select buildings`** (checkbox list with **`Select all`** / **`Clear`**).
+  - Includes **`Hide rejected pathways`** (unchecked by default so full backups remain intact unless opted in), live node/connection count summary, and exact filename preview.
+  - Upgraded `buildScopedJsonExport()` to handle `scope: 'full'` (with optional rejected filtering) and multi/all-building targets (`buildingIds`, `buildingNames`, `allBuildings` recorded in `exportMeta`). **`Full map / project`** with **`Hide rejected pathways`** unchecked exports the exact original full-project JSON via `exportProject()`.
+  - Updated **`JSON · Scoped trace data`** inside **`Export reasoning map`** to pass multi/all-building selections consistently.
+- **Preserved baselines:** Left D3.1's Workspace **`⇩ Export map`** (`#exportMapButton`) untouched with no new Workspace export buttons. Cache-busters bumped to `g5-1-all-buildings-json-scope` in `index.html` (`css/components.css`, `js/app.js`) and `js/app.js` (`js/graph/map-export.js`, `js/ui/trace-panel.js`).
+- **Exact files changed (7):** `index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`.
+
+## GitHub deployment
+
+Upload the **7 changed files** from `TRACEWORK_G5.1_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/graph/map-export.js`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G5.1 — All Buildings Map & Scoped JSON Export Settings`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G5.1 (start in top-nav `My Trace`; do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a multi-building test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**).
+3. Click top-nav **`My Trace`**. Under **`Saved workspaces`**, confirm an **`All buildings`** tile appears with **`Export all buildings map`** when 2+ buildings have nodes.
+4. Click **`Export all buildings map`**. Confirm you stay in **`My Trace`**, **`Export reasoning map`** opens on **`Building map (N)`** with **`All buildings (N nodes)`** selected, the preview renders with **`ALL BUILDINGS MAP`** badge, building name tags on each card, bottom ontology/wire legend, and `-all-buildings-map` scope description.
+5. Export **`SVG · Editable vector`**, **`PNG · High-resolution image`**, and **`JSON · Scoped trace data`**. Confirm filenames end in `-all-buildings-map.*`.
+6. Change the **`Building`** dropdown to **`Multiple buildings (choose)…`**. Confirm checkboxes appear with **`Select all`** and **`Clear`**. Uncheck one building and confirm preview, badge (**`SELECTED BUILDINGS MAP`**), and node counts update live. Switch back to a single building and confirm no redundant building tag appears on cards.
+7. Close **`Export reasoning map`**. Still in **`My Trace`**, click **`Export project`** in the top toolbar. Confirm **`Export JSON data`** opens with **`Full map / project (N)`**, **`Site Analysis (N)`**, **`All buildings (N)`**, and **`Select buildings`**, and **`Hide rejected pathways`** unchecked by default.
+8. Test **`Site Analysis (N)`**, **`All buildings (N)`**, and **`Select buildings`** (check/uncheck individual buildings) in **`Export JSON data`**, confirm live node/connection counts and filename preview update, then export one scoped JSON.
+9. Click **`Import saved JSON`**, select the exported **`All buildings`** or **`Select buildings`** JSON file, and confirm it passes validation with **zero structural errors** and imports as a separate copy containing only the chosen building(s) and internal edges.
+10. Open **`Export project`** again, keep **`Full map / project (N)`** selected with **`Hide rejected pathways`** unchecked, click **`Export JSON`**, and confirm full backup JSON downloads cleanly (`tracework-YYYY-MM-DD.json`) with **zero Console errors**.
+
+---
+
 # TRACEWORK — G5 (31 December 2026)
 
 **G5: Building Map Export & Scoped JSON Export.** Built directly on **G4** (G4 packaged; user confirmed export workflow stays in top-nav **`My Trace`** and requested scoped JSON export alongside SVG/PNG/PDF). **G5 is built and packaged, NOT yet deployed, browser-tested, or user-accepted. G6–G7 have not started.**

@@ -141,6 +141,10 @@ export function renderTraceDashboard(state){
     const exportBtn=`<button type="button" class="secondary-button compact trace-workspace-export-btn is-building" data-export-building-map="__unassigned__">Export building map</button>`;
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge">Unassigned</span><strong>Unassigned (Building Design)</strong><span class="trace-workspace-meta">${unassignedNodes.length} node${unassignedNodes.length===1?'':'s'}</span>${exportBtn}</div>`);
   }
+  const buildingGroupsWithNodes=buildings.filter(b=>buildingNodes.some(n=>n.meta?.buildingId===b.id)).length+(unassignedNodes.length?1:0);
+  if(buildingGroupsWithNodes>=2){
+    workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-building">All buildings</span><strong>All buildings</strong><span class="trace-workspace-meta">${buildingNodes.length} node${buildingNodes.length===1?'':'s'} · ${buildingGroupsWithNodes} buildings</span><button type="button" class="secondary-button compact trace-workspace-export-btn is-building" data-export-all-buildings-map="true">Export all buildings map</button></div>`);
+  }
   if(crossMapEdges.length){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-cross">Cross-map</span><strong>Cross-map relationships</strong><span class="trace-workspace-meta">⇄ ${crossMapEdges.length} saved link${crossMapEdges.length===1?'':'s'}</span></div>`);
   }

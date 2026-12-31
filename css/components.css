@@ -3108,3 +3108,82 @@ html.tutorial-tour-active{overflow:hidden}
   border-color: #5b46c4;
   background: #e5deff;
 }
+
+/* G5.1 — All Buildings Map & Scoped JSON Export Settings */
+.map-export-building-checklist {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f7f5ff;
+  border: 1px solid #d8cff9;
+}
+.map-export-building-checklist[hidden] {
+  display: none;
+}
+.map-export-building-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4c33b8;
+}
+.map-export-building-check-actions {
+  display: flex;
+  gap: 6px;
+}
+.map-export-building-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+}
+.map-export-building-check-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #d8cff9;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.map-export-building-check-item span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-export-building-check-item small {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.map-export-building-check-item.is-empty {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.json-export-summary {
+  margin: 8px 0 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.json-export-summary small {
+  color: var(--muted);
+}
+.json-export-summary code {
+  font-size: 11px;
+  background: #eef2f6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
