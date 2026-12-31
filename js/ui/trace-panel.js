@@ -59,7 +59,7 @@ export function renderTraceDashboard(state){
   };
   const changedCount=drawingSequence.filter(item=>String(item?.changeSummary||'').trim()||String(item?.changeReasoning||'').trim()).length;
   const overlayCount=drawingSequence.filter(item=>Boolean(item?.overlayData||item?.overlayBaseId)).length;
-  const drawingCard=`<section class="trace-card" style="grid-column:1/-1">
+  const drawingCard=`<section class="trace-card" data-trace-section="drawings" style="grid-column:1/-1">
     <div class="trace-drawing-head">
       <div><h3>Drawing / Event Sequence</h3></div>
       <div class="trace-drawing-head-meta">
@@ -155,8 +155,8 @@ export function renderTraceDashboard(state){
   if(drawingSequence.length){
     workspaceItems.push(`<div class="trace-workspace-item"><span class="trace-workspace-badge is-drawing">Drawings</span><strong>Drawing / Event Sequence</strong><span class="trace-workspace-meta">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}</span></div>`);
   }
-  const workspacesCard=hasWorkspaceSummary?`<section class="trace-card" style="grid-column:1/-1"><h3>Saved workspaces</h3><div class="trace-workspace-grid">${workspaceItems.join('')}</div></section>`:'';
-  const crossMapCard=crossMapEdges.length?`<section class="trace-card" style="grid-column:1/-1"><h3>Saved cross-map relationships</h3><div class="trace-cross-map-list">${crossMapEdges.map(e=>{
+  const workspacesCard=hasWorkspaceSummary?`<section class="trace-card" data-trace-section="workspaces" style="grid-column:1/-1"><h3>Saved workspaces</h3><div class="trace-workspace-grid">${workspaceItems.join('')}</div></section>`:'';
+  const crossMapCard=crossMapEdges.length?`<section class="trace-card" data-trace-section="cross-map" style="grid-column:1/-1"><h3>Saved cross-map relationships</h3><div class="trace-cross-map-list">${crossMapEdges.map(e=>{
     const src=nodeById.get(e.source);
     const tgt=nodeById.get(e.target);
     const srcIsSite=isSiteNode(src);

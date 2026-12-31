@@ -35,11 +35,11 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=g6-combined-map-export';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g7-2-tutorials-update';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
-import { bindTutorialTriggers, maybeOpenFirstVisitTutorial, maybeOpenFrameworkTutorial, resetTutorialProgress } from './ui/tutorials.js?v=d2.5-plain-language';
+import { bindTutorialTriggers, maybeOpenFirstVisitTutorial, maybeOpenFrameworkTutorial, resetTutorialProgress, closeActiveTutorial } from './ui/tutorials.js?v=g7-2-tutorials-update';
 
 const $ = s => document.querySelector(s);
 const els = {};
@@ -360,7 +360,9 @@ async function init(){
     clearTimeout(saveTimer);
     saveTimer=setTimeout(()=>{ const saved=saveProject(state); setSaveStatus(saved?'Saved locally':'Save failed — export your project',false); if(!saved)toast('Could not save to this browser. Export the project as JSON.'); renderProjectShelf(); updateStorageReadout(); },220);
   });
-  maybeOpenFirstVisitTutorial('welcome');
+  if(!els.landing.classList.contains('hidden')){
+    maybeOpenFirstVisitTutorial('welcome',{guard:()=>!els.landing.classList.contains('hidden')});
+  }
 }
 
 function ensureFrameworkLockButton(){
@@ -850,12 +852,14 @@ function enterApp(autoSelect=true){
 }
 
 function showLanding(){
+  closeActiveTutorial();
   flushProjectSave({withViewport:true,silentStatus:true});
   rememberCurrentView('landing','');
   closeNodeContext(); document.getElementById('traceCheckPopover')?.remove(); document.getElementById('nodeSearchPopover')?.remove(); document.getElementById('nodeStatusMenu')?.remove(); document.getElementById('nodeTypeMenu')?.remove(); traceIssueNodeIds.clear(); focusPathRootId=null; workspaceMapMode='focus';
   els.app.classList.add('hidden'); els.landing.classList.remove('hidden'); renderProjectShelf();
   updateManualSaveButton();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='workspace'));
+  maybeOpenFirstVisitTutorial('welcome',{guard:()=>!els.landing.classList.contains('hidden')});
 }
 
 
@@ -885,6 +889,7 @@ function showView(view){
   // E1.4: Project is not a second Home button. With no currently open trace,
   // ask explicitly which saved project to open or whether to start a new one.
   if(view==='workspace' && !hasProject){ chooseProjectOrCreate(); return; }
+  closeActiveTutorial();
 
   els.landing.classList.add('hidden');
   els.app.classList.remove('hidden');
@@ -920,6 +925,11 @@ function showView(view){
   const composer=$('#discussionComposerCard');
   if(composer)composer.classList.toggle('hidden',!hasProject);
   window.scrollTo({top:0,behavior:'auto'});
+  if(view==='workspace' && hasProject){
+    maybeOpenFirstVisitTutorial('workspace',{guard:()=>!els.app.classList.contains('hidden') && !document.getElementById('workspaceView')?.classList.contains('hidden')});
+  }else if(view==='trace' && hasProject){
+    maybeOpenFirstVisitTutorial('trace',{guard:()=>!els.app.classList.contains('hidden') && !document.getElementById('traceView')?.classList.contains('hidden')});
+  }
 }
 
 function renderReferenceInspector(node){

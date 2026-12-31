@@ -1,3 +1,37 @@
+# TRACEWORK — G7.2 (31 December 2026)
+
+**G7.2: Updated Tutorials & All-Device Tour Renewal.** Built directly on **G7.1** (user confirmed all updates through G7.1 passed live browser testing on 31 Dec 2026). **G7.2 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**
+
+- **Renewed tutorial completion markers for all devices (`js/ui/tutorials.js`):**
+  - Bumped tutorial marker keys to per-section `tracework:tutorial-seen:<section>:v4` and framework tour keys to `tracework:framework-tutorial:<id>:v3`.
+  - Added `pruneLegacyTutorialMarkers()` to clear only superseded `tracework:tutorial-seen:*` / `tracework:framework-tutorial:*` keys when the updated site loads — renewing the pop-up walkthroughs across every device without touching IndexedDB (`tracework-storage`), `localStorage` project banks, active project pointers, or saved traces.
+- **Updated all 7 tours & framework guide to match E1–G7.1 (`js/ui/tutorials.js`, `js/ui/trace-panel.js`):**
+  - Updated `welcome` (5 steps), `landing` (4 steps), `workspace` (11 steps), `pathways` (2 steps), `trace` (6 steps), `discussion` (3 steps), `about` (3 steps), and `openFrameworkTutorial()` using verbatim current UI labels covering: `Site Analysis`, `Building Design`, `All workspaces`, `Building` / `＋ Building`, `Site information` / `Site information sources`, `Focus map` / `Field map` / `Aggregate map` (`Site Only`, `Selected Building`, `Combined`), `Original` / `Arrange` / `↺ Reflow`, cross-map linking (`⇄` pills, teal wires, `Preserved Site Provenance`), `＋ Image / Reference` vs `＋ Drawing stage`, `Drawing / Event Sequence`, `Drawing overlay viewer` (`Adjust Top`, `Adjust Base`, `Hide frame`, `Reset fit`), **Expanded storage (IndexedDB)**, dedicated per-map exports (`Export site map`, `Export building map`, `Export all buildings map`, `Export full map`, `Export map · SVG, PNG, PDF and JSON`), scoped JSON export/recovery (`Import & open`), manual `Save`, and refresh stay-on-page behaviour.
+  - Added semantic `data-trace-section` attributes (`drawings`, `workspaces`, `cross-map`) in `js/ui/trace-panel.js` (zero visual/functional change).
+- **View-aware auto-tours, visibility checks & popover readability (`js/ui/tutorials.js`, `js/app.js`, `css/components.css`):**
+  - Added `isVisibleTarget()` across both `openTutorial()` and `openSpotlightTour()` so hidden views are never falsely treated as anchored, plus centered scrim fallback when no target is visible and `ArrowLeft`/`ArrowRight`/`Escape` keyboard navigation.
+  - Added `closeActiveTutorial()` and view-aware auto-tour triggers: `welcome` fires only when homepage `#landingView` is visible; `workspace` and `trace` auto-open once per browser when entering **Workspace** or **My Trace** (and cancel cleanly on view switch or when a modal is open).
+  - Improved tutorial popover readability (`10px` eyebrow/step counters, `16px` heading, `12px` body with scroll cap, hidden caret on centered fallback).
+- **Preserved baselines & exact files changed (8):** Left `js/core/storage.js`, `js/core/project-audit.js`, `js/core/ontology.js`, `js/core/frameworks.js`, `js/graph/*`, `js/ui/workspace.js`, `js/ui/panels.js`, `data/*`, Workspace **`⇩ Export map`** (`#exportMapButton`), and all saved projects untouched. Cache-busters bumped to `g7-2-tutorials-update` in `index.html` (`css/components.css`, `js/app.js`), `about.html` (`css/components.css`, `js/ui/tutorials.js`), and `js/app.js` (`js/ui/trace-panel.js`, `js/ui/tutorials.js`). Exact 8 files changed: `about.html`, `CHANGELOG.md`, `css/components.css`, `index.html`, `js/app.js`, `js/ui/trace-panel.js`, `js/ui/tutorials.js`, `README.md`.
+
+## GitHub deployment
+
+Upload the **8 changed files** from `TRACEWORK_G7.2_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`about.html`, `CHANGELOG.md`, `css/components.css`, `index.html`, `js/app.js`, `js/ui/trace-panel.js`, `js/ui/tutorials.js`, `README.md`). Commit to `main` as **`G7.2 — Updated Tutorials & All-Device Tour Renewal`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G7.2 (keep existing traces safe; do not clear browser storage)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. On the homepage, confirm the renewed **`Welcome to TRACEWORK`** pop-up tour opens automatically (even if you saw the old tutorial previously) with 5 steps covering **`Quick brief`** / **`Long Brief or Document`**, **`Show test projects ▾`**, **`Your traces`** (**Expanded browser storage (IndexedDB)**), and navigation.
+3. Click **`Next →`** (or press `ArrowRight` / `ArrowLeft`) through to **`Done`** (or **`Skip for now`**), and confirm all previously saved traces under **`Your traces`** are still present and untouched.
+4. Refresh (**F5**) on the homepage and confirm **`Welcome to TRACEWORK`** does **not** pop up a second time. Click **`? Tutorial`** beside **`Quick brief`** to confirm it still opens manually on demand.
+5. Open a saved trace (with Site Analysis, Buildings, cross-map links, or drawings if available). Confirm the renewed **`WORKSPACE TOUR`** (`Reading and building a trace`, 11 steps) opens automatically once, highlights current controls (`Workspace`, `Site information`, `Focus map` / `Field map` / `Aggregate map`, `Original` / `Arrange`, `＋ Drawing stage`, `Guidance`, `⇩ Export map`), and stays readable with zero clipping.
+6. Refresh (**F5**) in **Workspace** and confirm it does **not** auto-reopen. Click **`? Tutorial`** in the Workspace header to confirm manual replay works.
+7. Click top-nav **`My Trace`**. Confirm the renewed **`MY TRACE TOUR`** (`Read the project’s reasoning memory`, 6 steps) opens automatically once, highlighting **`#traceStorageStatus`**, **`Saved workspaces`**, **`Drawing / Event Sequence`**, **`Saved cross-map relationships`**, **`Export map · SVG, PNG, PDF and JSON`**, and **`Export project`** / **`Import saved JSON`**.
+8. Open **`About`** (`about.html`) and confirm the renewed **`ABOUT TOUR`** opens once and **`? Tutorial`** works cleanly.
+9. Confirm zero existing projects were modified or removed and **zero Console errors** occurred throughout.
+
+---
+
 # TRACEWORK — G7.1 (31 December 2026)
 
 **G7.1: Expanded Browser Storage (IndexedDB).** Built directly on **G7** (user confirmed G7 JSON export/import accuracy passed live browser testing on 31 Dec 2026 and requested expanding browser storage after hitting the ~5 MB `localStorage` ceiling on import). **G7.1 is built and packaged, NOT yet deployed, browser-tested, or user-accepted.**

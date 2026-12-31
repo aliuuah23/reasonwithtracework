@@ -3359,3 +3359,23 @@ html.tutorial-tour-active{overflow:hidden}
   font-size: 12px;
   color: var(--muted);
 }
+
+/* G7.2 — Tutorial popover readability & center-fallback polish */
+.tutorial-popover .tutorial-eyebrow,
+.tutorial-popover .tutorial-step-count,
+.tutorial-popover .tutorial-step-number {
+  font-size: 10px;
+}
+.tutorial-popover h3 {
+  font-size: 16px;
+}
+.tutorial-popover p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #3d4454;
+  max-height: min(260px, 42vh);
+  overflow-y: auto;
+}
+.tutorial-popover[data-side="center"] .tutorial-popover-caret {
+  display: none;
+}
