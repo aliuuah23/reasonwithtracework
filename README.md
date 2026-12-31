@@ -1,3 +1,31 @@
+# TRACEWORK — G3 (31 December 2026)
+
+**G3: Drawing Overlays.** Built directly on the user-accepted **G2.2** baseline (all G2.2 live browser tests passed). **G3 is not yet deployed, browser-tested, or user-accepted. G4–G7 have not started.**
+
+- **Interactive transparent drawing overlay viewer (`js/app.js`, `js/ui/trace-panel.js`, `css/components.css`):**
+  - Added **`Drawing overlay viewer`** (`openDrawingOverlayModal()`) accessible via **`Overlay compare`** / **`Overlay`** on **My Trace** → **`Drawing / Event Sequence`**, **`Compare overlay`** in the **Drawing Stage** **Guidance** inspector, and **`Compare overlay`** inside the **`Open drawing ↗`** preview modal.
+  - Supports **Stage comparison** (reuses existing `state.drawingSequence` images with **zero extra localStorage cost**) with selectable **Base drawing (bottom)** and **Active drawing (top)**, **Overlay opacity** slider (`0%`–`100%`), **Blend mode** (`Multiply (linework)` / `Normal (fade)`), **`Swap base / top`**, and **`Save overlay settings`** (`overlayBaseId`, `overlayOpacity`, `overlayBlendMode`) alongside the stage's recorded **What changed** and **Reasoning**.
+- **Optional transparent overlay layer per stage (`js/app.js`, `css/components.css`):**
+  - Added a collapsible **`Transparent overlay layer (optional)`** section inside **`Add drawing stage`** / **`Edit drawing stage`** supporting PNG/WebP/JPEG overlay upload (preserving alpha transparency in PNG/WebP under a `360KB` per-overlay guard and existing `3.2MB` project budget), preview + **`Remove overlay`**, **Default overlay opacity**, and **Default blend mode**.
+  - Added **`Overlay`** / **`Overlay linked`** corner badges and overlay count summary inside **My Trace** → **`Drawing / Event Sequence`**. Existing G1–G2.2 records stay intact with zero migration.
+- **Exact files changed (6):** `index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`. `css/graph.css`, `js/graph/graph-renderer.js`, `js/ui/workspace.js`, `js/ui/panels.js`, `js/core/*`, `data/*`, ontology, frameworks, and all D3.1/E1–G2.2 saved records remain untouched.
+
+## GitHub deployment
+
+Upload the **6 changed files** from `TRACEWORK_G3_ONLY_CHANGED_FILES.zip` using their exact repo-relative paths (`index.html`, `css/components.css`, `js/ui/trace-panel.js`, `js/app.js`, `README.md`, `CHANGELOG.md`). Commit to `main` as **`G3 — Drawing Overlays`**. Hard refresh with **Ctrl + Shift + R**.
+
+## Test G3 (do not edit your original personal projects)
+
+1. Hard refresh (**Ctrl + Shift + R**) on GitHub Pages. Open DevTools Console and confirm **zero errors**.
+2. Open a test project from homepage **Your traces** (or **Show test projects ▾** → **Site + Building · Short Test**) that has at least **2 drawing stages** (add a second via **`＋ Drawing stage`** if needed).
+3. Open top-nav **`My Trace`** → **`Drawing / Event Sequence`**. Confirm **`Overlay compare`** appears in the section header and **`Overlay`** appears on each drawing stage card.
+4. Click **`Overlay compare`** (or **`Overlay`** on Stage 2). Confirm the **`Drawing overlay viewer`** opens with **Stage 1** as Base and **Stage 2** as Top, displaying any recorded **What changed** and **Reasoning** below.
+5. Drag **`Overlay opacity`** between `0%` and `100%`, toggle **`Blend mode`** between **`Multiply (linework)`** and **`Normal (fade)`**, and click **`Swap base / top`**. Click **`Save overlay settings`** and confirm the **`Overlay settings saved.`** toast appears and the card shows **`Overlay linked`**.
+6. In **Workspace**, select a **Drawing Stage** node and confirm **`Compare overlay`** appears in **Guidance** (and inside **`Open drawing ↗`** preview).
+7. Click **`Edit drawing stage`**, expand **`Transparent overlay layer (optional)`**, upload a PNG/WebP overlay image, click **`Save changes`**, then reopen **`Overlay`** and toggle between **`Stage comparison`** and **`Uploaded overlay layer`**. Confirm **zero Console errors** throughout.
+
+---
+
 # TRACEWORK — G2.2 (31 December 2026)
 
 **G2.2: Image / Reference Modal Layout & Slate-Teal Theme.** Built directly on **G2.1** (live on GitHub Pages via #147; all G2.1 browser tests passed). **G2.2 is not yet deployed, browser-tested, or user-accepted. G3–G7 have not started.**

@@ -58,11 +58,13 @@ export function renderTraceDashboard(state){
     return {label:'Combined / Project',cls:''};
   };
   const changedCount=drawingSequence.filter(item=>String(item?.changeSummary||'').trim()||String(item?.changeReasoning||'').trim()).length;
+  const overlayCount=drawingSequence.filter(item=>Boolean(item?.overlayData||item?.overlayBaseId)).length;
   const drawingCard=`<section class="trace-card" style="grid-column:1/-1">
     <div class="trace-drawing-head">
       <div><h3>Drawing / Event Sequence</h3></div>
       <div class="trace-drawing-head-meta">
-        <span class="trace-drawing-count">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}${drawingSequence.length?` · ${changedCount} change${changedCount===1?'':'s'} logged`:''}</span>
+        <span class="trace-drawing-count">${drawingSequence.length} stage${drawingSequence.length===1?'':'s'}${drawingSequence.length?` · ${changedCount} change${changedCount===1?'':'s'} logged`:''}${overlayCount?` · ${overlayCount} overlay${overlayCount===1?'':'s'}`:''}</span>
+        ${drawingSequence.length>=2?`<button type="button" class="secondary-button compact" id="traceOpenOverlayCompareButton">Overlay compare</button>`:''}
         <button type="button" class="secondary-button compact" id="traceAddDrawingStageButton">＋ Add drawing stage</button>
       </div>
     </div>
@@ -75,6 +77,8 @@ export function renderTraceDashboard(state){
       const changeSummary=String(item.changeSummary||'').trim();
       const changeReasoning=String(item.changeReasoning||'').trim();
       const hasChange=Boolean(changeSummary||changeReasoning);
+      const hasOverlay=Boolean(item?.overlayData||item?.overlayBaseId);
+      const canOverlay=Boolean(item?.overlayData||drawingSequence.length>=2);
       const prevStage=idx>0?drawingSequence[idx-1]:null;
       const prevTitle=prevStage?shortText(prevStage.title||`Untitled drawing ${idx}`,46):'';
       const changeBlock=hasChange
@@ -88,6 +92,7 @@ export function renderTraceDashboard(state){
         <div class="trace-drawing-thumb-wrap">
           <img class="trace-drawing-thumb" src="${esc(item.imageData||'')}" alt="${esc(item.title||`Stage ${idx+1} drawing`)}">
           <span class="trace-drawing-stage-pill">Stage ${idx+1}</span>
+          ${hasOverlay?`<span class="trace-drawing-overlay-pill">${item.overlayData?'Overlay':'Overlay linked'}</span>`:''}
         </div>
         <div class="trace-drawing-body">
           <strong>${esc(item.title||`Untitled drawing ${idx+1}`)}</strong>
@@ -106,12 +111,13 @@ export function renderTraceDashboard(state){
             <button type="button" class="trace-drawing-btn" data-move-drawing="${esc(item.id)}" data-move-dir="1" title="Move later in sequence" aria-label="Move stage ${idx+1} later" ${idx===drawingSequence.length-1?'disabled':''}>→</button>
           </div>
           <div class="trace-drawing-edit-group">
+            ${canOverlay?`<button type="button" class="trace-drawing-btn is-overlay" data-overlay-drawing="${esc(item.id)}" title="Open transparent overlay viewer">Overlay</button>`:''}
             <button type="button" class="trace-drawing-btn" data-edit-drawing="${esc(item.id)}">Edit</button>
             <button type="button" class="trace-drawing-btn is-danger" data-delete-drawing="${esc(item.id)}">Delete</button>
           </div>
         </div>
       </article>`;
-    }).join('')}</div>`:`<div class="trace-drawing-empty">No drawing stages yet. Add successive architectural drawings (PNG, JPEG or WebP) and associate each with a workspace scope, reasoning stage, and recorded changes.</div>`}
+    }).join('')}</div>`:`<div class="trace-drawing-empty">No drawing stages yet. Add successive architectural drawings (PNG, JPEG or WebP) and associate each with a workspace scope, reasoning stage, recorded changes, and transparent overlays.</div>`}
   </section>`;
   if(!nodes.length && !hasWorkspaceSummary){
     root.innerHTML=`${drawingCard}<div class="empty-state-card" style="grid-column:1/-1">Start a trace in the workspace and its reasoning history will appear here.</div>`;

@@ -35,7 +35,7 @@ import { loadPilotEvidence, transitionEvidence, transitionSummary } from './evid
 import { branchSummaries, compareBranches } from './compare/pathway-compare.js';
 import { renderBrief, renderLegend, toggleBriefEditor } from './ui/workspace.js?v=f6-2-hotspot-brief-arrange-fixes';
 import { renderEmptyInspector, renderHotspotInspector, renderNodeInspector } from './ui/panels.js?v=f2-1-link-clarity-grouping';
-import { renderTraceDashboard } from './ui/trace-panel.js?v=g2-drawing-changes';
+import { renderTraceDashboard } from './ui/trace-panel.js?v=g3-drawing-overlays';
 import { openModal, closeModal } from './ui/modals.js?v=d1-7-refinement';
 import { toast, coach, setSaveStatus } from './ui/notifications.js?v=d1-5-closable';
 import { spatialReadModalMarkup, bindSpatialModal, detectSpatialTerms } from './reasoning/spatial-literacy.js?v=c2.3-recovery';
@@ -896,11 +896,14 @@ function renderReferenceInspector(node){
     const prevStage=idx>0?list[idx-1]:null;
     const changeSummary=String(stage?.changeSummary||'').trim();
     const changeReasoning=String(stage?.changeReasoning||'').trim();
+    const canOverlay=Boolean(stage?.overlayData||list.length>=2);
     panel.dataset.inspectorKey=`drawing-stage:${node.id}:${stage?.updatedAt||node.updatedAt||''}`;
     panel.innerHTML=`<div class="inspector-head"><span class="inspector-type is-drawing-stage">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''}</span><h3>${escapeHtml(node.label)}</h3><p>Source: ${escapeHtml(readable)}. Drawing and reasoning remain separately attributable.</p></div>
-      <div class="inspector-section"><h4>Drawing changes</h4>${prevStage?`<p class="inspector-muted">Comparing against Stage ${idx}: ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:`<p>No drawing change or reasoning recorded yet.</p>`}<div class="inspector-actions"><button type="button" class="primary-button compact" id="editSelectedDrawingStage">Edit drawing stage</button><button type="button" class="secondary-button" id="openSelectedReference">Preview</button><button type="button" class="secondary-button" id="addAnotherDrawingStage">Add another drawing</button></div></div>
+      <div class="inspector-section"><h4>Drawing changes</h4>${prevStage?`<p class="inspector-muted">Comparing against Stage ${idx}: ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:`<p>No drawing change or reasoning recorded yet.</p>`}<div class="inspector-actions"><button type="button" class="primary-button compact" id="editSelectedDrawingStage">Edit drawing stage</button>${canOverlay?`<button type="button" class="secondary-button" id="compareSelectedDrawingOverlay">Compare overlay</button>`:''}<button type="button" class="secondary-button" id="openSelectedReference">Preview</button><button type="button" class="secondary-button" id="addAnotherDrawingStage">Add another drawing</button></div></div>
       <div class="inspector-section"><h4>Reference information</h4><p>${escapeHtml(node.meta?.sourceReference||'No citation or source details recorded yet.')}</p></div>`;
     panel.querySelector('#editSelectedDrawingStage').onclick=()=>openDrawingStageModal({editId:stageId,focusChange:true});
+    const ovBtn=panel.querySelector('#compareSelectedDrawingOverlay');
+    if(ovBtn)ovBtn.onclick=()=>openDrawingOverlayModal(stageId);
     panel.querySelector('#openSelectedReference').onclick=()=>openSavedArtifact(node);
     panel.querySelector('#addAnotherDrawingStage').onclick=()=>openDrawingStageModal();
     return;
@@ -3347,8 +3350,11 @@ function openSavedArtifact(node){
       const prevStage=idx>0?list[idx-1]:null;
       const changeSummary=String(stage?.changeSummary||'').trim();
       const changeReasoning=String(stage?.changeReasoning||'').trim();
-      openModal(`<div class="prop-modal drawing-stage-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''} · ${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))}</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div>${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${prevStage?`<p><strong>Comparing against Stage ${idx}:</strong> ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:''}<p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions"><button type="button" class="primary-button compact" id="editDrawingFromPreview">Edit drawing stage</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
+      const canOverlay=Boolean(stage?.overlayData||list.length>=2);
+      openModal(`<div class="prop-modal drawing-stage-modal"><h2 id="modalTitle">${escapeHtml(node.label)}</h2><p class="prop-disclosure">Drawing Stage${idx>=0?` · Stage ${idx+1} of ${list.length}`:''} · ${escapeHtml((node.meta.sourceLabel||'Designer').replace(/^./,c=>c.toUpperCase()))}</p><div class="reference-large-preview"><img src="${data}" alt="${escapeHtml(node.label)}"></div>${changeSummary||changeReasoning?`<div class="inspector-drawing-change">${prevStage?`<p><strong>Comparing against Stage ${idx}:</strong> ${escapeHtml(prevStage.title||`Untitled drawing ${idx}`)}</p>`:''}${changeSummary?`<p><strong>What changed:</strong> ${escapeHtml(changeSummary)}</p>`:''}${changeReasoning?`<p><strong>Reasoning:</strong> ${escapeHtml(changeReasoning)}</p>`:''}</div>`:''}<p>${escapeHtml(node.meta.sourceReference||'No source description supplied')}</p><div class="modal-actions">${canOverlay?`<button type="button" class="secondary-button" id="compareOverlayFromPreview">Compare overlay</button>`:''}<button type="button" class="primary-button compact" id="editDrawingFromPreview">Edit drawing stage</button><button class="secondary-button" data-close-modal>Close</button></div></div>`,{onOpen:m=>{
         m.querySelector('#editDrawingFromPreview').onclick=()=>{closeModal();openDrawingStageModal({editId:stageId});};
+        const ovBtn=m.querySelector('#compareOverlayFromPreview');
+        if(ovBtn)ovBtn.onclick=()=>{closeModal();openDrawingOverlayModal(stageId);};
       }});
       return;
     }
@@ -3398,6 +3404,14 @@ function bindTraceDrawingActions(){
   const root=document.getElementById('traceDashboard');
   if(!root)return;
   root.querySelector('#traceAddDrawingStageButton')?.addEventListener('click',()=>openDrawingStageModal());
+  root.querySelector('#traceOpenOverlayCompareButton')?.addEventListener('click',()=>{
+    const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+    const target=list.length>=2?list[list.length-1]:list[0];
+    if(target)openDrawingOverlayModal(target.id);
+  });
+  root.querySelectorAll('[data-overlay-drawing]').forEach(btn=>{
+    btn.onclick=()=>openDrawingOverlayModal(btn.dataset.overlayDrawing);
+  });
   root.querySelectorAll('[data-edit-drawing]').forEach(btn=>{
     btn.onclick=()=>openDrawingStageModal({editId:btn.dataset.editDrawing});
   });
@@ -3442,6 +3456,168 @@ function deleteDrawingStage(id){
     }
   });
 }
+// G3: Drawing Overlays — compare any two stages transparently and/or inspect an uploaded transparent overlay layer.
+function openDrawingOverlayModal(stageId=null){
+  const list=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+  if(!list.length){toast('Add a drawing stage first.');return;}
+  let topIdx=stageId?list.findIndex(d=>d.id===stageId):list.length-1;
+  if(topIdx<0)topIdx=list.length-1;
+  let activeTop=list[topIdx];
+  const hasOverlayLayer=()=>Boolean(activeTop?.overlayData);
+  const canCompareStages=list.length>=2;
+  if(!hasOverlayLayer()&&!canCompareStages){toast('Add a second drawing stage or attach a transparent overlay image to compare.');return;}
+  let viewMode=hasOverlayLayer()?'layer':'stage';
+  const defaultBaseId=()=>{
+    if(activeTop?.overlayBaseId && list.some(d=>d.id===activeTop.overlayBaseId && d.id!==activeTop.id))return activeTop.overlayBaseId;
+    if(topIdx>0)return list[topIdx-1].id;
+    const other=list.find(d=>d.id!==activeTop.id);
+    return other?other.id:'';
+  };
+  let baseId=defaultBaseId();
+  let opacity=Number.isFinite(Number(activeTop?.overlayOpacity))?Math.max(0,Math.min(100,Number(activeTop.overlayOpacity))):50;
+  let blendMode=activeTop?.overlayBlendMode==='normal'?'normal':'multiply';
+  const optionsHtml=selectedId=>list.map((d,i)=>`<option value="${escapeHtml(d.id)}" ${d.id===selectedId?'selected':''}>Stage ${i+1}: ${escapeHtml((d.title||`Untitled drawing ${i+1}`).slice(0,48))}</option>`).join('');
+  openModal(`<div class="prop-modal drawing-stage-modal drawing-overlay-modal">
+    <h2 id="modalTitle">Drawing overlay viewer</h2>
+    <p class="prop-disclosure">Inspect successive drawings transparently with adjustable opacity and blend mode. Stage comparisons reuse existing images with zero extra storage.</p>
+    <div class="drawing-overlay-mode-bar" id="overlayModeBar">
+      <button type="button" class="drawing-overlay-mode-btn ${viewMode==='stage'?'active':''}" id="overlayModeStage" ${canCompareStages?'':'disabled'}>Stage comparison</button>
+      <button type="button" class="drawing-overlay-mode-btn ${viewMode==='layer'?'active':''}" id="overlayModeLayer" ${hasOverlayLayer()?'':'disabled'}>Uploaded overlay layer</button>
+    </div>
+    <div class="drawing-overlay-controls">
+      <label id="overlayBaseWrap">Base drawing (bottom)
+        <select id="overlayBaseSelect">${optionsHtml(baseId)}</select>
+      </label>
+      <label>Active drawing (top)
+        <select id="overlayTopSelect">${optionsHtml(activeTop.id)}</select>
+      </label>
+      <label>Overlay opacity
+        <div class="drawing-overlay-slider-wrap">
+          <input type="range" id="overlayOpacityRange" min="0" max="100" step="1" value="${opacity}">
+          <span class="drawing-overlay-opacity-val" id="overlayOpacityVal">${opacity}%</span>
+        </div>
+      </label>
+      <label>Blend mode
+        <select id="overlayBlendSelect">
+          <option value="multiply" ${blendMode==='multiply'?'selected':''}>Multiply (linework)</option>
+          <option value="normal" ${blendMode==='normal'?'selected':''}>Normal (fade)</option>
+        </select>
+      </label>
+    </div>
+    <div class="drawing-overlay-viewport" id="overlayViewport">
+      <img class="drawing-overlay-img" id="overlayBaseImg" alt="Base drawing">
+      <img class="drawing-overlay-img is-top" id="overlayTopImg" alt="Overlay drawing">
+    </div>
+    <div class="drawing-overlay-legend" id="overlayLegend"></div>
+    <div class="inspector-drawing-change" id="overlayNotes"></div>
+    <div class="modal-actions">
+      <button type="button" class="secondary-button" id="overlaySwapBtn" ${canCompareStages?'':'disabled'}>Swap base / top</button>
+      <button type="button" class="secondary-button" id="overlayEditStageBtn">Edit drawing / attach overlay</button>
+      <button type="button" class="primary-button compact" id="overlaySaveBtn">Save overlay settings</button>
+      <button type="button" class="secondary-button" data-close-modal>Close</button>
+    </div>
+  </div>`,{onOpen:m=>{
+    const baseSelect=m.querySelector('#overlayBaseSelect');
+    const topSelect=m.querySelector('#overlayTopSelect');
+    const baseWrap=m.querySelector('#overlayBaseWrap');
+    const opacityRange=m.querySelector('#overlayOpacityRange');
+    const opacityVal=m.querySelector('#overlayOpacityVal');
+    const blendSelect=m.querySelector('#overlayBlendSelect');
+    const baseImg=m.querySelector('#overlayBaseImg');
+    const topImg=m.querySelector('#overlayTopImg');
+    const legend=m.querySelector('#overlayLegend');
+    const notes=m.querySelector('#overlayNotes');
+    const modeStageBtn=m.querySelector('#overlayModeStage');
+    const modeLayerBtn=m.querySelector('#overlayModeLayer');
+    const swapBtn=m.querySelector('#overlaySwapBtn');
+    const render=()=>{
+      const curList=Array.isArray(getState().drawingSequence)?getState().drawingSequence:[];
+      const tIdx=curList.findIndex(d=>d.id===activeTop.id);
+      const tStage=tIdx>=0?curList[tIdx]:activeTop;
+      activeTop=tStage;
+      const bIdx=curList.findIndex(d=>d.id===baseId);
+      const bStage=bIdx>=0?curList[bIdx]:null;
+      modeLayerBtn.disabled=!tStage?.overlayData;
+      if(viewMode==='layer'&&!tStage?.overlayData&&canCompareStages)viewMode='stage';
+      modeStageBtn.classList.toggle('active',viewMode==='stage');
+      modeLayerBtn.classList.toggle('active',viewMode==='layer');
+      baseWrap.style.display=viewMode==='stage'?'flex':'none';
+      swapBtn.disabled=viewMode!=='stage'||!canCompareStages;
+      if(viewMode==='layer'){
+        baseImg.src=tStage?.imageData||'';
+        topImg.src=tStage?.overlayData||'';
+        legend.innerHTML=`<span>Base: Stage ${tIdx+1} · ${escapeHtml(tStage?.title||'Drawing')}</span><span>Top: Uploaded transparent overlay · ${opacity}% (${blendMode})</span>`;
+      }else{
+        baseImg.src=bStage?.imageData||'';
+        topImg.src=tStage?.imageData||'';
+        legend.innerHTML=`<span>Base: Stage ${bIdx+1} · ${escapeHtml(bStage?.title||'Base')}</span><span>Top: Stage ${tIdx+1} · ${escapeHtml(tStage?.title||'Overlay')} · ${opacity}% (${blendMode})</span>`;
+      }
+      topImg.style.opacity=(opacity/100).toFixed(2);
+      topImg.style.mixBlendMode=blendMode;
+      opacityVal.textContent=`${opacity}%`;
+      const sum=String(tStage?.changeSummary||'').trim();
+      const rsn=String(tStage?.changeReasoning||'').trim();
+      if(sum||rsn){
+        notes.style.display='block';
+        notes.innerHTML=`${sum?`<p><strong>What changed (Stage ${tIdx+1}):</strong> ${escapeHtml(sum)}</p>`:''}${rsn?`<p><strong>Reasoning:</strong> ${escapeHtml(rsn)}</p>`:''}`;
+      }else{
+        notes.style.display='block';
+        notes.innerHTML=`<p>No drawing change or reasoning recorded for Stage ${tIdx+1} yet.</p>`;
+      }
+    };
+    modeStageBtn.onclick=()=>{if(!canCompareStages)return;viewMode='stage';render();};
+    modeLayerBtn.onclick=()=>{if(!activeTop?.overlayData)return;viewMode='layer';render();};
+    topSelect.onchange=()=>{
+      const next=list.find(d=>d.id===topSelect.value);
+      if(!next)return;
+      activeTop=next;
+      if(baseId===activeTop.id){
+        const fallback=list.find(d=>d.id!==activeTop.id);
+        baseId=fallback?fallback.id:'';
+        baseSelect.value=baseId;
+      }
+      if(Number.isFinite(Number(next.overlayOpacity))){opacity=Math.max(0,Math.min(100,Number(next.overlayOpacity)));opacityRange.value=String(opacity);}
+      if(next.overlayBlendMode==='normal'||next.overlayBlendMode==='multiply'){blendMode=next.overlayBlendMode;blendSelect.value=blendMode;}
+      render();
+    };
+    baseSelect.onchange=()=>{baseId=baseSelect.value;render();};
+    opacityRange.oninput=()=>{opacity=Number(opacityRange.value);render();};
+    blendSelect.onchange=()=>{blendMode=blendSelect.value==='normal'?'normal':'multiply';render();};
+    swapBtn.onclick=()=>{
+      if(viewMode!=='stage'||!baseId||baseId===activeTop.id)return;
+      const oldTopId=activeTop.id;
+      const nextTop=list.find(d=>d.id===baseId);
+      if(!nextTop)return;
+      activeTop=nextTop;
+      baseId=oldTopId;
+      topSelect.value=activeTop.id;
+      baseSelect.value=baseId;
+      render();
+    };
+    m.querySelector('#overlayEditStageBtn').onclick=()=>{closeModal();openDrawingStageModal({editId:activeTop.id});};
+    m.querySelector('#overlaySaveBtn').onclick=()=>{
+      updateState(draft=>{
+        const arr=Array.isArray(draft.drawingSequence)?[...draft.drawingSequence]:[];
+        const idx=arr.findIndex(d=>d.id===activeTop.id);
+        if(idx>=0){
+          arr[idx]={
+            ...arr[idx],
+            overlayBaseId:viewMode==='stage'?baseId:(arr[idx].overlayBaseId||''),
+            overlayOpacity:opacity,
+            overlayBlendMode:blendMode,
+            updatedAt:new Date().toISOString()
+          };
+          draft.drawingSequence=arr;
+        }
+      });
+      logEvent('Drawing overlay updated',`${activeTop.title||'Drawing'} · ${opacity}% ${blendMode}`);
+      flushProjectSave({withViewport:false});
+      refreshTraceDashboard();
+      toast('Overlay settings saved.');
+    };
+    render();
+  }});
+}
 function openDrawingStageModal({editId=null,focusChange=false}={}){
   const state=getState();
   if(!state.brief){toast('Open a project first.');return;}
@@ -3466,10 +3642,62 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
   ${compareHint}
   <label>What changed from previous drawing <textarea id="drawingStageChangeSummary" rows="2" placeholder="${changePlaceholder}"></textarea></label>
   <label>Reasoning behind this change <textarea id="drawingStageChangeReasoning" rows="2" placeholder="Why this change was made, linked constraint or evaluation; optional"></textarea></label>
+  <details class="drawing-overlay-section" ${existing?.overlayData?'open':''}>
+    <summary>Transparent overlay layer (optional)</summary>
+    <p class="drawing-overlay-section-hint">Attach a transparent PNG/WebP trace or markup layer to stack directly over this drawing in the overlay viewer. Leave blank to compare stages directly.</p>
+    <div class="drawing-overlay-drop" id="drawingOverlayDrop">
+      <span>Choose or drop an optional overlay image (PNG / WebP / JPEG).</span>
+      <input type="file" id="drawingOverlayInput" accept="image/png,image/webp,image/jpeg">
+    </div>
+    <div class="drawing-overlay-preview-row" id="drawingOverlayPreviewRow" style="display:none">
+      <img class="drawing-overlay-preview-thumb" id="drawingOverlayPreviewImg" alt="Overlay layer preview">
+      <button type="button" class="trace-drawing-btn is-danger" id="drawingOverlayRemoveBtn">Remove overlay</button>
+    </div>
+    <div class="drawing-overlay-defaults">
+      <label>Default overlay opacity
+        <div class="drawing-overlay-slider-wrap">
+          <input type="range" id="drawingOverlayOpacity" min="0" max="100" step="1" value="${Number.isFinite(Number(existing?.overlayOpacity))?Math.max(0,Math.min(100,Number(existing.overlayOpacity))):50}">
+          <span class="drawing-overlay-opacity-val" id="drawingOverlayOpacityVal">${Number.isFinite(Number(existing?.overlayOpacity))?Math.max(0,Math.min(100,Number(existing.overlayOpacity))):50}%</span>
+        </div>
+      </label>
+      <label>Default blend mode
+        <select id="drawingOverlayBlend">
+          <option value="multiply" ${existing?.overlayBlendMode==='normal'?'':'selected'}>Multiply (linework)</option>
+          <option value="normal" ${existing?.overlayBlendMode==='normal'?'selected':''}>Normal (fade)</option>
+        </select>
+      </label>
+    </div>
+  </details>
   <div class="modal-actions"><button type="button" class="primary-button" id="drawingStageSave" ${existing?.imageData?'':'disabled'}>${existing?'Save changes':'Add drawing stage'}</button><button type="button" class="secondary-button" data-close-modal>Cancel</button></div></div>`,{
     onOpen:m=>{
       let data=existing?.imageData||null;
+      let overlayData=existing?.overlayData||'';
       const drop=m.querySelector('#drawingStageDrop'),fileInput=m.querySelector('#drawingStageInput'),preview=m.querySelector('#drawingStagePreview'),save=m.querySelector('#drawingStageSave');
+      const overlayDrop=m.querySelector('#drawingOverlayDrop'),overlayInput=m.querySelector('#drawingOverlayInput'),overlayRow=m.querySelector('#drawingOverlayPreviewRow'),overlayImg=m.querySelector('#drawingOverlayPreviewImg'),overlayRemove=m.querySelector('#drawingOverlayRemoveBtn');
+      const overlayOpacityInput=m.querySelector('#drawingOverlayOpacity'),overlayOpacityVal=m.querySelector('#drawingOverlayOpacityVal'),overlayBlendSelect=m.querySelector('#drawingOverlayBlend');
+      const syncOverlayPreview=()=>{
+        if(overlayData){overlayImg.src=overlayData;overlayRow.style.display='flex';}
+        else{overlayImg.removeAttribute('src');overlayRow.style.display='none';}
+      };
+      overlayOpacityInput.oninput=()=>{overlayOpacityVal.textContent=`${overlayOpacityInput.value}%`;};
+      overlayRemove.onclick=()=>{overlayData='';overlayInput.value='';syncOverlayPreview();};
+      const processOverlayFile=file=>{
+        if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Please choose a PNG, WebP or JPEG overlay image.');return;}
+        if(file.size>10_000_000){toast('Overlay image is too large (maximum 10 MB).');return;}
+        const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{
+          const canvas=document.createElement('canvas');const k=Math.min(1,900/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*k));canvas.height=Math.max(1,Math.round(img.height*k));
+          const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+          let encoded=canvas.toDataURL('image/png');
+          if(encoded.length>360000){encoded=canvas.toDataURL('image/webp',0.78);}
+          if(encoded.length>360000){encoded=canvas.toDataURL('image/webp',0.5);}
+          if(encoded.length>360000){toast('Overlay image is too large for reliable local storage. Export a smaller transparent PNG.');return;}
+          overlayData=encoded;syncOverlayPreview();
+        };img.onerror=()=>{URL.revokeObjectURL(url);toast('Overlay image could not be decoded.');};img.src=url;
+      };
+      overlayInput.onchange=()=>processOverlayFile(overlayInput.files[0]);
+      overlayDrop.ondragover=e=>{e.preventDefault();overlayDrop.classList.add('dragover');};
+      overlayDrop.ondragleave=()=>overlayDrop.classList.remove('dragover');
+      overlayDrop.ondrop=e=>{e.preventDefault();overlayDrop.classList.remove('dragover');processOverlayFile(e.dataTransfer.files[0]);};
       if(existing){
         if(data){const img=document.createElement('img');img.src=data;img.alt='Current drawing stage';preview.append(img);}
         m.querySelector('#drawingStageTitle').value=existing.title||'';
@@ -3478,6 +3706,7 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
         m.querySelector('#drawingStageChangeSummary').value=existing.changeSummary||'';
         m.querySelector('#drawingStageChangeReasoning').value=existing.changeReasoning||'';
       }
+      syncOverlayPreview();
       if(focusChange){setTimeout(()=>m.querySelector('#drawingStageChangeSummary')?.focus(),30);}
       const processFile=file=>{
         if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Please choose a PNG, JPEG or WebP image.');return;}
@@ -3538,6 +3767,10 @@ function openDrawingStageModal({editId=null,focusChange=false}={}){
           note:existing?.note||'',
           changeSummary,
           changeReasoning,
+          overlayData,
+          overlayBaseId:existing?.overlayBaseId||'',
+          overlayOpacity:Math.max(0,Math.min(100,Number(overlayOpacityInput?.value??50))),
+          overlayBlendMode:overlayBlendSelect?.value==='normal'?'normal':'multiply',
           sourceReference,
           imageData:data,
           createdAt:existing?.createdAt||new Date().toISOString(),

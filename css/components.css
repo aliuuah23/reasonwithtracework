@@ -2655,3 +2655,210 @@ html.tutorial-tour-active{overflow:hidden}
   color: #3f6664;
   box-shadow: none;
 }
+
+/* G3: Drawing Overlays */
+.trace-drawing-overlay-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(180, 83, 9, .9);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}
+.trace-drawing-btn.is-overlay {
+  border-color: rgba(217, 119, 6, .42);
+  color: #92400e;
+  background: rgba(254, 243, 199, .32);
+}
+.trace-drawing-btn.is-overlay:hover:not(:disabled) {
+  background: rgba(254, 243, 199, .72);
+  border-color: #d97706;
+}
+.drawing-overlay-section {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(217, 119, 6, .45);
+  border-radius: 10px;
+  background: rgba(255, 251, 235, .72);
+}
+.drawing-overlay-section summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: #92400e;
+  user-select: none;
+}
+.drawing-overlay-section[open] summary {
+  margin-bottom: 8px;
+}
+.drawing-overlay-section-hint {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: #78350f;
+  line-height: 1.4;
+}
+.drawing-overlay-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px dashed #d97706;
+  background: #fff;
+  color: #92400e;
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+.drawing-overlay-drop.dragover {
+  background: #fde68a;
+  border-color: #b45309;
+}
+.drawing-overlay-drop input[type="file"] {
+  font-size: 11.5px;
+  max-width: 100%;
+}
+.drawing-overlay-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.drawing-overlay-preview-thumb {
+  width: 96px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 119, 6, .4);
+  background: repeating-conic-gradient(#f1f5f9 0% 25%, #fff 0% 50%) 50% / 12px 12px;
+}
+.drawing-overlay-defaults {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 10px;
+  align-items: end;
+}
+.drawing-overlay-defaults label {
+  margin-bottom: 0;
+}
+.drawing-overlay-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 820px;
+}
+.drawing-overlay-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drawing-overlay-mode-btn {
+  border: 1px solid rgba(217, 119, 6, .36);
+  background: #fff;
+  color: #78350f;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.drawing-overlay-mode-btn.active {
+  background: #b45309;
+  border-color: #92400e;
+  color: #fff;
+}
+.drawing-overlay-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 119, 6, .28);
+  background: rgba(255, 251, 235, .75);
+}
+.drawing-overlay-controls label {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #78350f;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.drawing-overlay-controls select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(217, 119, 6, .38);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text, #18202c);
+  background: #fff;
+}
+.drawing-overlay-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawing-overlay-slider-wrap input[type="range"] {
+  flex: 1;
+  accent-color: #b45309;
+}
+.drawing-overlay-opacity-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400e;
+  min-width: 34px;
+  text-align: right;
+}
+.drawing-overlay-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  max-height: 58vh;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 119, 6, .42);
+  background: repeating-conic-gradient(#f1f5f9 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+  display: grid;
+  place-items: center;
+}
+.drawing-overlay-img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+.drawing-overlay-img.is-top {
+  transition: opacity .06s linear;
+}
+.drawing-overlay-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #78350f;
+}
+.drawing-overlay-legend span {
+  background: rgba(254, 243, 199, .55);
+  border: 1px solid rgba(217, 119, 6, .28);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+@media (max-width: 600px) {
+  .drawing-overlay-defaults {
+    grid-template-columns: 1fr;
+  }
+}
